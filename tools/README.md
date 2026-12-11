@@ -1,0 +1,25 @@
+# tools — 検証の道具
+
+すべて Node.js だけで動く(レポート集計だけ Python + numpy / scikit-learn / scipy)。リポジトリの一番上から実行する。
+
+| やりたいこと | コマンド | 目安 |
+|---|---|---|
+| 変更のたびの確認(必須) | `bash tools/run-tests.sh` | 数秒 |
+| ルールを変えない作り替えの確認 | `git show HEAD:index.html > /tmp/before.html && bash tools/compare.sh /tmp/before.html` | 15秒前後 |
+| CPU同士をたくさん対戦させる | `mkdir -p out && CFGJ='{"deck":"color"}' CHECK=54 LITE=1 node tools/sim.js index.html 3000 out/sim.jsonl` | 3000試合で数十秒 |
+| バランスのレポート用データ | `bash tools/report/run-sims.sh index.html color A`(B も、two37 も)→ `python3 tools/report/analyze.py color` → `python3 tools/report/burst.py color` | 数時間(試しは `QUICK=1`) |
+
+- 山札: `color` = 1山(54枚)、`two37` = 2山(74枚)。`CHECK` にはその枚数を入れる(カードの増減・重複を毎試合チェック)
+- 結果は `out/` に出る(コミットしない)
+
+## 中身
+- `run-tests.sh` — 下の tests をすべて実行し、さらにCPU同士を 1山・2山 各300試合対戦させて異常(カード枚数のずれ・止まり)がないか見る。失敗があれば終了コード1
+- `tests/` — ルールと画面の個別テスト。`node tools/tests/○○.js index.html` で単体でも動く
+  - `rules.js` v2.9 のルール(Kの直接攻撃・生贄の制限・Qの裏側など)
+  - `sweeper.js` 4の掃除屋 / `ui-sweeper.js` その画面操作
+  - `ui-attack.js` 生贄選択とKの攻撃ボタン
+  - `negate.js` 召喚の「無効」と「除去」の違い
+  - `new-card.js` `CARDS` に1件足すだけで新カードが全モードで動くか(拡張性の確認)
+- `compare.sh` / `compare-games.js` — 同じ乱数でCPU同士を対戦させ、変更前後で「ログ全行・盤面表示・最終状態」が一致するか比べる。`EPS=0.3` のときはCPUがでたらめな手を混ぜるので、普段使われない効果も通る
+- `sim.js` — CPU同士の対戦シミュレーター。1試合1行のJSON(勝者・先攻・ターン数・行動など)を書き出す。主な環境変数: `CFGJ`(山札)、`CHECK`(枚数チェック)、`LITE`(記録を軽く)、`SWAP`(先後入れ替え)、`POLP`/`POLC`(各CPUの設定上書き)、`EXPLORE`(ランダムな召喚を混ぜる)
+- `report/` — テストプレイレポート用。`run-sims.sh` で条件違いの対戦を回し、`analyze.py`(技量差・カードの価値・勝率の推移など)と `burst.py`(大ダメージの原因)で集計する
