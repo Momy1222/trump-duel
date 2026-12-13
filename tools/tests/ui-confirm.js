@@ -1,4 +1,4 @@
-// 効果で選ぶ前の「効果の確認」: 効果文と「対象を選ぶ」が出て、押すまで選択肢は出ない。同じ効果の2回目以降は確認を省く
+// 効果で選ぶとき: 候補を押すと、そのカードの効果と「これにする/選び直す」が出る。「これにする」で初めて決まる
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},ONS:Object.fromEntries(Object.values(CARDS).filter(d=>d.mon.on).map(d=>[d.key,d.mon.on])),CARDS,handle,render};}');
@@ -9,7 +9,7 @@ global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
 const settle=async()=>{for(let i=0;i<50;i++)await sleep();D.render()};
-const H=()=>els.board.innerHTML,list=()=>/<div class="pick">/.test(H());
+const H=()=>els.board.innerHTML,list=()=>/<div class="pick">/.test(H()),conf=()=>H().includes('data-a="pok"');
 (async()=>{
   D.handle('new',{});for(let i=0;i<300;i++)await sleep();
   for(let i=0;i<20000&&D.S.cur!=='p';i++)await sleep();
@@ -17,14 +17,18 @@ const H=()=>els.board.innerHTML,list=()=>/<div class="pick">/.test(H());
   const cd=(n,s,o)=>({id:800+n*4+s+(o==='c'?100:0),s,n,o});
   S.c.grave=[1,2,3,5].map((n,k)=>cd(n,k%4,'c'));S.p.grave=[cd(9,0,'p')];
   const pr=D.ONS[4]('p');await settle();
-  T('効果の確認が出る',H().includes('効果の確認')&&H().includes('data-a="pconf"'));
-  T('効果文が読める',H().includes(D.CARDS[4].mon.text));
-  T('確認前は選択肢が出ない',!list());
-  T('確認画面でもやめられる',H().includes('除外をやめる'));
-  D.handle('pconf',{});D.render();
-  T('確認後は選択肢が出る',list()&&!H().includes('効果の確認'));
+  T('最初は選択肢が出る(選ぶ前の確認はない)',list()&&!conf());
+  const g0=S.c.grave.length,first=S.c.grave.slice().sort((a,b)=>a.n-b.n)[0];
   D.handle('pick',{i:'0'});await settle();
-  T('同じ効果の2回目は確認を省く',list()&&!H().includes('効果の確認'));
-  D.handle('pick',{i:'-1'});await settle();D.handle('pick',{i:'0'});await pr;
+  const it=H();
+  T('押すと確認が出る',conf()&&it.includes('data-a="pback"'));
+  T('選んだカードの効果が読める',it.includes(D.CARDS[1].mon.text)||it.includes(D.CARDS[2].mon.text)||it.includes(D.CARDS[3].mon.text)||it.includes(D.CARDS[5].mon.text));
+  T('確認中はまだ決まっていない',S.c.grave.length===g0);
+  D.handle('pback',{});D.render();
+  T('選び直すと選択肢に戻る',list()&&!conf());
+  D.handle('pick',{i:'1'});await settle();D.handle('pok',{});await settle();
+  T('これにするで決まる',S.c.grave.length===g0-1&&S.c.ban.length>=1);
+  T('次の選択でも、押すまでは確認が出ない',list()&&!conf());
+  D.handle('pick',{i:'-1'});await settle();D.handle('pick',{i:'0'});await settle();D.handle('pok',{});await pr;
   console.log(ok,'ok',ng,'ng');process.exit(0);
 })();
