@@ -94,7 +94,7 @@ globalThis.__H={
   t(w,k){if(G&&D){const S=D.S;for(const x of ['p','c']){const P=S[x];if(P.lp<0||P.lp>40||P.mon.length>3||P.trap.length>2||P.mon.some(m=>!(D.atkv(m)>=0)))globalThis.__H.bad('inv:'+x+':'+P.lp+':'+P.mon.length+':'+P.trap.length+':'+P.mon.map(m=>D.atkv(m)).join('/'))}G.turnSnaps.push(snap());G.opts.push([D.S.turn,w,k])}}
 };
 globalThis.__POL={p:{},c:{}};
-globalThis.window.__CFG=JSON.parse(process.env.CFGJ||'{}');
+globalThis.window.__CFG={tq:'able',...JSON.parse(process.env.CFGJ||'{}')};  // CPU同士なので「罠の確認」は使える時だけ
 new Function(code)();D=window.__d;
 const setPol=sw=>{for(const w of ['p','c']){const q=POL0[sw?(w==='p'?'c':'p'):w];globalThis.__POL[w]=q;D.AIS[w]={...D.AIC,...(q.cfg||{})}}};
 const sleep=()=>new Promise(r=>setImmediate(r));

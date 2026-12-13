@@ -40,7 +40,7 @@ let RH=0;const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i)
 const el=k=>{let v='';return {get innerHTML(){return v},set innerHTML(x){v=x;if(k==='board')RH=(RH*7+hs(x))|0},scrollTop:0,scrollHeight:0,addEventListener(){}}};
 const els={board:el('board'),log:el('log'),new:el('new'),cards:el('cards'),exs:el('exs')};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});
-global.window={__CFG:{deck:DECK}};global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+global.window={__CFG:{deck:DECK,tq:'able'}};  // CPU同士なので「罠の確認」は使える時だけ(人向けの設定)global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 globalThis.__L=[];globalThis.__RD=!!process.env.RDBG;
 new Function(code)();const D=window.__d;
 const sleep=()=>new Promise(r=>setImmediate(r));

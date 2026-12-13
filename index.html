@@ -193,6 +193,8 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 .modes .st{font-size:13px;color:var(--mute)}
 .modes .st b{color:var(--ink)}
 .modes .st .ng{color:#ffb4b4}
+.tqs select{font:700 13px/1.2 "Zen Kaku Gothic New",sans-serif;min-height:36px;border:0;border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.12);color:var(--ink)}
+.tqs option{color:var(--blk)}
 .lobby{display:grid;gap:12px;padding:6px 4px}
 .lobby h2{margin:0;font-size:20px}
 .lobby p{margin:0}
@@ -223,7 +225,7 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 <li>どのカードも<b>召喚・魔法・罠</b>のどれかとして使える。効果は数字ごとに決まっていて、同じ効果は1つもない(下の一覧)。</li>
 <li>召喚は1ターン1回、場は最大3体。J・Qは1体、Kは2体を生贄にして出す。効果による<b>特殊召喚</b>は回数制限なし・生贄不要。ただし絵札(J・Q・K)は特殊召喚できない。そのターンに攻撃したモンスターは生贄にできない。</li>
 <li>モンスターの「召喚時」効果は通常の召喚のときだけ発動。召喚に対して罠で破壊されたり場を離れたりしても、召喚時効果(EX召喚時効果も)は使える。使えないのは召喚を<b>無効</b>にされた時だけ。無効にされたモンスターは、効果耐性や「破壊されない」効果があっても破壊される。</li>
-<li>罠は最大2枚伏せられ、書かれたタイミング(相手の攻撃時・召喚時・魔法時)に使うか選べる。</li>
+<li>罠は最大2枚伏せられ、書かれたタイミング(相手の攻撃時・召喚時・魔法時)に使うか選べる。上の「罠の確認」で聞かれ方を選べる。<b>毎回確認する</b>=罠を伏せていれば、使える罠がなくても相手の攻撃・召喚・魔法のたびに聞かれる(聞かれたかどうかで罠の種類を読まれないため)。<b>発動できる時だけ</b>=使える罠がある時だけ。<b>確認しない</b>=聞かれず、罠は使わない。罠を伏せていない時は聞かれない。</li>
 <li>攻撃は自分のモンスターを選んでから攻撃先を選ぶ。攻撃力が高い方が勝ち、負けた側は破壊され差分のダメージ。同じなら両方破壊。相手の場が空なら直接攻撃。</li>
 <li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。</li>
 <li>場のカードをタップすると効果を確認できる(相手の伏せカードは中身不明)。名札の「墓地」で両者の墓地を見られる。</li>
@@ -566,7 +568,8 @@ const save=()=>{stable=JSON.parse(JSON.stringify(S))};
 const mine=()=>S.cur==='p'&&!busy&&!S.over&&!pending;
 const ctl=m=>S.p.mon.includes(m)?'p':'c';
 const alive=m=>!!m&&!m.dying&&(S.p.mon.includes(m)||S.c.mon.includes(m));
-const CFG={cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return v==='two37'?'two37':'color'}catch(e){return 'color'}})(),...(window.__CFG||{})};
+const TQS={always:'毎回確認する',able:'発動できる時だけ確認する',never:'確認しない'};
+const CFG={cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return v==='two37'?'two37':'color'}catch(e){return 'color'}})(),tq:(()=>{try{const v=localStorage.getItem('td-tq');return TQS[v]?v:'always'}catch(e){return 'always'}})(),...(window.__CFG||{})};
 const aura=m=>{if(!CFG.cb.includes('C'))return 0;const w=S.p.mon.includes(m)?'p':S.c.mon.includes(m)?'c':'';return w&&S[w].lp<=S[other(w)].lp-15?3:0};
 let VIEW=null;
 const atkv=m=>VIEW&&m.down&&ctl(m)!==VIEW?6:Math.max(0,(m.c.jk?S[S.p.mon.includes(m)?'p':'c'].grave.length:m.c.n)+(m.mats?5*(m.mats.length-1):0)+(m.b||0)+(m.pb||0)+aura(m));
@@ -650,8 +653,8 @@ function damage(w,d){
 }
 function draws(w,k){let got=0;const P=S[w];for(;got<k&&P.deck.length;got++){const c=P.deck.pop();P.hand.push(c);if(w==='p')fx[c.id]='in'}return got}
 function off(m){for(const w of ['p','c']){const i=S[w].mon.indexOf(m);if(i>=0){S[w].mon.splice(i,1);return w}}return null}
-function pick(w,title,items,score,cancel){
-  if(!items.length||S.over)return Promise.resolve(null);
+function pick(w,title,items,score,cancel,force){
+  if((!items.length&&!force)||S.over)return Promise.resolve(null);
   if(w==='c'&&MODE==='host')return rpick(title,items,cancel);
   if(w==='c'){let b=null,bs=-1e9;VIEW=w;try{for(const it of items){const s=score(it);if(s>bs){bs=s;b=it}}}finally{VIEW=null}return Promise.resolve(cancel&&bs<0?null:b)}
   return new Promise(r=>{pending={id:'h'+(++pseq),title,items,cancel,r};render()});
@@ -759,6 +762,7 @@ async function doTrap(w,id){
 }
 
 /* ---------- 罠 ---------- */
+const tqOf=w=>w==='p'?CFG.tq:(NET&&TQS[NET.gtq]?NET.gtq:'always');
 function trapQ(tr,x,o){
   const f=NAME[other(o||'p')];
   if(tr==='atk')return `${f}の${nm(x.A.c)}(攻撃力${atkv(x.A)})が${x.D?nm(x.D.c)+'に':'あなたに直接'}攻撃!罠を使いますか?`;
@@ -768,9 +772,11 @@ function trapQ(tr,x,o){
 async function trapWin(o,tr,x){
   if(S.over||locked(o)||(tr==='atk'&&x.A&&has(x.A,'noTrapOnAtk')))return null;
   const el=S[o].trap.filter(t=>DEF(t).trap.when.includes(tr)&&DEF(t).trap.ok(o,x));
-  if(!el.length)return null;
+  /* 人が操作する側の「罠の確認」設定: always=伏せていれば使えなくても毎回聞く(確認の有無で罠の種類を読まれないため) / able=使える時だけ / never=聞かない */
+  const q=(o==='p'||MODE==='host')?tqOf(o):'able';
+  if(q==='never'||(!el.length&&!(q==='always'&&S[o].trap.length)))return null;
   let t;
-  if(o==='p'||MODE==='host'){const it=await pick(o,trapQ(tr,x,o),el.map(c=>({c,sub:DEF(c).trap.name})),null,true);t=it&&it.c}
+  if(o==='p'||MODE==='host'){const it=await pick(o,trapQ(tr,x,o),el.map(c=>({c,sub:DEF(c).trap.name})),null,true,true);t=it&&it.c}
   else t=aiTrap(o,tr,x,el);
   if(!t||S.over)return null;
   S[o].trap.splice(S[o].trap.indexOf(t),1);
@@ -963,7 +969,8 @@ function renderModes(){
   const nb=document.getElementById('new');if(nb&&nb.style)nb.style.display=MODE==='cpu'?'':'none';
   const st=MODE==='host'||MODE==='guest'?`<span class="st">部屋 <b>${esc(NET.code)}</b>・相手 <b>${esc(NAME.c)}</b>${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:'';
   const dk=MODE==='cpu'||MODE==='lobby'||MODE==='host'?`<span class="st">配り方</span><button type="button" class="mini" data-a="deck1" aria-pressed="${CFG.deck!=='two37'}" title="次のゲームから">1山</button><button type="button" class="mini" data-a="deck2" aria-pressed="${CFG.deck==='two37'}" title="次のゲームから">2山</button>`:'';
-  MB.innerHTML=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${dk}${st}`;
+  const tq=`<label class="st tqs">罠の確認 <select data-c="tq" title="自分の罠を使うか聞くタイミング">${Object.entries(TQS).map(([k,v])=>`<option value="${k}"${CFG.tq===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
+  MB.innerHTML=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${dk}${tq}${st}`;
 }
 function lobbyH(){
   const L=NET&&NET.lob||{step:'menu'},msg=L.msg?`<p class="hint warn">${esc(L.msg)}</p>`:'';
@@ -1041,12 +1048,14 @@ function onHello(m){
   const cur=NET.gp&&NET.gp!==m.peer&&NET.r.peers().some(p=>p.peer===NET.gp);
   if(cur){NET.r.emit('full',{to:m.peer}).catch(()=>{});return}
   if(NET.gp!==m.peer||NET.gsid!==d.sid){NET.lastSeq=0}
+  if(TQS[d.tq])NET.gtq=d.tq;
   NET.gp=m.peer;NET.gsid=String(d.sid||'');NET.opHere=true;NAME.c=cleanNick(d.nick,'ゲスト');
   NET.r.emit('welcome',{to:m.peer,nick:NAME.p,v:NETV}).catch(e=>netErr(e));
   if(MODE!=='host'){MODE='host';newGame()}else{render();sendView();sendAsk()}
 }
 async function onCmd(q){
   if(MODE!=='host'||typeof q.seq!=='number')return;
+  if(TQS[q.tq])NET.gtq=q.tq;
   if(q.seq<=NET.lastSeq){sendView();return}
   if(q.k==='new'){if(S.over){NET.lastSeq=q.seq;newGame()}else{NET.lastSeq=q.seq;sendView()}return}
   if(S.cur!=='c'||busy||S.over||pending||NET.ask)return;
@@ -1055,6 +1064,7 @@ async function onCmd(q){
   const g=gid;busy=true;render();await execCmd('c',q);if(g!==gid)return;busy=false;render();save();
 }
 function onAns(d){
+  if(TQS[d.tq])NET.gtq=d.tq;
   const a=NET.ask;if(!a||d.id!==a.id){sendView();return}const i=+d.i;
   if(i<0&&!a.cancel)return;const it=i<0?null:a.items[i];if(i>=0&&!it)return;
   NET.ask=null;a.r(it);render();
@@ -1109,7 +1119,7 @@ async function joinRoom(nick,code){
   NET.unsub.push(r.on('ask',m=>{if(NET&&m.peer===NET.hp&&m.data&&m.data.to===myPeer())gAsk(m.data)}));
   NET.unsub.push(r.onPeers(ch=>{if(!NET||!NET.hp)return;const here=ch.peers.some(p=>p.peer===NET.hp);if(here!==NET.opHere){NET.opHere=here;render()}}));
   r.presence({role:'guest',v:NETV}).catch(()=>{});
-  let tries=0;const hi=()=>{if(!NET||NET.hp)return;if(++tries>20){toLobby('部屋が見つかりませんでした。番号を確かめて、相手が部屋を作ってから入ってください。');return}NET.r.emit('hello',{nick,sid:NET.sid,v:NETV}).catch(e=>netErr(e))};
+  let tries=0;const hi=()=>{if(!NET||NET.hp)return;if(++tries>20){toLobby('部屋が見つかりませんでした。番号を確かめて、相手が部屋を作ってから入ってください。');return}NET.r.emit('hello',{nick,sid:NET.sid,v:NETV,tq:CFG.tq}).catch(e=>netErr(e))};
   NET.hello=setInterval(hi,1000);hi();
   NET.iv=setInterval(()=>{if(NET&&MODE==='guest'&&NET.out)NET.r.emit('cmd',{...NET.out,to:NET.hp,sid:NET.sid}).catch(()=>{})},1000);
   render();
@@ -1117,7 +1127,7 @@ async function joinRoom(nick,code){
 const myPeer=()=>NET.me||(NET.me=(NET.r.peers().find(p=>p.sameTab)||{}).peer||'');
 function gsend(q){
   if(!NET||NET.out||MODE!=='guest')return;
-  q={...q,seq:++NET.seq};NET.out=q;busy=true;ui={m:'idle'};render();
+  q={...q,seq:++NET.seq,tq:CFG.tq};NET.out=q;busy=true;ui={m:'idle'};render();
   NET.r.emit('cmd',{...q,to:NET.hp,sid:NET.sid}).catch(e=>netErr(e));
 }
 function gBuild(v){
@@ -1132,11 +1142,11 @@ function gPending(a){
     if(x.o){const w='c',arr=x.o==='m'?S.c.mon:x.o==='t'?S.c.trap:S.c.hand,el=arr[x.i];const c=x.o==='m'?(el&&el.c||mask(HID.m+x.i,w)):(el||mask(HID[x.o]+x.i,w));return {c,hide:x.l,...(x.o==='m'&&el?{m:el}:{})}}
     const it={c:decC(x.e)};if(x.s)it.sub=x.s;if(x.mw){const m=S[sSide(x.mw)].mon[x.mi];if(m)it.m=m}return it;
   });
-  pending={id:a.id,title:a.t,items,cancel:typeof a.c==='string'?a.c:!!a.c,r:it=>{const i=it?items.indexOf(it):-1;NET.answered[a.id]=i;NET.askRaw=null;busy=true;render();NET.r.emit('ans',{to:NET.hp,sid:NET.sid,id:a.id,i}).catch(e=>netErr(e))}};
+  pending={id:a.id,title:a.t,items,cancel:typeof a.c==='string'?a.c:!!a.c,r:it=>{const i=it?items.indexOf(it):-1;NET.answered[a.id]=i;NET.askRaw=null;busy=true;render();NET.r.emit('ans',{to:NET.hp,sid:NET.sid,id:a.id,i,tq:CFG.tq}).catch(e=>netErr(e))}};
 }
 function gAsk(a){
   if(!S||a.g!==NET.game)return;
-  if(NET.answered[a.id]!==undefined){NET.r.emit('ans',{to:NET.hp,sid:NET.sid,id:a.id,i:NET.answered[a.id]}).catch(()=>{});return}
+  if(NET.answered[a.id]!==undefined){NET.r.emit('ans',{to:NET.hp,sid:NET.sid,id:a.id,i:NET.answered[a.id],tq:CFG.tq}).catch(()=>{});return}
   NET.askRaw=a;gPending(a);render();
 }
 function gView(v){
@@ -1200,6 +1210,7 @@ async function execCmd(w,q){
     else{const D=S[o].mon[+q.d];if(D&&targets(w).includes(D))await doAttack(w,A,D)}
   }
 }
+function setTq(v){CFG.tq=v;try{localStorage.setItem('td-tq',v)}catch(e){}if(MODE==='guest'&&NET&&NET.r&&NET.hp)NET.r.emit('hello',{nick:NAME.p,sid:NET.sid,v:NETV,tq:v}).catch(()=>{});render()}
 function play(q){if(MODE==='guest')gsend(q);else act(()=>execCmd('p',q))}
 function handle(a,d){
   if(a==='deck1'||a==='deck2'){CFG.deck=a==='deck1'?'color':'two37';try{localStorage.setItem('td-deck',CFG.deck)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`配り方を${a==='deck1'?'1山':'2山'}にした(次のゲームから)`);render();return}
@@ -1316,7 +1327,7 @@ function midH(){
   }
   else if(pending){
     const p=pending;
-    body=`<p class="hint warn">${esc(p.title)}</p><div class="pick">${p.items.map((it,i)=>`<button type="button" class="${red(it.c)&&!it.hide&&!(it.m&&it.m.down&&ctl(it.m)!=='p')?'r':''}" data-a="pick" data-i="${i}">${it.hide?it.hide:it.m&&it.m.down&&ctl(it.m)!=='p'?'裏側のモンスター':nm(it.c)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('')}${p.cancel?`<button type="button" class="gh" data-a="pick" data-i="-1">${typeof p.cancel==='string'?esc(p.cancel):'使わない'}</button>`:''}</div>`;
+    body=`<p class="hint warn">${esc(p.title)}</p>${p.items.length?'':'<p class="hint">いま使える罠はありません。</p>'}<div class="pick">${p.items.map((it,i)=>`<button type="button" class="${red(it.c)&&!it.hide&&!(it.m&&it.m.down&&ctl(it.m)!=='p')?'r':''}" data-a="pick" data-i="${i}">${it.hide?it.hide:it.m&&it.m.down&&ctl(it.m)!=='p'?'裏側のモンスター':nm(it.c)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('')}${p.cancel?`<button type="button" class="gh" data-a="pick" data-i="-1">${typeof p.cancel==='string'?esc(p.cancel):'使わない'}</button>`:''}</div>`;
   }
   else if(my&&ui.m==='menu'&&P.hand.some(c=>c.id===ui.sel)){
     const c=P.hand.find(x=>x.id===ui.sel),n=c.n,need=NEED(c),e=DEF(c);
@@ -1403,6 +1414,7 @@ RB?.addEventListener('click',()=>showRules(RS.hidden));
 document.getElementById('rclose')?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
 if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
+if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='tq'&&TQS[el.value])setTq(el.value)});
 B.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rcode')handle('joinroom',{})});
 
 const hot=window.claude?.hot;
