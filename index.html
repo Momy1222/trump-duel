@@ -145,10 +145,10 @@ button.mini[aria-pressed=true]{background:var(--sel);color:var(--blk)}
 .tag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:5px;background:var(--sel);color:var(--blk);font-size:13px;font-weight:700}
 .conf{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px var(--sel)}
 .conf p{margin:0}
+.conf .det{grid-template-columns:auto minmax(0,1fr);gap:10px}
+.conf .det>.card{--cw:52px}
+.conf .eff3 li{padding:6px 8px;font-size:14px}
 .conf-h{font-size:13px;font-weight:700;color:var(--sel)}
-.conf-n{font-weight:900;font-size:16px}
-.conf-n .tag{margin:0 6px}
-.conf-t{font-size:15px}
 .pick button{max-width:100%}
 .pick button small{white-space:normal}
 .hb{display:flex;gap:8px;flex-wrap:wrap}
@@ -227,7 +227,7 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 <li>攻撃は自分のモンスターを選んでから攻撃先を選ぶ。攻撃力が高い方が勝ち、負けた側は破壊され差分のダメージ。同じなら両方破壊。相手の場が空なら直接攻撃。</li>
 <li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。</li>
 <li>場のカードをタップすると効果を確認できる(相手の伏せカードは中身不明)。名札の「墓地」で両者の墓地を見られる。</li>
-<li>効果で対象やカードを選ぶときは、先に「効果の確認」が出る。効果文を読んでから「対象を選ぶ」を押す。</li>
+<li>効果で対象やカードを選ぶと、そのカードの効果と確認が出る。「これにする」で決定、「選び直す」で選び直せる。</li>
 <li><b>効果耐性</b>=相手のカードの効果で破壊・移動・弱体化されない。<b>相性無視</b>=相手が相性で有利でも+3されない。</li>
 </ul>
 </details>
@@ -548,15 +548,15 @@ const TIER={2:'ペア',3:'スリーカード',4:'フォーカード'},TS={2:'ペ
 const beats=(a,b)=>a>=0&&b>=0&&(a+1)%4===b;
 let EFN=null;
 function efx(t){if(!EFN){EFN={};const add=(k,l)=>{if(!k)return;EFN[k]=EFN[k]&&EFN[k]!==l?'?':l};for(const k of Object.keys(CARDS)){const d=CARDS[k],L=d.title||LAB(d.key);for(const z of ['mon','spell','trap','face'])add(d[z]&&d[z].name,L);if(d.ex)add(d.ex.name,'EX'+L)}}const m=/^([^:【】\s]{1,10}):/.exec(t);const l=m&&EFN[m[1]];return l&&l!=='?'?`${l}【${m[1]}】:${t.slice(m[0].length)}`:t}
-/* 選択の前に出す「効果の確認」: 選択の見出し「効果名:…」から、そのカードの効果文を引く */
-function fxOf(t){const m=/^([^:【】\s]{1,10}):/.exec(t||'');if(!m)return null;for(const d of Object.values(CARDS))for(const [z,lab] of [['mon','召喚'],['face','裏側'],['spell','魔法'],['trap','罠'],['ex','EX']]){const x=d[z];if(x&&x.name===m[1])return {k:m[1],card:(z==='ex'?'EX':'')+(d.title||LAB(d.key)),z:lab,name:x.name,text:x.text}}return null}
-const needOk=()=>!!pending&&!!fxOf(pending.title)&&fxOf(pending.title).k!==okFx;
+/* 効果で選ぶとき: 選んだカードの効果を見せて「これにする」で決定する。psel=いま選んでいる候補(pending.idごと) */
+let psel={k:null,i:-1},pseq=0;
+const selI=()=>pending&&psel.k===pending.id?psel.i:-1;
 const nm=c=>{if(c.ex)return `EX${LAB(c)}`;const d=DEF(c);return d.title||SU[c.s]+LAB(c)};
 const red=c=>c.s===1||c.s===3;
 const NAME={p:'あなた',c:'CPU'};
 const other=w=>w==='p'?'c':'p';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S=null,ui={m:'idle'},view=null,busy=false,fx={},pop={},cast=null,pending=null,okFx='',stable=null,games=0,gid=0;
+let S=null,ui={m:'idle'},view=null,busy=false,fx={},pop={},cast=null,pending=null,stable=null,games=0,gid=0;
 const wait=ms=>{const g=gid;return new Promise(r=>setTimeout(()=>{if(g===gid)r()},RM?Math.min(ms,150):ms))};
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const B=document.getElementById('board'),L=document.getElementById('log');
@@ -617,7 +617,7 @@ function newGame(){
   startTurn(S.first);
 }
 function startTurn(w){
-  okFx='';S.cur=w;S.summoned=false;S[w].mon.forEach(m=>m.done=0);
+  S.cur=w;S.summoned=false;S[w].mon.forEach(m=>m.done=0);
   log(`${S.turn}ターン目:${NAME[w]}`,'t');
   if(S.turn>1){
     const P=S[w];
@@ -654,7 +654,7 @@ function pick(w,title,items,score,cancel){
   if(!items.length||S.over)return Promise.resolve(null);
   if(w==='c'&&MODE==='host')return rpick(title,items,cancel);
   if(w==='c'){let b=null,bs=-1e9;VIEW=w;try{for(const it of items){const s=score(it);if(s>bs){bs=s;b=it}}}finally{VIEW=null}return Promise.resolve(cancel&&bs<0?null:b)}
-  return new Promise(r=>{pending={title,items,cancel,r};render()});
+  return new Promise(r=>{pending={id:'h'+(++pseq),title,items,cancel,r};render()});
 }
 
 /* ---------- 墓地送り ---------- */
@@ -770,7 +770,7 @@ async function trapWin(o,tr,x){
   const el=S[o].trap.filter(t=>DEF(t).trap.when.includes(tr)&&DEF(t).trap.ok(o,x));
   if(!el.length)return null;
   let t;
-  if(o==='p'||MODE==='host'){const it=await pick(o,trapQ(tr,x,o),el.map(c=>({c,sub:`【${DEF(c).trap.name}】${DEF(c).trap.text}`})),null,true);t=it&&it.c}
+  if(o==='p'||MODE==='host'){const it=await pick(o,trapQ(tr,x,o),el.map(c=>({c,sub:DEF(c).trap.name})),null,true);t=it&&it.c}
   else t=aiTrap(o,tr,x,el);
   if(!t||S.over)return null;
   S[o].trap.splice(S[o].trap.indexOf(t),1);
@@ -1117,7 +1117,7 @@ async function joinRoom(nick,code){
 const myPeer=()=>NET.me||(NET.me=(NET.r.peers().find(p=>p.sameTab)||{}).peer||'');
 function gsend(q){
   if(!NET||NET.out||MODE!=='guest')return;
-  q={...q,seq:++NET.seq};NET.out=q;okFx='';busy=true;ui={m:'idle'};render();
+  q={...q,seq:++NET.seq};NET.out=q;busy=true;ui={m:'idle'};render();
   NET.r.emit('cmd',{...q,to:NET.hp,sid:NET.sid}).catch(e=>netErr(e));
 }
 function gBuild(v){
@@ -1146,7 +1146,6 @@ function gView(v){
   const ks=Object.keys(NET.log).map(Number).sort((a,b)=>a-b);ks.slice(0,Math.max(0,ks.length-200)).forEach(k=>delete NET.log[k]);
   const old=S,nS=gBuild(v);nS.log=ks.slice(-200).map(k=>NET.log[k]).filter(Boolean);
   if(old){const had=new Set(old.p.hand.map(c=>c.id));nS.p.hand.forEach(c=>{if(!had.has(c.id))fx[c.id]='in'})}
-  if(old&&old.turn!==nS.turn)okFx='';
   S=nS;
   const re=m=>{if(!m||!old)return null;for(const w of ['p','c']){const i=old[w].mon.indexOf(m);if(i>=0)return S[w].mon[i]||null}return null};
   if(ui.atk){ui.atk=re(ui.atk);if(!ui.atk)ui={m:'idle'}}
@@ -1178,7 +1177,7 @@ function netHandle(a,d){
 /* ---------- 入力 ---------- */
 async function act(f){
   if(!mine())return;
-  const g=gid;busy=true;ui={m:'idle'};okFx='';await f();if(g!==gid)return;
+  const g=gid;busy=true;ui={m:'idle'};await f();if(g!==gid)return;
   busy=false;render();save();
 }
 /* 操作は {k:種類, ...} のコマンドにして実行する。ゲストは同じコマンドをホストへ送る */
@@ -1206,8 +1205,9 @@ function handle(a,d){
   if(a==='deck1'||a==='deck2'){CFG.deck=a==='deck1'?'color':'two37';try{localStorage.setItem('td-deck',CFG.deck)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`配り方を${a==='deck1'?'1山':'2山'}にした(次のゲームから)`);render();return}
   if(netHandle(a,d))return;
   if(a==='new'){if(MODE==='guest'){if(S.over)gsend({k:'new'});return}if(MODE==='host'&&!S.over)return;newGame();return}
-  if(a==='pconf'){if(pending){const f=fxOf(pending.title);if(f)okFx=f.k;render()}return}
-  if(a==='pick'){if(pending){const p=pending;pending=null;p.r(+d.i<0?null:p.items[+d.i]||null)}return}
+  if(a==='pick'){if(pending){const i=+d.i;if(i<0||!pending.items[i]){const p=pending;pending=null;p.r(null)}else{psel={k:pending.id,i};render()}}return}
+  if(a==='pok'){if(pending&&selI()>=0){const p=pending,it=p.items[selI()];pending=null;psel={k:null,i:-1};p.r(it)}return}
+  if(a==='pback'){psel={k:null,i:-1};render();return}
   if(a==='vclose'){view=null;render();return}
   if(a==='grave'){view={k:'grave',w:d.w,sel:null};render();return}
   if(a==='exlist'){view={k:'exlist'};render();return}
@@ -1257,7 +1257,7 @@ function handle(a,d){
 
 /* ---------- 描画 ---------- */
 const btn=(a,ex,label)=>`data-a="${a}" ${ex} role="button" tabindex="0" aria-label="${esc(label)}"`;
-const pidx=c=>pending&&!needOk()?pending.items.findIndex(it=>it.c.id===c.id):-1;
+const pidx=c=>pending?pending.items.findIndex(it=>it.c.id===c.id):-1;
 function cardH(c,o={}){
   const r=red(c)?' r':'',f=c.ex?' ex':c.jk?' jk':DEF(c).pic?' f':'',x=fx[c.id]?' '+fx[c.id]:'',k=LAB(c),s=c.ex?'★':c.jk?'✶':SU[c.s],v=o.v??(c.jk?S[c.o].grave.length:c.n);
   return `<div class="card${r}${f}${x} ${o.cls||''}" ${o.at||''}${o.title?` title="${esc(o.title)}"`:''}>${o.kw?`<span class="kw">${o.kw}</span>`:''}<span class="ix">${k}<i>${s}</i></span><span class="pw"><b class="${v<c.n?'low':''}">${v}</b><i>${s}</i></span><span class="ix b">${k}<i>${s}</i></span>${o.chip||''}</div>`;
@@ -1276,7 +1276,7 @@ function rowH(w){
   P.mon.forEach((m,i)=>{
     const hid=m.down&&!me;
     let cls=m.dying?'dy':'',at='',chip='';const pk=pidx(m.c);
-    if(pk>=0){cls+=' tg';at=btn('pick',`data-i="${pk}"`,hid?'裏側のモンスターを選ぶ':`${nm(m.c)}を選ぶ`)}
+    if(pk>=0){cls+=' tg'+(pk===selI()?' sel':'');at=btn('pick',`data-i="${pk}"`,hid?'裏側のモンスターを選ぶ':`${nm(m.c)}を選ぶ`)}
     else if(me&&my&&ui.m==='trib'&&!relOK(m)){cls+=' dn';chip='<span class="chip">攻撃済み</span>'}
     else if(me&&my&&ui.m==='trib'){const on=ui.got.includes(m);cls+=on?' sel':' tg';at=btn('my',`data-i="${i}"`,`${nm(m.c)}を生贄に`);if(on)chip='<span class="chip w">生贄</span>'}
     else if(me&&my&&canAtk(m,'p')){cls+=' on'+(A===m?' sel':'');at=btn('my',`data-i="${i}"`,`${nm(m.c)}で攻撃`)}
@@ -1309,9 +1309,10 @@ function midH(){
   const turn=S.over?'決着':S.cur==='p'?`あなたのターン(${S.turn})`:`${esc(NAME.c)}のターン(${S.turn})`;
   let body;
   if(S.over)body=`<div class="over"><b>${S.over==='p'?'あなたの勝ち!':esc(NAME.c)+'の勝ち'}</b>${MODE==='guest'&&NET&&NET.out?'<span class="hint">再戦を申し込みました</span>':`<button class="pri" data-a="new" type="button" ${MODE==='guest'&&busy?'disabled':''}>もう一度</button>`}</div>`;
-  else if(pending&&needOk()){
-    const p=pending,f=fxOf(p.title);
-    body=`<div class="conf"><p class="conf-h">効果の確認</p><p class="conf-n"><b>${esc(f.card)}</b><span class="tag">${f.z}</span>【${esc(f.name)}】</p><p class="conf-t">${esc(f.text)}</p><p class="hint">次に選ぶもの:${esc(p.title.slice(f.k.length+1))}</p><div class="ctl"><button type="button" class="pri" data-a="pconf">対象を選ぶ</button>${p.cancel?`<button type="button" class="gh" data-a="pick" data-i="-1">${typeof p.cancel==='string'?esc(p.cancel):'使わない'}</button>`:''}</div></div>`;
+  else if(pending&&selI()>=0){
+    const p=pending,it=p.items[selI()],hid=it.hide||(it.m&&it.m.down&&ctl(it.m)!=='p');
+    const det=hid?`<p class="where">${esc(it.hide||'裏側のモンスター')}です。中身はわかりません。</p>`:it.m&&it.c.ex?exDetH(it.m,ctl(it.m)):detH(it.c,it.m?'m':'x',it.m?ctl(it.m):it.c.o,it.m||null);
+    body=`<div class="conf"><p class="conf-h">${esc(p.title)}</p><p class="hint warn">このカードでよいですか?</p><div class="ctl"><button type="button" class="pri" data-a="pok">これにする</button><button type="button" class="gh" data-a="pback">選び直す</button></div>${det}</div>`;
   }
   else if(pending){
     const p=pending;
@@ -1352,7 +1353,7 @@ function handH(){
     return cardH(c,{cls:'on'+(ui.sel===c.id&&['menu','trib'].includes(ui.m)?' sel':''),at:my?btn('hand',`data-id="${c.id}"`,`手札 ${nm(c)}`):btn('info',`data-w="p" data-z="h" data-id="${c.id}"`,`手札${nm(c)}の効果を見る`)});
   }).join('')}</div>`;
 }
-const where=(w,z)=>{const who=NAME[w];return z==='m'?`${who}の場(モンスター)`:z==='t'?`${who}の場(伏せた罠)`:z==='h'?`${who}の手札`:`${who}の墓地`};
+const where=(w,z)=>{const who=NAME[w];return z==='x'?'':z==='m'?`${who}の場(モンスター)`:z==='t'?`${who}の場(伏せた罠)`:z==='h'?`${who}の手札`:`${who}の墓地`};
 function exDetH(m,w){
   const d=DEF(m.c),k=m.mats.length,inh=d.mon.tag?`<li><b>引き継ぎ</b>【${d.mon.name}】${d.mon.text}</li>`:'';
   return `<div class="det">${cardH(m.c,{v:atkv(m),kw:TS[k]})}<div><h4>${nm(m.c)} ${d.ex.name}<small>${TIER[k]}・攻撃力${atkv(m)}</small></h4><p class="where">${NAME[w]}の場(EXモンスター)。重なっているカード:${m.mats.map(nm).join('、')}。マークなし(相性の+3は付かず、相手にも付かない)${k>=4?'。フォーカードなので効果耐性':''}${m.ret?`。【魅了】で一時的に奪われている`:''}</p><ul class="eff3"><li class="on"><b>EX</b>【${d.ex.name}】${d.ex.text}</li>${inh}<li><b>強化</b>同じ数字のモンスターを重ねると攻撃力+5(最大4枚)</li></ul></div></div>`;
