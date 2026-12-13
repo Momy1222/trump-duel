@@ -19,7 +19,7 @@
   - `sweeper.js` 4の掃除屋 / `ui-sweeper.js` その画面操作
   - `ui-attack.js` 生贄選択とKの攻撃ボタン
   - `trap-ask.js` 罠の確認の設定(毎回/使える時だけ/確認しない)
-  - `ui-affinity.js` 攻撃先の有利/不利の印と相性の輪の説明
+  - `ui-affinity.js` 攻撃先の有利/不利の印と、ログの上の相性の輪
   - `ui-confirm.js` 効果で選んだ後の確認(これにする/選び直す)
   - `negate.js` 召喚の「無効」と「除去」の違い
   - `new-card.js` `CARDS` に1件足すだけで新カードが全モードで動くか(拡張性の確認)
