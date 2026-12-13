@@ -30,8 +30,8 @@ button.gh{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var
 button small{display:block;font-weight:500;font-size:13px;color:#4b4b4b}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [data-a]{cursor:pointer}
-.board{position:relative;display:grid;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:12px;border-radius:22px;background:var(--felt);box-shadow:inset 0 0 0 2px var(--line),inset 0 0 70px rgba(0,0,0,.35)}
-.plate{position:relative;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.24)}
+.board{position:relative;display:grid;gap:4px;width:100%;max-width:640px;margin:0 auto;padding:12px;border-radius:22px;background:var(--felt);box-shadow:inset 0 0 0 2px var(--line),inset 0 0 70px rgba(0,0,0,.35)}
+.plate{position:relative;display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:4px 12px;border-radius:12px;background:rgba(0,0,0,.24)}
 .plate .nm{font-weight:900;font-size:15px}
 .lp{font:400 28px/1 "DM Serif Display",serif;white-space:nowrap}
 .lp small{font:700 13px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-right:4px}
@@ -44,7 +44,7 @@ button small{display:block;font-weight:500;font-size:13px;color:#4b4b4b}
 .row{display:flex;justify-content:center;align-items:center;gap:6px;min-height:calc(var(--ch) + 8px);padding-top:8px}
 .row.tz{--cw:calc(var(--cwb)*.7);--ch:calc(var(--cw)*1.4);gap:10px;padding:6px 10px;margin-inline:auto;width:fit-content;border-radius:12px;background:rgba(0,0,0,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .row.mz{gap:10px}
-.row.tz{padding-top:6px;min-height:0}
+.row.tz{padding:4px 10px;min-height:0}
 .slot{width:var(--cw);height:var(--ch);flex:none;border-radius:8px;border:2px dashed rgba(255,255,255,.16);display:grid;place-items:center;font-size:13px;color:rgba(255,255,255,.4)}
 .card{position:relative;flex:none;width:var(--cw);height:var(--ch);border-radius:8px;background:var(--ivory);color:var(--blk);font-family:"DM Serif Display",serif;box-shadow:0 2px 0 rgba(0,0,0,.3),0 5px 12px rgba(0,0,0,.25);transition:transform .18s,box-shadow .18s;user-select:none}
 .card.r{color:var(--red)}
@@ -77,7 +77,7 @@ button small{display:block;font-weight:500;font-size:13px;color:#4b4b4b}
 .chip.w{background:var(--sel);color:var(--blk)}
 .chip.l{background:var(--red)}
 .plate .chip{position:static;transform:none;margin-left:auto}
-.mid{display:grid;align-content:start;gap:8px;padding:8px 2px;border-block:1px solid var(--line);min-height:160px}
+.mid{display:grid;align-content:start;gap:8px;padding:8px 2px;border-block:1px solid var(--line);min-height:128px}
 .st{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .turn{font-weight:900}
 .aff{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mute);white-space:nowrap}
@@ -166,6 +166,28 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 .glist .ix{display:none}
 .glist .card.sel{transform:none}
 @media(max-width:420px){.det{grid-template-columns:minmax(0,1fr)}}
+/* PC: ログが隣にあるので盤面内の直近ログは省き、縦に収める */
+@media(min-width:960px){.recent{display:none}.mid{min-height:112px}}
+/* スマホ: 見出しと名札を1行に詰めて、盤面を最初の画面に収める */
+@media(max-width:600px){
+  .wrap{padding:8px 10px 32px;gap:10px}
+  header{gap:6px 8px}
+  h1{font-size:20px}
+  header button,header button.mini{min-height:36px;padding:4px 10px;font-size:13px}
+  h1{order:1}.hb{order:2}.modes{order:3;width:100%}h1 small{display:none}.wide{display:none}
+  .modes{gap:4px}
+  .hb{gap:6px;margin-left:auto}
+  .board{padding:8px;border-radius:16px}
+  .plate{gap:2px 8px;padding:4px 8px}
+  .plate .nm{font-size:13px}
+  .lp{font-size:22px}.lp small{display:none}
+  .plate .bar,.plate .minis{display:none}
+  .meta{font-size:12px}
+  .plate .mini{min-height:32px;padding:2px 8px;font-size:12px}
+  .mid{min-height:112px;padding:6px 0}
+  .aff{font-size:12px}.su{width:18px;height:18px;font-size:12px}
+  .hint{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .modes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .modes .st{font-size:13px;color:var(--mute)}
@@ -186,7 +208,7 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 <header>
 <h1>トランプデュエル<small>試作 v2.9</small></h1>
 <div class="modes" id="modes"></div>
-<div class="hb"><button class="gh" id="rbtn" type="button" aria-expanded="false" aria-controls="rules">ルールを見る</button><button class="gh" id="new" type="button">新しいゲーム</button></div>
+<div class="hb"><button class="gh" id="rbtn" type="button" aria-expanded="false" aria-controls="rules">ルール<span class="wide">を見る</span></button><button class="gh" id="new" type="button">新しいゲーム</button></div>
 </header>
 <main><div class="board" id="board" aria-live="polite"></div></main>
 <aside>
@@ -1375,7 +1397,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(view){view
 document.getElementById('new').addEventListener('click',()=>handle('new',{}));
 /* ルール欄は「ルールを見る」で開く(中は見出しごとに折りたたみ) */
 const RB=document.getElementById('rbtn'),RS=document.getElementById('rules');
-const showRules=on=>{if(!RB||!RS)return;RS.hidden=!on;RB.setAttribute('aria-expanded',on);RB.textContent=on?'ルールを閉じる':'ルールを見る';if(on)RS.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+const showRules=on=>{if(!RB||!RS)return;RS.hidden=!on;RB.setAttribute('aria-expanded',on);RB.innerHTML=on?'ルール<span class="wide">を</span>閉じる':'ルール<span class="wide">を見る</span>';if(on)RS.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 RB?.addEventListener('click',()=>showRules(RS.hidden));
 document.getElementById('rclose')?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
