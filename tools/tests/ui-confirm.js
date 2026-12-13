@@ -1,0 +1,30 @@
+// 効果で選ぶ前の「効果の確認」: 効果文と「対象を選ぶ」が出て、押すまで選択肢は出ない。同じ効果の2回目以降は確認を省く
+const fs=require('fs');
+let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
+code=code.replace(/\}\s*$/,'window.__d={get S(){return S},ONS:Object.fromEntries(Object.values(CARDS).filter(d=>d.mon.on).map(d=>[d.key,d.mon.on])),CARDS,handle,render};}');
+const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
+global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
+let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
+const settle=async()=>{for(let i=0;i<50;i++)await sleep();D.render()};
+const H=()=>els.board.innerHTML,list=()=>/<div class="pick">/.test(H());
+(async()=>{
+  D.handle('new',{});for(let i=0;i<300;i++)await sleep();
+  for(let i=0;i<20000&&D.S.cur!=='p';i++)await sleep();
+  const S=D.S;S.turn=Math.max(S.turn,3);
+  const cd=(n,s,o)=>({id:800+n*4+s+(o==='c'?100:0),s,n,o});
+  S.c.grave=[1,2,3,5].map((n,k)=>cd(n,k%4,'c'));S.p.grave=[cd(9,0,'p')];
+  const pr=D.ONS[4]('p');await settle();
+  T('効果の確認が出る',H().includes('効果の確認')&&H().includes('data-a="pconf"'));
+  T('効果文が読める',H().includes(D.CARDS[4].mon.text));
+  T('確認前は選択肢が出ない',!list());
+  T('確認画面でもやめられる',H().includes('除外をやめる'));
+  D.handle('pconf',{});D.render();
+  T('確認後は選択肢が出る',list()&&!H().includes('効果の確認'));
+  D.handle('pick',{i:'0'});await settle();
+  T('同じ効果の2回目は確認を省く',list()&&!H().includes('効果の確認'));
+  D.handle('pick',{i:'-1'});await settle();D.handle('pick',{i:'0'});await pr;
+  console.log(ok,'ok',ng,'ng');process.exit(0);
+})();
