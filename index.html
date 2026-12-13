@@ -76,11 +76,19 @@ button small{display:block;font-weight:500;font-size:13px;color:#4b4b4b}
 .chip{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:4;white-space:nowrap;font:700 13px/1 "Zen Kaku Gothic New",sans-serif;padding:4px 7px;border-radius:6px;background:var(--blk);color:#fff}
 .chip.w{background:var(--sel);color:var(--blk)}
 .chip.l{background:var(--red)}
+.adv{position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:5;white-space:nowrap;text-align:center;font:700 11px/1.15 "Zen Kaku Gothic New",sans-serif;padding:3px 4px;border-radius:5px;letter-spacing:-.02em}
+.adv.up{background:var(--sel);color:var(--blk)}
+.adv.dn{background:var(--red);color:#fff}
+.card:has(>.adv) .kw{visibility:hidden}
 .plate .chip{position:static;transform:none;margin-left:auto}
 .mid{display:grid;align-content:start;gap:8px;padding:8px 2px;border-block:1px solid var(--line);min-height:128px}
 .st{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .turn{font-weight:900}
-.aff{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mute);white-space:nowrap}
+.aff{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap;min-height:44px;padding:0 8px 0 2px;background:transparent;font-weight:700}
+.aff:hover{background:rgba(255,255,255,.06)}
+.aff .q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.14);color:var(--ink);font-size:12px}
+.aff[aria-expanded=true] .q{background:var(--sel);color:var(--blk)}
+.affx{margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:14px}
 .su{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ivory);color:var(--blk);font-size:14px;line-height:1;flex:none}
 .su.r{color:var(--red)}
 .ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -227,7 +235,7 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 <li>モンスターの「召喚時」効果は通常の召喚のときだけ発動。召喚に対して罠で破壊されたり場を離れたりしても、召喚時効果(EX召喚時効果も)は使える。使えないのは召喚を<b>無効</b>にされた時だけ。無効にされたモンスターは、効果耐性や「破壊されない」効果があっても破壊される。</li>
 <li>罠は最大2枚伏せられ、書かれたタイミング(相手の攻撃時・召喚時・魔法時)に使うか選べる。上の「罠の確認」で聞かれ方を選べる。<b>毎回確認する</b>=罠を伏せていれば、使える罠がなくても相手の攻撃・召喚・魔法のたびに聞かれる(聞かれたかどうかで罠の種類を読まれないため)。<b>発動できる時だけ</b>=使える罠がある時だけ。<b>確認しない</b>=聞かれず、罠は使わない。罠を伏せていない時は聞かれない。</li>
 <li>攻撃は自分のモンスターを選んでから攻撃先を選ぶ。攻撃力が高い方が勝ち、負けた側は破壊され差分のダメージ。同じなら両方破壊。相手の場が空なら直接攻撃。</li>
-<li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。</li>
+<li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。攻撃先を選ぶと、相手のカードに「有利 8→11」(自分が+3)や「不利 相手9→12」(相手が+3)が出る。盤面中央の「相性」の輪を押すと説明が出る。</li>
 <li>場のカードをタップすると効果を確認できる(相手の伏せカードは中身不明)。名札の「墓地」で両者の墓地を見られる。</li>
 <li>効果で対象やカードを選ぶと、そのカードの効果と確認が出る。「これにする」で決定、「選び直す」で選び直せる。</li>
 <li><b>効果耐性</b>=相手のカードの効果で破壊・移動・弱体化されない。<b>相性無視</b>=相手が相性で有利でも+3されない。</li>
@@ -1216,6 +1224,7 @@ function handle(a,d){
   if(a==='deck1'||a==='deck2'){CFG.deck=a==='deck1'?'color':'two37';try{localStorage.setItem('td-deck',CFG.deck)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`配り方を${a==='deck1'?'1山':'2山'}にした(次のゲームから)`);render();return}
   if(netHandle(a,d))return;
   if(a==='new'){if(MODE==='guest'){if(S.over)gsend({k:'new'});return}if(MODE==='host'&&!S.over)return;newGame();return}
+  if(a==='affinfo'){affOpen=!affOpen;render();return}
   if(a==='pick'){if(pending){const i=+d.i;if(i<0||!pending.items[i]){const p=pending;pending=null;p.r(null)}else{psel={k:pending.id,i};render()}}return}
   if(a==='pok'){if(pending&&selI()>=0){const p=pending,it=p.items[selI()];pending=null;psel={k:null,i:-1};p.r(it)}return}
   if(a==='pback'){psel={k:null,i:-1};render();return}
@@ -1281,6 +1290,10 @@ function plateH(w){
   const dmg=pop[w]?`<span class="dmg${pop[w]<0?' h':''}">${pop[w]<0?'+'+(-pop[w]):'−'+pop[w]}</span>`:'';
   return `<div class="plate${cls}" ${at}><span class="nm">${esc(NAME[w])}</span><span class="lp"><small>ライフ</small>${P.lp}</span><span class="bar"><i style="width:${P.lp/LPMAX*100}%"></i></span>${minis}<span class="meta">手札 ${P.hand.length}</span><span class="meta">山札 ${P.deck.length}</span><span class="meta">除外 ${P.ban.length}</span><button type="button" class="mini" data-a="grave" data-w="${w}">墓地 ${P.grave.length}</button>${me?'<button type="button" class="mini" data-a="exlist">EX</button>':''}${chip}${dmg}</div>`;
 }
+/* 攻撃先を選ぶときの相性の表示(計算は pwr と同じ条件): 有利=自分+3 / 不利=相手+3 */
+const affUp=(A,D)=>beats(A.c.s,D.c.s)&&!noAff(D),affDn=(A,D)=>beats(D.c.s,A.c.s)&&!noAff(A);
+const affTxt=(A,D)=>affUp(A,D)?`有利 攻撃力${atkv(A)}→${atkv(A)+BONUS}`:affDn(A,D)?`不利 相手${atkv(D)}→${atkv(D)+BONUS}`:'';
+const affB=(A,D)=>affUp(A,D)?`<span class="adv up" title="${affTxt(A,D)}">有利+${BONUS}<br>${atkv(A)}→${atkv(A)+BONUS}</span>`:affDn(A,D)?`<span class="adv dn" title="${affTxt(A,D)}">不利<br>相手+${BONUS}</span>`:'';
 function rowH(w){
   const P=S[w],me=w==='p',my=mine(),A=ui.m==='atk'&&my?ui.atk:null;
   let h='';
@@ -1294,7 +1307,7 @@ function rowH(w){
     else if(me&&my&&canFlip(m,'p')){cls+=' on'+(ui.m==='flip'&&ui.mon===m?' sel':'');at=btn('flipsel',`data-i="${i}"`,`${nm(m.c)}を表にする`)}
     else if(!me&&A&&!m.dying&&hid){if(targets('p').includes(m)){cls+=' tg';at=btn('foe',`data-i="${i}"`,'裏側のモンスターを攻撃');chip='<span class="chip">? 裏側</span>'}else cls+=' no'}
     else if(!me&&A&&!m.dying){
-      if(targets('p').includes(m)){const a=pwr(A,m),b=pwr(m,A);cls+=' tg';at=btn('foe',`data-i="${i}"`,`${nm(m.c)}を攻撃`);chip=a>b?`<span class="chip w">勝ち ${a}:${b}</span>`:a<b?`<span class="chip l">負け ${a}:${b}</span>`:`<span class="chip">相打ち ${a}:${b}</span>`}
+      if(targets('p').includes(m)){const a=pwr(A,m),b=pwr(m,A);cls+=' tg';at=btn('foe',`data-i="${i}"`,`${nm(m.c)}を攻撃${affTxt(A,m)?'('+affTxt(A,m)+')':''}`);chip=affB(A,m)+(a>b?`<span class="chip w">勝ち ${a}:${b}</span>`:a<b?`<span class="chip l">負け ${a}:${b}</span>`:`<span class="chip">相打ち ${a}:${b}</span>`);}
       else cls+=' no';
     }
     else if(!m.dying){cls+=' on';at=btn('info',`data-w="${w}" data-z="m" data-i="${i}"`,hid?'裏側のモンスター':`${nm(m.c)}の効果を見る`);if(me&&S.cur==='p'&&S.turn>1&&!m.down&&!canAtk(m,'p'))cls+=' dn'}
@@ -1314,9 +1327,16 @@ function rowH(w){
   const mz=`<div class="row ${w} mz" aria-label="${esc(NAME[w])}のモンスター">${h}</div>`,tr=`<div class="row ${w} tz" aria-label="${esc(NAME[w])}の罠">${tz}</div>`;
   return w==='c'?tr+mz:mz+tr;
 }
+/* 相性の輪: ♠(上)→♥(右)→♣(下)→♦(左)→♠ を時計回りの矢印で */
+let affOpen=false;
+function affRing(){
+  const P=[[24,7],[41,24],[24,41],[7,24]],ar=[45,135,225,315].map(d=>{const r=d*Math.PI/180,x=24+17*Math.sin(r),y=24-17*Math.cos(r);return `<path d="M-3,-3.5 L3,0 L-3,3.5 Z" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${d})"/>`}).join('');
+  return `<svg class="ring" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><g fill="currentColor">${ar}</g>${P.map(([x,y],s)=>`<circle cx="${x}" cy="${y}" r="7" fill="#fffdf6"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="${s%2?'#d22b3c':'#18181b'}">${SU[s]}</text>`).join('')}</svg>`;
+}
 function midH(){
   const my=mine(),P=S.p;
-  const aff=`<span class="aff">相性 ${[0,1,2,3,0].map(s=>`<span class="su${s%2?' r':''}">${SU[s]}</span>`).join('→')} 有利+${BONUS}</span>`;
+  const aff=`<button type="button" class="aff" data-a="affinfo" aria-expanded="${affOpen}" aria-label="相性の説明">${affRing()}<span>相性 有利+${BONUS}</span><span class="q">?</span></button>`;
+  const affx=affOpen?`<p class="affx">矢印の先のマークに攻撃すると攻撃力+${BONUS}(例:${SU[0]}で${SU[1]}を攻撃)。矢印の先から攻撃されると相手が+${BONUS}。同じ色どうしは互角。</p>`:'';
   const turn=S.over?'決着':S.cur==='p'?`あなたのターン(${S.turn})`:`${esc(NAME.c)}のターン(${S.turn})`;
   let body;
   if(S.over)body=`<div class="over"><b>${S.over==='p'?'あなたの勝ち!':esc(NAME.c)+'の勝ち'}</b>${MODE==='guest'&&NET&&NET.out?'<span class="hint">再戦を申し込みました</span>':`<button class="pri" data-a="new" type="button" ${MODE==='guest'&&busy?'disabled':''}>もう一度</button>`}</div>`;
@@ -1345,7 +1365,7 @@ function midH(){
     else if(MODE==='host'&&NET&&NET.ask)hint=`${esc(NAME.c)}が選んでいます…`;
     else if(busy)hint=MODE==='guest'?'通信中…':'…';
     else if(ui.m==='trib')hint=`生贄にするモンスターを選んでください(${ui.got.length}/${ui.need})。`;
-    else if(ui.m==='atk'){const t=live('c').find(m=>has(m,'taunt')),U=ui.atk;hint=!live('c').length?'相手の場は空です。相手の名札を選ぶと直接攻撃。':`攻撃先を選んでください。${t?`【${tname(t,'taunt')}】がいるので${LAB(t.c)}しか攻撃できません。`:''}${has(U,'direct')?`名札を選ぶと【${tname(U,'direct')}】で直接攻撃。`:''}<br>${nm(U.c)}【${DEF(U.c).mon.name}】${DEF(U.c).mon.text}`}
+    else if(ui.m==='atk'){const t=live('c').find(m=>has(m,'taunt')),U=ui.atk;hint=!live('c').length?'相手の場は空です。相手の名札を選ぶと直接攻撃。':`攻撃先を選んでください。マークの相性で有利な相手には攻撃力+${BONUS}(不利なら相手が+${BONUS})。${t?`【${tname(t,'taunt')}】がいるので${LAB(t.c)}しか攻撃できません。`:''}${has(U,'direct')?`名札を選ぶと【${tname(U,'direct')}】で直接攻撃。`:''}<br>${nm(U.c)}【${DEF(U.c).mon.name}】${DEF(U.c).mon.text}`}
     else if(S.noAtk.p>=S.turn)hint='このターンは攻撃できません。手札を選んで使い方を決めましょう。';
     else hint=S.turn===1?'手札を選んで使い方を決めましょう。先攻1ターン目は攻撃できません。':'手札を選んで使い方を決めるか、自分のモンスターを選んで攻撃。';
     const rec=S.log.filter(x=>!x[1]).slice(-2).map(x=>`<li>${esc(x[0])}</li>`).join('');
@@ -1354,7 +1374,7 @@ function midH(){
     body=`<div class="ctl"><p class="hint">${hint}</p>${my&&ui.m!=='idle'?'<button type="button" class="gh" data-a="cancel">キャンセル</button>':''}<button type="button" class="pri" data-a="end" ${my?'':'disabled'}>ターン終了</button></div>${exb}<ul class="recent">${rec}</ul>`;
   }
   const gone=MODE!=='cpu'&&NET&&!NET.opHere?`<p class="hint warn">${esc(NAME.c)}の接続が切れています。戻るのを待っています。</p>`:'';
-  return `<div class="mid"><div class="st"><span class="turn">${turn}</span>${aff}</div>${gone}${body}</div>`;
+  return `<div class="mid"><div class="st"><span class="turn">${turn}</span>${aff}</div>${affx}${gone}${body}</div>`;
 }
 function handH(){
   const my=mine(),hs=S.p.hand.slice().sort((a,b)=>a.n-b.n||a.s-b.s);
