@@ -1,9 +1,9 @@
-// 相性の見える化: 攻撃先を選ぶと、有利な相手に「有利+3 / 7→10」、不利な相手に「不利 / 相手+3」。相性の輪を押すと説明が出る
+// 相性の見える化: 攻撃先を選ぶと、有利な相手に「有利+3 / 7→10」、不利な相手に「不利 / 相手+3」。ログの上に相性の輪と説明
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,render,setUi:v=>{ui=v},pwr,BONUS};}');
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
-const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),affp:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
@@ -23,8 +23,7 @@ let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
   T('印の数値が戦闘の計算と一致',D.pwr(A,up)===2+D.BONUS&&D.pwr(dn,A)===4+D.BONUS&&D.pwr(A,ev)===2);
   D.setUi({m:'idle'});D.render();
   T('攻撃先を選んでいない時は印なし',!els.board.innerHTML.includes('class="adv'));
-  T('相性の説明は最初は閉じている',!els.board.innerHTML.includes('class="affx"'));
-  D.handle('affinfo',{});
-  T('相性の輪を押すと説明が出る',els.board.innerHTML.includes('class="affx"')&&els.board.innerHTML.includes('矢印の先のマークに攻撃すると'));
+  T('ログの上に相性の輪と説明',els.affp.innerHTML.includes('<svg class="ring"')&&els.affp.innerHTML.includes('矢印の先のマークに攻撃すると'));
+  T('盤面の中には相性の輪を出さない',!els.board.innerHTML.includes('class="ring"'));
   console.log(ok,'ok',ng,'ng');process.exit(0);
 })();
