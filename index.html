@@ -14,7 +14,7 @@
    COLOUR felt green #0e5b43, ivory #fffdf6, card red #d22b3c, black #18181b, selection yellow #ffd23f
    TYPE DM Serif Display for card numerals + Zen Kaku Gothic New for everything else
    LAYOUT laptop: board left, rules and card list right; phone: board fills the first screen, rules below */
-:root{color-scheme:dark;--felt:#0e5b43;--deep:#073827;--line:#2e8b68;--ivory:#fffdf6;--red:#d22b3c;--blk:#18181b;--sel:#ffd23f;--ink:#f2f7f3;--mute:#b9d6c9;--cw:clamp(50px,12.5vw,82px);--ch:calc(var(--cw)*1.4)}
+:root{color-scheme:dark;--felt:#0e5b43;--deep:#073827;--line:#2e8b68;--ivory:#fffdf6;--red:#d22b3c;--blk:#18181b;--sel:#ffd23f;--ink:#f2f7f3;--mute:#b9d6c9;--cwb:clamp(46px,min(12.5vw,7.6vh),82px);--cw:var(--cwb);--ch:calc(var(--cw)*1.4)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--deep);background-image:radial-gradient(110% 80% at 40% 30%,#11694d,var(--deep));color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -42,7 +42,9 @@ button small{display:block;font-weight:500;font-size:13px;color:#4b4b4b}
 .minis b{width:14px;height:20px;border-radius:3px;background:repeating-linear-gradient(45deg,#a3192b 0 3px,#86101f 3px 6px);box-shadow:0 0 0 1.5px var(--ivory)}
 .minis b+b{margin-left:-6px}
 .row{display:flex;justify-content:center;align-items:center;gap:6px;min-height:calc(var(--ch) + 8px);padding-top:8px}
-.sep{width:2px;height:calc(var(--ch)*.8);background:var(--line);border-radius:2px;margin:0 4px;flex:none}
+.row.tz{--cw:calc(var(--cwb)*.7);--ch:calc(var(--cw)*1.4);gap:10px;padding:6px 10px;margin-inline:auto;width:fit-content;border-radius:12px;background:rgba(0,0,0,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.row.mz{gap:10px}
+.row.tz{padding-top:6px;min-height:0}
 .slot{width:var(--cw);height:var(--ch);flex:none;border-radius:8px;border:2px dashed rgba(255,255,255,.16);display:grid;place-items:center;font-size:13px;color:rgba(255,255,255,.4)}
 .card{position:relative;flex:none;width:var(--cw);height:var(--ch);border-radius:8px;background:var(--ivory);color:var(--blk);font-family:"DM Serif Display",serif;box-shadow:0 2px 0 rgba(0,0,0,.3),0 5px 12px rgba(0,0,0,.25);transition:transform .18s,box-shadow .18s;user-select:none}
 .card.r{color:var(--red)}
@@ -75,7 +77,7 @@ button small{display:block;font-weight:500;font-size:13px;color:#4b4b4b}
 .chip.w{background:var(--sel);color:var(--blk)}
 .chip.l{background:var(--red)}
 .plate .chip{position:static;transform:none;margin-left:auto}
-.mid{display:grid;align-content:start;gap:8px;padding:8px 2px;border-block:1px solid var(--line);min-height:206px}
+.mid{display:grid;align-content:start;gap:8px;padding:8px 2px;border-block:1px solid var(--line);min-height:160px}
 .st{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .turn{font-weight:900}
 .aff{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--mute);white-space:nowrap}
@@ -141,6 +143,24 @@ button.mini[aria-pressed=true]{background:var(--sel);color:var(--blk)}
 .eff3 li b{color:var(--sel);margin-right:6px}
 .eff3 li.on{background:rgba(255,210,63,.14);box-shadow:inset 0 0 0 2px var(--sel)}
 .tag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:5px;background:var(--sel);color:var(--blk);font-size:13px;font-weight:700}
+.conf{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px var(--sel)}
+.conf p{margin:0}
+.conf-h{font-size:13px;font-weight:700;color:var(--sel)}
+.conf-n{font-weight:900;font-size:16px}
+.conf-n .tag{margin:0 6px}
+.conf-t{font-size:15px}
+.pick button{max-width:100%}
+.pick button small{white-space:normal}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+details.acc{border-top:1px solid var(--line)}
+details.acc>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 2px;font-weight:700;font-size:16px;color:var(--sel)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:'＋';font-size:18px;color:var(--mute)}
+details.acc[open]>summary::after{content:'−'}
+details.acc>ul,details.acc>div{margin-bottom:12px}
+.pn.lg #log{max-height:min(340px,45vh)}
+@media(min-width:960px){.pn.lg #log{max-height:calc(100vh - 110px)}}
+aside:has(#rules:not([hidden])) .pn.lg #log{max-height:220px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .glist{display:flex;flex-wrap:wrap;gap:8px;--cw:44px}
 .glist .ix{display:none}
@@ -166,12 +186,15 @@ button.mini[aria-pressed=true]{background:var(--sel);color:var(--blk)}
 <header>
 <h1>トランプデュエル<small>試作 v2.9</small></h1>
 <div class="modes" id="modes"></div>
-<button class="gh" id="new" type="button">新しいゲーム</button>
+<div class="hb"><button class="gh" id="rbtn" type="button" aria-expanded="false" aria-controls="rules">ルールを見る</button><button class="gh" id="new" type="button">新しいゲーム</button></div>
 </header>
 <main><div class="board" id="board" aria-live="polite"></div></main>
 <aside>
-<section class="pn" id="rules">
-<h2>ルール(試作)</h2>
+<section class="pn lg"><h2>ログ</h2><ul id="log"></ul></section>
+<section class="pn" id="rules" hidden>
+<div class="sh-top"><h2>ルール(試作)</h2><button type="button" class="mini" id="rclose">閉じる</button></div>
+<p class="note">見出しを押すと開きます。</p>
+<details class="acc"><summary>基本ルール</summary>
 <ul>
 <li>配り方は上の「1山/2山」で選ぶ(次のゲームから)。<b>1山</b>=トランプ1組を赤(♥♦)と黒(♠♣)に分け、ジョーカーを1枚ずつ足す(各27枚・中身は同じ。どちらの色かはランダム)。<b>2山</b>=各自1組から1〜10を3枚ずつ、J〜Kを2枚ずつ、ジョーカー1枚(各37枚)。ライフ40、手札5枚から開始。相手のライフを0にするか、相手が山札を引けなくなれば勝ち。</li>
 <li>自分のターンは1枚引き、手札と場のモンスターを好きな順に使って「ターン終了」。先攻の1ターン目はドローも攻撃もなし。</li>
@@ -182,9 +205,11 @@ button.mini[aria-pressed=true]{background:var(--sel);color:var(--blk)}
 <li>攻撃は自分のモンスターを選んでから攻撃先を選ぶ。攻撃力が高い方が勝ち、負けた側は破壊され差分のダメージ。同じなら両方破壊。相手の場が空なら直接攻撃。</li>
 <li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。</li>
 <li>場のカードをタップすると効果を確認できる(相手の伏せカードは中身不明)。名札の「墓地」で両者の墓地を見られる。</li>
+<li>効果で対象やカードを選ぶときは、先に「効果の確認」が出る。効果文を読んでから「対象を選ぶ」を押す。</li>
 <li><b>効果耐性</b>=相手のカードの効果で破壊・移動・弱体化されない。<b>相性無視</b>=相手が相性で有利でも+3されない。</li>
 </ul>
-<h3>裏側召喚とリバース効果</h3>
+</details>
+<details class="acc"><summary>裏側召喚とリバース効果</summary>
 <ul>
 <li>召喚の代わりに、モンスターを<b>裏側</b>で出せる(召喚の1回を使う。J・Q・Kは生贄も必要)。中身は相手に見えない。</li>
 <li>裏側の間は攻撃できず、常時効果も働かない。出した次のターン以降、自分のターンに表にできる。</li>
@@ -194,22 +219,26 @@ button.mini[aria-pressed=true]{background:var(--sel);color:var(--blk)}
 <li>表になったとき、数字ごとの<b>リバース効果</b>が発動する(カード一覧の「裏側」)。召喚時効果は発動しない。裏側のモンスターはEXの素材にできない。</li>
 <li>リバース効果は罠のように働く。攻撃されて表になった時は、攻撃してきたモンスターが対象になり、効果によっては攻撃も無効になる。止まらなければそのまま戦闘する。</li>
 </ul>
-<h3>逆境</h3>
+</details>
+<details class="acc"><summary>逆境</summary>
 <ul>
 <li>効果文の「<b>逆境</b>なら」は、使う時点で自分のライフが相手より少ないこと。</li>
 </ul>
-<h3>墓地と除外</h3>
+</details>
+<details class="acc"><summary>墓地と除外</summary>
 <ul>
 <li>効果のコストとして、墓地のカードを自分で選んで<b>除外</b>する(ゲームから取り除く)ことがある。除外したカードは戻らない。</li>
 <li>墓地の枚数で強さが変わる効果もある。負けてカードを失った側ほど墓地が増えるので、逆転の材料になる。</li>
 </ul>
-<h3>ジョーカー</h3>
+</details>
+<details class="acc"><summary>ジョーカー</summary>
 <ul>
 <li>各自の山札にジョーカーが1枚ずつ入る(山札27枚)。マークを持たない。</li>
 <li>モンスターとしての攻撃力は、自分の墓地の枚数と同じで、墓地が増減するたびに変わる。生贄は不要だが特殊召喚はできない。</li>
 <li>EXの素材にするとき、どの数字の代わりにもなる。</li>
 </ul>
-<h3>EXモンスター(役)</h3>
+</details>
+<details class="acc"><summary>EXモンスター(役)</summary>
 <ul>
 <li>自分の場に同じ数字のモンスターが2体いれば、重ねてその数字のEXモンスターを特殊召喚できる(<b>ペア</b>)。3体なら<b>スリーカード</b>として出せる。</li>
 <li>場のEXモンスターに同じ数字のモンスターを重ねると1段階強くなる。4枚で<b>フォーカード</b>。</li>
@@ -218,11 +247,12 @@ button.mini[aria-pressed=true]{background:var(--sel);color:var(--blk)}
 <li>召喚回数は使わない特殊召喚。出せるのは各数字1体まで。素材が攻撃済みならEXも攻撃済み。場を離れると重なっていたカードは持ち主の墓地へ行き、EXは戻ってまた出せる。</li>
 </ul>
 <div id="exs"></div>
-<h3>カード一覧</h3>
+</details>
+<details class="acc"><summary>カード一覧</summary>
 <div id="cards"></div>
+</details>
 <p class="note">効果名・数値は調整中の仮置きです。</p>
 </section>
-<section class="pn"><h2>ログ</h2><ul id="log"></ul></section>
 </aside>
 </div>
 <script>
@@ -496,12 +526,15 @@ const TIER={2:'ペア',3:'スリーカード',4:'フォーカード'},TS={2:'ペ
 const beats=(a,b)=>a>=0&&b>=0&&(a+1)%4===b;
 let EFN=null;
 function efx(t){if(!EFN){EFN={};const add=(k,l)=>{if(!k)return;EFN[k]=EFN[k]&&EFN[k]!==l?'?':l};for(const k of Object.keys(CARDS)){const d=CARDS[k],L=d.title||LAB(d.key);for(const z of ['mon','spell','trap','face'])add(d[z]&&d[z].name,L);if(d.ex)add(d.ex.name,'EX'+L)}}const m=/^([^:【】\s]{1,10}):/.exec(t);const l=m&&EFN[m[1]];return l&&l!=='?'?`${l}【${m[1]}】:${t.slice(m[0].length)}`:t}
+/* 選択の前に出す「効果の確認」: 選択の見出し「効果名:…」から、そのカードの効果文を引く */
+function fxOf(t){const m=/^([^:【】\s]{1,10}):/.exec(t||'');if(!m)return null;for(const d of Object.values(CARDS))for(const [z,lab] of [['mon','召喚'],['face','裏側'],['spell','魔法'],['trap','罠'],['ex','EX']]){const x=d[z];if(x&&x.name===m[1])return {k:m[1],card:(z==='ex'?'EX':'')+(d.title||LAB(d.key)),z:lab,name:x.name,text:x.text}}return null}
+const needOk=()=>!!pending&&!!fxOf(pending.title)&&fxOf(pending.title).k!==okFx;
 const nm=c=>{if(c.ex)return `EX${LAB(c)}`;const d=DEF(c);return d.title||SU[c.s]+LAB(c)};
 const red=c=>c.s===1||c.s===3;
 const NAME={p:'あなた',c:'CPU'};
 const other=w=>w==='p'?'c':'p';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S=null,ui={m:'idle'},view=null,busy=false,fx={},pop={},cast=null,pending=null,stable=null,games=0,gid=0;
+let S=null,ui={m:'idle'},view=null,busy=false,fx={},pop={},cast=null,pending=null,okFx='',stable=null,games=0,gid=0;
 const wait=ms=>{const g=gid;return new Promise(r=>setTimeout(()=>{if(g===gid)r()},RM?Math.min(ms,150):ms))};
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const B=document.getElementById('board'),L=document.getElementById('log');
@@ -562,7 +595,7 @@ function newGame(){
   startTurn(S.first);
 }
 function startTurn(w){
-  S.cur=w;S.summoned=false;S[w].mon.forEach(m=>m.done=0);
+  okFx='';S.cur=w;S.summoned=false;S[w].mon.forEach(m=>m.done=0);
   log(`${S.turn}ターン目:${NAME[w]}`,'t');
   if(S.turn>1){
     const P=S[w];
@@ -715,7 +748,7 @@ async function trapWin(o,tr,x){
   const el=S[o].trap.filter(t=>DEF(t).trap.when.includes(tr)&&DEF(t).trap.ok(o,x));
   if(!el.length)return null;
   let t;
-  if(o==='p'||MODE==='host'){const it=await pick(o,trapQ(tr,x,o),el.map(c=>({c,sub:DEF(c).trap.name})),null,true);t=it&&it.c}
+  if(o==='p'||MODE==='host'){const it=await pick(o,trapQ(tr,x,o),el.map(c=>({c,sub:`【${DEF(c).trap.name}】${DEF(c).trap.text}`})),null,true);t=it&&it.c}
   else t=aiTrap(o,tr,x,el);
   if(!t||S.over)return null;
   S[o].trap.splice(S[o].trap.indexOf(t),1);
@@ -1062,7 +1095,7 @@ async function joinRoom(nick,code){
 const myPeer=()=>NET.me||(NET.me=(NET.r.peers().find(p=>p.sameTab)||{}).peer||'');
 function gsend(q){
   if(!NET||NET.out||MODE!=='guest')return;
-  q={...q,seq:++NET.seq};NET.out=q;busy=true;ui={m:'idle'};render();
+  q={...q,seq:++NET.seq};NET.out=q;okFx='';busy=true;ui={m:'idle'};render();
   NET.r.emit('cmd',{...q,to:NET.hp,sid:NET.sid}).catch(e=>netErr(e));
 }
 function gBuild(v){
@@ -1091,6 +1124,7 @@ function gView(v){
   const ks=Object.keys(NET.log).map(Number).sort((a,b)=>a-b);ks.slice(0,Math.max(0,ks.length-200)).forEach(k=>delete NET.log[k]);
   const old=S,nS=gBuild(v);nS.log=ks.slice(-200).map(k=>NET.log[k]).filter(Boolean);
   if(old){const had=new Set(old.p.hand.map(c=>c.id));nS.p.hand.forEach(c=>{if(!had.has(c.id))fx[c.id]='in'})}
+  if(old&&old.turn!==nS.turn)okFx='';
   S=nS;
   const re=m=>{if(!m||!old)return null;for(const w of ['p','c']){const i=old[w].mon.indexOf(m);if(i>=0)return S[w].mon[i]||null}return null};
   if(ui.atk){ui.atk=re(ui.atk);if(!ui.atk)ui={m:'idle'}}
@@ -1122,7 +1156,7 @@ function netHandle(a,d){
 /* ---------- 入力 ---------- */
 async function act(f){
   if(!mine())return;
-  const g=gid;busy=true;ui={m:'idle'};await f();if(g!==gid)return;
+  const g=gid;busy=true;ui={m:'idle'};okFx='';await f();if(g!==gid)return;
   busy=false;render();save();
 }
 /* 操作は {k:種類, ...} のコマンドにして実行する。ゲストは同じコマンドをホストへ送る */
@@ -1150,6 +1184,7 @@ function handle(a,d){
   if(a==='deck1'||a==='deck2'){CFG.deck=a==='deck1'?'color':'two37';try{localStorage.setItem('td-deck',CFG.deck)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`配り方を${a==='deck1'?'1山':'2山'}にした(次のゲームから)`);render();return}
   if(netHandle(a,d))return;
   if(a==='new'){if(MODE==='guest'){if(S.over)gsend({k:'new'});return}if(MODE==='host'&&!S.over)return;newGame();return}
+  if(a==='pconf'){if(pending){const f=fxOf(pending.title);if(f)okFx=f.k;render()}return}
   if(a==='pick'){if(pending){const p=pending;pending=null;p.r(+d.i<0?null:p.items[+d.i]||null)}return}
   if(a==='vclose'){view=null;render();return}
   if(a==='grave'){view={k:'grave',w:d.w,sel:null};render();return}
@@ -1200,7 +1235,7 @@ function handle(a,d){
 
 /* ---------- 描画 ---------- */
 const btn=(a,ex,label)=>`data-a="${a}" ${ex} role="button" tabindex="0" aria-label="${esc(label)}"`;
-const pidx=c=>pending?pending.items.findIndex(it=>it.c.id===c.id):-1;
+const pidx=c=>pending&&!needOk()?pending.items.findIndex(it=>it.c.id===c.id):-1;
 function cardH(c,o={}){
   const r=red(c)?' r':'',f=c.ex?' ex':c.jk?' jk':DEF(c).pic?' f':'',x=fx[c.id]?' '+fx[c.id]:'',k=LAB(c),s=c.ex?'★':c.jk?'✶':SU[c.s],v=o.v??(c.jk?S[c.o].grave.length:c.n);
   return `<div class="card${r}${f}${x} ${o.cls||''}" ${o.at||''}${o.title?` title="${esc(o.title)}"`:''}>${o.kw?`<span class="kw">${o.kw}</span>`:''}<span class="ix">${k}<i>${s}</i></span><span class="pw"><b class="${v<c.n?'low':''}">${v}</b><i>${s}</i></span><span class="ix b">${k}<i>${s}</i></span>${o.chip||''}</div>`;
@@ -1235,14 +1270,16 @@ function rowH(w){
     h+=cardH(m.c,{cls,at,chip,kw:m.ret?'魅了中':m.c.ex?TS[m.mats.length]:DEF(m.c).mon.tag,v:atkv(m),title:m.c.ex?`${nm(m.c)} ${TIER[m.mats.length]} 攻撃力${atkv(m)}:【${DEF(m.c).ex.name}】${DEF(m.c).ex.text}`:`${nm(m.c)} 攻撃力${atkv(m)}:【${DEF(m.c).mon.name}】${DEF(m.c).mon.text}`});
   });
   for(let i=P.mon.length;i<MAXM;i++)h+='<div class="slot"></div>';
-  h+='<span class="sep"></span>';
+  let tz='';
   P.trap.forEach((t,i)=>{
     const pk=pidx(t);
-    if(me)h+=cardH(t,{cls:'set'+(pk>=0?' tg':' on'),at:pk>=0?btn('pick',`data-i="${pk}"`,`罠${nm(t)}を使う`):btn('info',`data-w="p" data-z="t" data-i="${i}"`,`伏せた罠${nm(t)}の効果を見る`),chip:pk>=0?`<span class="chip w">${DEF(t).trap.name}</span>`:'',title:`${nm(t)}:【${DEF(t).trap.name}】${DEF(t).trap.text}`});
-    else h+=pk>=0?`<div class="card bk tg" ${btn('pick',`data-i="${pk}"`,'相手の伏せカードを選ぶ')}></div>`:`<div class="card bk" ${btn('info',`data-w="c" data-z="t" data-i="${i}"`,'相手の伏せカード')}></div>`;
+    if(me)tz+=cardH(t,{cls:'set'+(pk>=0?' tg':' on'),at:pk>=0?btn('pick',`data-i="${pk}"`,`罠${nm(t)}を使う`):btn('info',`data-w="p" data-z="t" data-i="${i}"`,`伏せた罠${nm(t)}の効果を見る`),chip:pk>=0?`<span class="chip w">${DEF(t).trap.name}</span>`:'',title:`${nm(t)}:【${DEF(t).trap.name}】${DEF(t).trap.text}`});
+    else tz+=pk>=0?`<div class="card bk tg" ${btn('pick',`data-i="${pk}"`,'相手の伏せカードを選ぶ')}></div>`:`<div class="card bk" ${btn('info',`data-w="c" data-z="t" data-i="${i}"`,'相手の伏せカード')}></div>`;
   });
-  for(let i=P.trap.length;i<MAXT;i++)h+='<div class="slot">罠</div>';
-  return `<div class="row ${w}">${h}</div>`;
+  for(let i=P.trap.length;i<MAXT;i++)tz+='<div class="slot">罠</div>';
+  /* モンスターの列は中央寄り(前)、罠の列は各自の手前(後ろ)。相手側は上下が逆になる */
+  const mz=`<div class="row ${w} mz" aria-label="${esc(NAME[w])}のモンスター">${h}</div>`,tr=`<div class="row ${w} tz" aria-label="${esc(NAME[w])}の罠">${tz}</div>`;
+  return w==='c'?tr+mz:mz+tr;
 }
 function midH(){
   const my=mine(),P=S.p;
@@ -1250,6 +1287,10 @@ function midH(){
   const turn=S.over?'決着':S.cur==='p'?`あなたのターン(${S.turn})`:`${esc(NAME.c)}のターン(${S.turn})`;
   let body;
   if(S.over)body=`<div class="over"><b>${S.over==='p'?'あなたの勝ち!':esc(NAME.c)+'の勝ち'}</b>${MODE==='guest'&&NET&&NET.out?'<span class="hint">再戦を申し込みました</span>':`<button class="pri" data-a="new" type="button" ${MODE==='guest'&&busy?'disabled':''}>もう一度</button>`}</div>`;
+  else if(pending&&needOk()){
+    const p=pending,f=fxOf(p.title);
+    body=`<div class="conf"><p class="conf-h">効果の確認</p><p class="conf-n"><b>${esc(f.card)}</b><span class="tag">${f.z}</span>【${esc(f.name)}】</p><p class="conf-t">${esc(f.text)}</p><p class="hint">次に選ぶもの:${esc(p.title.slice(f.k.length+1))}</p><div class="ctl"><button type="button" class="pri" data-a="pconf">対象を選ぶ</button>${p.cancel?`<button type="button" class="gh" data-a="pick" data-i="-1">${typeof p.cancel==='string'?esc(p.cancel):'使わない'}</button>`:''}</div></div>`;
+  }
   else if(pending){
     const p=pending;
     body=`<p class="hint warn">${esc(p.title)}</p><div class="pick">${p.items.map((it,i)=>`<button type="button" class="${red(it.c)&&!it.hide&&!(it.m&&it.m.down&&ctl(it.m)!=='p')?'r':''}" data-a="pick" data-i="${i}">${it.hide?it.hide:it.m&&it.m.down&&ctl(it.m)!=='p'?'裏側のモンスター':nm(it.c)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('')}${p.cancel?`<button type="button" class="gh" data-a="pick" data-i="-1">${typeof p.cancel==='string'?esc(p.cancel):'使わない'}</button>`:''}</div>`;
@@ -1332,6 +1373,11 @@ B.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.
 B.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(view){view=null;render()}else if(ui.m!=='idle'&&mine()){ui={m:'idle'};render()}});
 document.getElementById('new').addEventListener('click',()=>handle('new',{}));
+/* ルール欄は「ルールを見る」で開く(中は見出しごとに折りたたみ) */
+const RB=document.getElementById('rbtn'),RS=document.getElementById('rules');
+const showRules=on=>{if(!RB||!RS)return;RS.hidden=!on;RB.setAttribute('aria-expanded',on);RB.textContent=on?'ルールを閉じる':'ルールを見る';if(on)RS.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+RB?.addEventListener('click',()=>showRules(RS.hidden));
+document.getElementById('rclose')?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
 if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
 B.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rcode')handle('joinroom',{})});
