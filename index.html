@@ -222,6 +222,7 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 .mmgo .cd{font:400 64px/1 "DM Serif Display",serif;color:var(--ivory)}
 .tqs select{font:700 13px/1.2 "Zen Kaku Gothic New",sans-serif;min-height:36px;border:0;border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.12);color:var(--ink)}
 .tqs option{color:var(--blk)}
+.nks input{font:700 13px/1.2 "Zen Kaku Gothic New",sans-serif;min-height:36px;width:8.5em;border:0;border-radius:8px;padding:4px 8px;background:rgba(255,255,255,.12);color:var(--ink)}
 .lobby{display:grid;gap:12px;padding:6px 4px}
 .lobby h2{margin:0;font-size:20px}
 .lobby p{margin:0}
@@ -303,7 +304,7 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 </details>
 <details class="acc"><summary>対人戦・ランダムマッチ・レート</summary>
 <ul>
-<li><b>ランダムマッチ</b>=上の「ランダムマッチ」(または「対人戦」の画面)で、いま相手を探している人と自動で対戦する。相手が見つかるまではCPU戦をして待てる。</li>
+<li><b>ランダムマッチ</b>=上の「ランダムマッチ」(または「対人戦」の画面)で、いま相手を探している人と自動で対戦する。相手が見つかるまではCPU戦をして待てる。相手に見える名前は上の欄の「名前」で変えられる(探している最中も変えられる)。</li>
 <li>相手が見つかると、CPU戦はその場で終わり(勝敗・レートには数えない)、「対戦相手が見つかりました」の画面と「対人戦スタート」のカウントダウンが出てから対人戦が始まる。対人戦の間は盤面の枠が黄色になり、「対人戦」の印が出る。</li>
 <li><b>レート</b>=ランダムマッチで決着した試合だけで増減する(初期1500。勝つと増え、負けると減る。格上に勝つほど大きく増える)。この端末のブラウザに保存される。途中で退出した試合は数えない。</li>
 <li><b>部屋を作る/部屋に入る</b>=4桁の部屋番号で知り合いと対戦する(レートは変わらない)。</li>
@@ -1009,7 +1010,11 @@ function renderModes(){
   const tq=`<label class="st tqs">罠の確認 <select data-c="tq" title="自分の罠を使うか聞くタイミング">${Object.entries(TQS).map(([k,v])=>`<option value="${k}"${CFG.tq===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
   const mm=MM&&MM.st==='search'?`<span class="st srch" role="status">相手を探しています… ${mmTime()}<small>(見つかるまでCPU戦)</small>${MM.msg?` <span class="ng">${esc(MM.msg)}</span>`:''}</span><button type="button" class="mini" data-a="mmstop">探すのをやめる</button>`:MODE==='cpu'&&!MM?`<button type="button" class="mini" data-a="mm" title="相手が見つかるまでCPU戦で待てます">ランダムマッチ</button>`:'';
   const rt=MODE==='cpu'||MODE==='lobby'?`<span class="st">レート <b>${rateGet().r}</b></span>`:'';
-  MB.innerHTML=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${rt}${dk}${tq}${st}`;
+  const nk=MODE==='cpu'?`<label class="st tqs nks">名前 <input data-c="nick" maxlength="10" autocomplete="off" value="${esc(nickGet())}" placeholder="プレイヤー" title="ランダムマッチで相手に見える名前"></label>`:'';
+  const h=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${nk}${rt}${dk}${tq}${st}`;
+  /* 名前を入力している間は作り直さない(入力中の文字やカーソルが消えないように) */
+  const ae=document.activeElement;if(h===MB.__h||(ae&&ae.dataset&&ae.dataset.c==='nick'&&MB.contains&&MB.contains(ae)))return;
+  MB.__h=h;MB.innerHTML=h;
 }
 function lobbyH(){
   const L=NET&&NET.lob||{step:'menu'},msg=L.msg?`<p class="hint warn">${esc(L.msg)}</p>`:'';
@@ -1253,7 +1258,7 @@ function rateCheck(){
 const rateH=()=>{const x=NET&&NET.rlast;if(!x||x.g!==NET.game)return '';const d=x.to-x.from;return `<span class="hint">レート ${x.from} → <b>${x.to}</b>(${d>=0?'+':''}${d})</span>`};
 function mmStart(nick){
   if(!window.Peer){if(MODE!=='lobby')toLobby();lobbyMsg(noRoomMsg());return}
-  nick=nick||nickGet()||'プレイヤー';nickSet(nick);
+  if(nick)nickSet(nick);nick=nick||nickGet()||'プレイヤー';
   mmKill();if(MODE!=='cpu')toCPU();
   MM={st:'search',nick,t0:Date.now(),msg:'',tick:setInterval(()=>{if(MM&&MM.st==='search')renderModes()},1000)};
   mmTry();render();
@@ -1578,6 +1583,10 @@ RSC?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
 if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='tq'&&TQS[el.value])setTq(el.value)});
+/* 名前(ランダムマッチで相手に見える)。入力のたびに保存し、探している最中なら次に相手へ送る名前も変える */
+const setNick=v=>{const n=cleanNick(v,'');nickSet(n);if(MM&&MM.st==='search')MM.nick=n||'プレイヤー'};
+if(MB)MB.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='nick')setNick(el.value)});
+if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='nick'){setNick(el.value);el.blur&&el.blur();renderModes()}});
 B.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rcode')handle('joinroom',{})});
 
 const hot=window.claude?.hot;

@@ -5,7 +5,7 @@
 const fs=require('fs'),vm=require('vm');
 const SC=20;// 時間を1/20に縮める(タイムアウトやカウントダウンを速く進めるため)
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
-code=code.replace(/\}\s*$/,'window.__d={get S(){return S},get MODE(){return MODE},get MM(){return MM},get NET(){return NET},NAME,handle,render,finish,rateGet,MMID};}');
+code=code.replace(/\}\s*$/,'window.__d={get S(){return S},get MODE(){return MODE},get MM(){return MM},get NET(){return NET},NAME,handle,render,finish,rateGet,MMID,setNick};}');
 
 /* --- 偽のPeerJS: IDの登録・接続・送信だけをまねる --- */
 const reg=new Map();let auto=0;
@@ -61,6 +61,14 @@ const until=async(f,ms=3000)=>{const t=Date.now();while(Date.now()-t<ms){if(f())
   T('A: 盤面にCPU戦(相手を探し中)の印',A.els.board.innerHTML.includes('CPU戦(相手を探し中)'));
   const cpuGame=A.D.S;
 
+  A.D.render();
+  T('A: 上の欄に名前の入力欄(保存した名前入り)',A.els.modes.innerHTML.includes('data-c="nick"')&&A.els.modes.innerHTML.includes('value="Aさん"'));
+  // Bは上の欄で名前を変えてからランダムマッチ、Aは探している最中に名前を変える
+  B.D.setNick('<b>びー</b>');
+  T('B: 名前を変えると保存される(記号は除く)',B.ls['td-nick']==='bびー/b');
+  B.D.setNick('Bさん');
+  A.D.setNick('えーさん');A.D.setNick('Aさん');
+  T('A: 探している最中の変更も反映',A.D.MM.nick==='Aさん');
   B.D.handle('mm',{});
   T('マッチして A=ホスト・B=ゲストになる',await until(()=>A.D.MODE==='host'&&B.D.MODE==='guest'&&!!B.D.S));
   T('A: CPU戦は打ち切られて別の盤面になる',A.D.S!==cpuGame);
