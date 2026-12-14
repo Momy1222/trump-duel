@@ -166,7 +166,10 @@ details.acc>summary::after{content:'＋';font-size:18px;color:var(--mute)}
 details.acc[open]>summary::after{content:'−'}
 details.acc>ul,details.acc>div{margin-bottom:12px}
 .pn.lg #log{max-height:260px}
-aside:has(#rules:not([hidden])) .pn.lg #log{max-height:200px}
+/* ルールはポップアップ(画面中央に重ねて表示) */
+#rules{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;width:min(680px,calc(100% - 24px));max-height:min(86vh,900px);overflow:auto;background:#06301f;box-shadow:0 0 0 2px var(--line),0 12px 30px rgba(0,0,0,.45)}
+#rscrim{z-index:30}
+#rules .sh-top{position:sticky;top:-16px;z-index:1;margin:-16px -18px 0;padding:12px 18px;background:#06301f}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .glist{display:flex;flex-wrap:wrap;gap:8px;--cw:44px}
 .glist .ix{display:none}
@@ -222,7 +225,8 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:200px}
 <aside>
 <section class="pn afp" id="affp" aria-label="相性"></section>
 <section class="pn lg"><h2>ログ</h2><ul id="log"></ul></section>
-<section class="pn" id="rules" hidden>
+<div class="scrim" id="rscrim" hidden></div>
+<section class="pn" id="rules" role="dialog" aria-modal="true" aria-label="ルール" hidden>
 <div class="sh-top"><h2>ルール(試作)</h2><button type="button" class="mini" id="rclose">閉じる</button></div>
 <p class="note">見出しを押すと開きます。</p>
 <details class="acc"><summary>基本ルール</summary>
@@ -1422,13 +1426,15 @@ document.getElementById('cards').innerHTML=Object.values(CARDS).map(e=>{const n=
 
 B.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
 B.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(view){view=null;render()}else if(ui.m!=='idle'&&mine()){ui={m:'idle'};render()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(RS&&!RS.hidden){showRules(false);RB?.focus()}else if(view){view=null;render()}else if(ui.m!=='idle'&&mine()){ui={m:'idle'};render()}});
 document.getElementById('new').addEventListener('click',()=>handle('new',{}));
 /* ルール欄は「ルールを見る」で開く(中は見出しごとに折りたたみ) */
 const RB=document.getElementById('rbtn'),RS=document.getElementById('rules');
-const showRules=on=>{if(!RB||!RS)return;RS.hidden=!on;RB.setAttribute('aria-expanded',on);RB.innerHTML=on?'ルール<span class="wide">を</span>閉じる':'ルール<span class="wide">を見る</span>';if(on)RS.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+const RSC=document.getElementById('rscrim');
+const showRules=on=>{if(!RB||!RS)return;RS.hidden=!on;if(RSC)RSC.hidden=!on;RB.setAttribute('aria-expanded',on);if(on)document.getElementById('rclose')?.focus()};
 RB?.addEventListener('click',()=>showRules(RS.hidden));
 document.getElementById('rclose')?.addEventListener('click',()=>{showRules(false);RB?.focus()});
+RSC?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
 if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='tq'&&TQS[el.value])setTq(el.value)});
