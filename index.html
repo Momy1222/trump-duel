@@ -199,6 +199,24 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:200px}
 .modes .st{font-size:13px;color:var(--mute)}
 .modes .st b{color:var(--ink)}
 .modes .st .ng{color:#ffb4b4}
+/* ランダムマッチ: 探し中・見つかった画面・対人戦スタートの表示 */
+.modes .srch{color:var(--ink);font-weight:700}
+.modes .srch small{font-weight:500;color:var(--mute);margin-left:4px}
+.modes .vs{color:var(--ink)}
+.board.pvp{box-shadow:inset 0 0 0 2px var(--line),inset 0 0 70px rgba(0,0,0,.35),0 0 0 4px var(--sel)}
+.vsb{font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:var(--sel);color:var(--blk)}
+.vsb.cpu{background:rgba(255,255,255,.14);color:var(--ink);font-weight:700}
+.lobby .lh{margin:6px 0 0;font-size:16px}
+.mmk{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--sel)}
+.vsn{margin:0;font-size:22px;font-weight:900}
+.vsn small{font-size:14px;font-weight:500;color:var(--mute)}
+.vsn span{color:var(--sel);margin:0 6px}
+.mmf h2{font-size:26px;color:var(--sel)}
+.mms{z-index:30;background:rgba(0,0,0,.6)}
+.mmgo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;width:min(440px,calc(100% - 32px));display:grid;gap:10px;justify-items:center;text-align:center;padding:22px 20px;border-radius:18px;background:#06301f;box-shadow:0 0 0 3px var(--sel),0 16px 40px rgba(0,0,0,.5)}
+.mmgo h2{margin:0;font-size:30px;color:var(--sel)}
+.mmgo p{margin:0}
+.mmgo .cd{font:400 64px/1 "DM Serif Display",serif;color:var(--ivory)}
 .tqs select{font:700 13px/1.2 "Zen Kaku Gothic New",sans-serif;min-height:36px;border:0;border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.12);color:var(--ink)}
 .tqs option{color:var(--blk)}
 .lobby{display:grid;gap:12px;padding:6px 4px}
@@ -278,6 +296,14 @@ aside:has(#rules:not([hidden])) .pn.lg #log{max-height:200px}
 <li>召喚回数は使わない特殊召喚。出せるのは各数字1体まで。素材が攻撃済みならEXも攻撃済み。場を離れると重なっていたカードは持ち主の墓地へ行き、EXは戻ってまた出せる。</li>
 </ul>
 <div id="exs"></div>
+</details>
+<details class="acc"><summary>対人戦・ランダムマッチ・レート</summary>
+<ul>
+<li><b>ランダムマッチ</b>=上の「ランダムマッチ」(または「対人戦」の画面)で、いま相手を探している人と自動で対戦する。相手が見つかるまではCPU戦をして待てる。</li>
+<li>相手が見つかると、CPU戦はその場で終わり(勝敗・レートには数えない)、「対戦相手が見つかりました」の画面と「対人戦スタート」のカウントダウンが出てから対人戦が始まる。対人戦の間は盤面の枠が黄色になり、「対人戦」の印が出る。</li>
+<li><b>レート</b>=ランダムマッチで決着した試合だけで増減する(初期1500。勝つと増え、負けると減る。格上に勝つほど大きく増える)。この端末のブラウザに保存される。途中で退出した試合は数えない。</li>
+<li><b>部屋を作る/部屋に入る</b>=4桁の部屋番号で知り合いと対戦する(レートは変わらない)。</li>
+</ul>
 </details>
 <details class="acc"><summary>カード一覧</summary>
 <div id="cards"></div>
@@ -969,15 +995,17 @@ const mask=(id,o)=>({id,s:-3,n:0,o,mask:true});
 const HID={m:3000,t:3100,h:3200};
 function netNew(role,r,code,nick){
   return {role,r,code,nick,game:0,ask:null,askN:0,lastSeq:0,seq:0,out:null,gp:'',gsid:'',hp:'',me:'',sid:Math.random().toString(36).slice(2,10),
-    opHere:true,log:{},answered:{},askRaw:null,tmr:0,iv:0,hello:0,msg:'',pop:null,unsub:[]};
+    opHere:true,log:{},answered:{},askRaw:null,tmr:0,iv:0,hello:0,msg:'',pop:null,unsub:[],rnd:false,opR:RATE0,rdone:0,rlast:null};
 }
 function renderModes(){
   if(!MB)return;
   const nb=document.getElementById('new');if(nb&&nb.style)nb.style.display=MODE==='cpu'?'':'none';
-  const st=MODE==='host'||MODE==='guest'?`<span class="st">部屋 <b>${esc(NET.code)}</b>・相手 <b>${esc(NAME.c)}</b>${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:'';
+  const st=(MODE==='host'||MODE==='guest')&&NET.rnd?`<span class="st vs">対人戦・ランダムマッチ・相手 <b>${esc(NAME.c)}</b>(${NET.opR})${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:MODE==='host'||MODE==='guest'?`<span class="st">部屋 <b>${esc(NET.code)}</b>・相手 <b>${esc(NAME.c)}</b>${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:'';
   const dk=MODE==='cpu'||MODE==='lobby'||MODE==='host'?`<span class="st">配り方</span><button type="button" class="mini" data-a="deck1" aria-pressed="${CFG.deck!=='two37'}" title="次のゲームから">1山</button><button type="button" class="mini" data-a="deck2" aria-pressed="${CFG.deck==='two37'}" title="次のゲームから">2山</button>`:'';
   const tq=`<label class="st tqs">罠の確認 <select data-c="tq" title="自分の罠を使うか聞くタイミング">${Object.entries(TQS).map(([k,v])=>`<option value="${k}"${CFG.tq===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
-  MB.innerHTML=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${dk}${tq}${st}`;
+  const mm=MM&&MM.st==='search'?`<span class="st srch" role="status">相手を探しています… ${mmTime()}<small>(見つかるまでCPU戦)</small>${MM.msg?` <span class="ng">${esc(MM.msg)}</span>`:''}</span><button type="button" class="mini" data-a="mmstop">探すのをやめる</button>`:MODE==='cpu'&&!MM?`<button type="button" class="mini" data-a="mm" title="相手が見つかるまでCPU戦で待てます">ランダムマッチ</button>`:'';
+  const rt=MODE==='cpu'||MODE==='lobby'?`<span class="st">レート <b>${rateGet().r}</b></span>`:'';
+  MB.innerHTML=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${rt}${dk}${tq}${st}`;
 }
 function lobbyH(){
   const L=NET&&NET.lob||{step:'menu'},msg=L.msg?`<p class="hint warn">${esc(L.msg)}</p>`:'';
@@ -985,22 +1013,27 @@ function lobbyH(){
   if(L.step==='busy')return `<div class="lobby"><h2>接続しています…</h2>${msg}<div class="lb"><button type="button" class="gh" data-a="leave">やめる</button></div></div>`;
   return `<div class="lobby"><h2>対人戦</h2><p class="where">このページを開いている相手と、それぞれの端末で対戦します。部屋を作った人の画面でゲームが進みます。</p>
 <label>ニックネーム<input id="nick" maxlength="10" autocomplete="off" value="${esc(L.nick||'')}" placeholder="10文字まで"></label>
-<div class="lb"><button type="button" class="pri" data-a="mkroom">部屋を作る</button></div>
+<div class="lb"><button type="button" class="pri" data-a="mm">ランダムマッチ</button></div>
+<p class="where">知らない人と対戦します。相手が見つかるまでCPU戦をして待てます。見つかると画面に大きく表示してから対人戦に切り替わります。勝敗でレートが変わります(この端末に保存)。</p>
+<h3 class="lh">知り合いと対戦</h3>
+<div class="lb"><button type="button" data-a="mkroom">部屋を作る</button></div>
 <div class="lb"><label>部屋番号<input id="rcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁"></label><button type="button" data-a="joinroom">部屋に入る</button></div>
 ${msg}<div class="lb"><button type="button" class="gh" data-a="tocpu">CPU戦に戻る</button></div></div>`;
 }
 const inVal=(id,d)=>{const el=document.getElementById(id);return el&&typeof el.value==='string'?el.value:d};
-function lobbyMsg(m,step){if(!NET)NET=netNew('',null,'','');NET.lob={...(NET.lob||{}),step:step||'menu',msg:m};MODE='lobby';render()}
+function lobbyMsg(m,step){if(mmFail(m))return;if(!NET)NET=netNew('',null,'','');NET.lob={...(NET.lob||{}),step:step||'menu',msg:m};MODE='lobby';render()}
 async function getRoom(){
   try{const u=window.claude&&window.claude.use;if(u){const r=await u('room');if(r)return r}}catch(e){}
   return window.Peer?{join:peerJoin}:null;
 }
 /* GitHub版などClaudeの外では、PeerJS(ブラウザ同士を直接つなぐ仕組み)でroomと同じ形の通信を作る。
    部屋を作った人がIDを登録し、入る人はそのIDにつなぐ。届いたメッセージは {topic,data,peer} の形で渡す。 */
+/* PeerJSの接続先。試験用に window.__PEER で上書きできる(手元のPeerJSサーバーなど) */
+const peerOpt=()=>({debug:0,...(window.__PEER||{})});
 function peerJoin(name,role){
   return new Promise((res,rej)=>{
     const hid='trumpduel-v1-'+name,conns=new Set(),H={},PH=[];let me='',done=false,snap=[];
-    const peer=role==='host'?new window.Peer(hid,{debug:0}):new window.Peer({debug:0});
+    const peer=role==='host'?new window.Peer(hid,peerOpt()):new window.Peer(peerOpt());
     const who=(p,mine)=>({peer:p,by:null,isMe:mine,sameTab:mine,kind:'viewer',guest:false,presence:{}});
     const list=()=>[who(me,true),...[...conns].filter(c=>c.open).map(c=>who(c.peer,false))];
     const fire=()=>{snap=list();PH.forEach(h=>setTimeout(()=>h({peers:snap,joined:[],left:[],updated:[]}),0))};
@@ -1031,8 +1064,8 @@ function netLeave(){
   NET=null;
 }
 function toCPU(){gid++;netLeave();MODE='cpu';NAME.p='あなた';NAME.c='CPU';busy=false;pending=null;newGame()}
-function toLobby(msg){gid++;const nick=NET&&NET.lob&&NET.lob.nick;netLeave();busy=false;pending=null;cast=null;view=null;ui={m:'idle'};NAME.p='あなた';NAME.c='CPU';NET=netNew('',null,'','');NET.lob={step:'menu',msg:msg||'',nick:nick||''};MODE='lobby';render()}
-async function mkRoom(nick){
+function toLobby(msg){if(mmFail(msg))return;gid++;const nick=NET&&NET.lob&&NET.lob.nick;netLeave();busy=false;pending=null;cast=null;view=null;ui={m:'idle'};NAME.p='あなた';NAME.c='CPU';S=null;NET=netNew('',null,'','');NET.lob={step:'menu',msg:msg||'',nick:nick||nickGet()};MODE='lobby';render()}
+async function mkRoom(nick,then){
   NET.lob={step:'busy',msg:'',nick};render();
   const room=await getRoom();if(MODE!=='lobby')return;
   if(!room){lobbyMsg(noRoomMsg());return}
@@ -1043,12 +1076,12 @@ async function mkRoom(nick){
   }
   if(!r){if(MODE==='lobby')lobbyMsg('部屋を作れませんでした。少し待ってからもう一度試してください。');return}
   if(MODE!=='lobby'){r.leave().catch(()=>{});return}
-  const lob=NET.lob;NET=netNew('host',r,code,nick);NET.lob={...lob,step:'wait'};NAME.p=nick;
+  const lob=NET.lob;NET=netNew('host',r,code,nick);NET.lob={...lob,step:'wait'};NAME.p=nick;mmNet();
   NET.unsub.push(r.on('hello',m=>onHello(m)),r.on('cmd',m=>{if(m.peer===NET.gp&&m.data&&m.data.sid===NET.gsid)onCmd(m.data)}),r.on('ans',m=>{if(m.peer===NET.gp&&m.data&&m.data.sid===NET.gsid)onAns(m.data)}));
   NET.unsub.push(r.onPeers(ch=>{if(!NET||NET.role!=='host')return;const here=!NET.gp||ch.peers.some(p=>p.peer===NET.gp);if(here!==NET.opHere){NET.opHere=here;render()}}));
   r.presence({role:'host',v:NETV}).catch(()=>{});
   NET.iv=setInterval(()=>{if(NET&&MODE==='host'){sendView();sendAsk()}},1500);
-  render();
+  render();if(then)then(code);
 }
 function onHello(m){
   if(!NET||m.sameTab||!m.data||m.data.v!==NETV)return;const d=m.data;
@@ -1118,9 +1151,9 @@ async function joinRoom(nick,code){
   if(!room){lobbyMsg(noRoomMsg());return}
   let r;try{r=await room.join('td-'+code,'guest')}catch(e){if(MODE==='lobby')lobbyMsg(e&&e.code==='not_permitted'?noRoomMsg():e&&e.code==='no_room'?'部屋が見つかりませんでした。番号を確かめて、相手が部屋を作ってから入ってください。':'部屋に入れませんでした。少し待ってからもう一度試してください。');return}
   if(MODE!=='lobby'){r.leave().catch(()=>{});return}
-  const lob=NET.lob;NET=netNew('guest',r,code,nick);NET.lob={...lob,step:'busy',msg:'ホストに接続しています…'};NAME.p=nick;
+  const lob=NET.lob;NET=netNew('guest',r,code,nick);NET.lob={...lob,step:'busy',msg:'ホストに接続しています…'};NAME.p=nick;mmNet();
   NET.unsub.push(r.on('hello',m=>{if(m.sameTab)NET.me=m.peer}));
-  NET.unsub.push(r.on('welcome',m=>{if(!NET||m.sameTab||!m.data||(myPeer()&&m.data.to!==myPeer()))return;if(NET.hp&&NET.hp!==m.peer)return;NET.hp=m.peer;NAME.c=cleanNick(m.data.nick,'ホスト');clearInterval(NET.hello);NET.hello=0;if(MODE==='lobby'){MODE='guest';NET.lob=null}render()}));
+  NET.unsub.push(r.on('welcome',m=>{if(!NET||m.sameTab||!m.data||(myPeer()&&m.data.to!==myPeer()))return;if(NET.hp&&NET.hp!==m.peer)return;NET.hp=m.peer;NAME.c=cleanNick(m.data.nick,'ホスト');clearInterval(NET.hello);NET.hello=0;if(MODE==='lobby'&&S){MODE='guest';NET.lob=null}render()}));
   NET.unsub.push(r.on('full',m=>{if(NET&&m.data&&m.data.to===myPeer()&&MODE==='lobby'){toLobby('この部屋はほかの人が対戦中です。')}}));
   NET.unsub.push(r.on('view',m=>{if(NET&&m.peer===NET.hp&&m.data&&m.data.to===myPeer())gView(m.data)}));
   NET.unsub.push(r.on('ask',m=>{if(NET&&m.peer===NET.hp&&m.data&&m.data.to===myPeer())gAsk(m.data)}));
@@ -1178,18 +1211,123 @@ function gView(v){
   render();
 }
 function netHandle(a,d){
-  if(a==='tocpu'){if(MODE!=='cpu')toCPU();return true}
-  if(a==='topvp'){if(MODE==='cpu')toLobby();return true}
-  if(a==='leave'){toCPU();return true}
+  if(a==='mm'){mmStart(MODE==='lobby'?cleanNick(d.nick??inVal('nick',''),''):'');return true}
+  if(a==='mmstop'){mmStop();return true}
+  if(a==='tocpu'){mmStop();if(MODE!=='cpu')toCPU();return true}
+  if(a==='topvp'){mmStop();if(MODE==='cpu')toLobby();return true}
+  if(a==='leave'){mmStop();toCPU();return true}
   if(MODE==='lobby'){
     const nick=cleanNick(d.nick??inVal('nick',''),'');
-    if(NET&&NET.lob)NET.lob.nick=nick;
+    if(NET&&NET.lob)NET.lob.nick=nick;if(nick)nickSet(nick);
     if(a==='mkroom'){mkRoom(nick||'ホスト');return true}
     if(a==='joinroom'){joinRoom(nick||'ゲスト',String(d.code??inVal('rcode','')).trim());return true}
     return true;
   }
   return false;
 }
+
+/* --- ランダムマッチ ---
+   待つ人は共通のID(MMID)をPeerJSに登録し、待ちながらCPU戦をする。後から来た人はそのIDが使用中なのでそこへつなぎ、
+   待っていた人が作った部屋の番号を受け取って、いつもの部屋で対戦する(ゲームの通信は部屋と同じ)。
+   見つかったらCPU戦は打ち切り(勝敗・レートに数えない)、「対戦相手が見つかりました」の画面と3秒のカウントダウンで対人戦に切り替える。
+   MM.st: search=探している / found=見つかって接続中 / play=対人戦が始まった直後(カウントダウン中) */
+let MM=null;
+const MMID='trumpduel-v1-mm-'+NETV,MMCD=3000;
+const nickGet=()=>{try{return cleanNick(localStorage.getItem('td-nick'),'')}catch(e){return ''}};
+const nickSet=v=>{try{localStorage.setItem('td-nick',v)}catch(e){}};
+/* レート: 各自の端末(localStorage)に保存。ランダムマッチで決着した試合だけ数える。イロレーティング(K=32、初期1500) */
+const RATE0=1500,RK=32;
+const cleanRate=x=>{x=Math.round(+x);return Number.isFinite(x)&&x>=0&&x<=5000?x:RATE0};
+const rateGet=()=>{try{const v=JSON.parse(localStorage.getItem('td-rate')||'null');if(v&&typeof v==='object')return {r:cleanRate(v.r),n:Math.max(0,v.n|0),w:Math.max(0,v.w|0)}}catch(e){}return {r:RATE0,n:0,w:0}};
+const rateSet=v=>{try{localStorage.setItem('td-rate',JSON.stringify(v))}catch(e){}};
+const eloD=(me,op,win)=>Math.round(RK*((win?1:0)-1/(1+Math.pow(10,(op-me)/400))));
+function rateCheck(){
+  if(!NET||!NET.rnd||!S||!S.over||(MODE!=='host'&&MODE!=='guest')||NET.rdone===NET.game)return;
+  NET.rdone=NET.game;const R=rateGet(),win=S.over==='p',to=Math.max(0,R.r+eloD(R.r,NET.opR,win));
+  NET.rlast={g:NET.game,from:R.r,to};rateSet({r:to,n:R.n+1,w:R.w+(win?1:0)});
+}
+const rateH=()=>{const x=NET&&NET.rlast;if(!x||x.g!==NET.game)return '';const d=x.to-x.from;return `<span class="hint">レート ${x.from} → <b>${x.to}</b>(${d>=0?'+':''}${d})</span>`};
+function mmStart(nick){
+  if(!window.Peer){if(MODE!=='lobby')toLobby();lobbyMsg(noRoomMsg());return}
+  nick=nick||nickGet()||'プレイヤー';nickSet(nick);
+  mmKill();if(MODE!=='cpu')toCPU();
+  MM={st:'search',nick,t0:Date.now(),msg:'',tick:setInterval(()=>{if(MM&&MM.st==='search')renderModes()},1000)};
+  mmTry();render();
+}
+function mmKill(){if(!MM)return;clearTimeout(MM.tm);MM.tm=0;for(const k of ['p','q'])if(MM[k]){const x=MM[k];MM[k]=null;try{x.destroy()}catch(e){}}}
+function mmStop(){if(!MM)return;mmKill();clearInterval(MM.tick);clearInterval(MM.cdt);MM=null;render()}
+function mmLater(M,ms){if(MM!==M||M.st!=='search')return;mmKill();M.tm=setTimeout(()=>{if(MM===M&&M.st==='search')mmTry()},ms)}
+/* 待つ側: 共通IDを登録できたら、来た人に部屋を作って番号を渡す */
+function mmTry(){
+  const M=MM;if(!M||M.st!=='search')return;
+  const p=new window.Peer(MMID,peerOpt());M.p=p;
+  p.on('connection',c=>{
+    c.on('data',d=>{
+      if(MM!==M||M.st!=='search'||!d||d.t!=='hi'||d.v!==NETV){try{c.send({t:'busy'})}catch(e){}return}
+      mmFound(M,{nick:d.nick,r:d.r},()=>mkRoom(M.nick,code=>{
+        try{c.send({t:'go',code,nick:M.nick,r:rateGet().r})}catch(e){}
+        setTimeout(()=>{if(M.p===p){M.p=null;try{p.destroy()}catch(e){}}},1500);
+        M.tm=setTimeout(()=>{if(MM===M&&M.st==='found')mmFail('相手とつながりませんでした。')},20000);
+      }));
+    });
+    c.on('error',()=>{});
+  });
+  p.on('error',e=>{
+    if(MM!==M||M.p!==p)return;const t=e&&e.type;
+    if(t==='unavailable-id'&&M.st==='search'){M.p=null;try{p.destroy()}catch(x){}mmKnock(M)}
+    else if(M.st==='search'&&t!=='peer-unavailable'){M.msg='通信がうまくいきません。探し直しています…';mmLater(M,4000+Math.random()*3000)}
+  });
+  p.on('disconnected',()=>{if(MM===M&&M.p===p&&M.st==='search')mmLater(M,1500)});
+}
+/* 来た側: 待っている人につないで部屋の番号をもらう。だめなら少し待って最初から */
+function mmKnock(M){
+  const q=new window.Peer(peerOpt());M.q=q;let end=false;
+  const retry=()=>{if(end||MM!==M||M.st!=='search')return;end=true;mmLater(M,600+Math.random()*1400)};
+  q.on('open',()=>{
+    if(MM!==M||M.q!==q)return;
+    const c=q.connect(MMID,{reliable:true,serialization:'json'});
+    c.on('open',()=>{try{c.send({t:'hi',nick:M.nick,r:rateGet().r,v:NETV})}catch(e){retry()}});
+    c.on('data',d=>{
+      if(end||MM!==M||M.st!=='search')return;
+      if(d&&d.t==='go'&&/^\d{4}$/.test(String(d.code))){end=true;mmFound(M,{nick:d.nick,r:d.r},()=>joinRoom(M.nick,String(d.code)))}else retry();
+    });
+    c.on('close',retry);c.on('error',retry);
+  });
+  q.on('error',retry);
+  M.tm=setTimeout(retry,8000);
+}
+/* 相手が見つかった: CPU戦を打ち切って「見つかりました」の画面にし、部屋の作成/参加へ進む */
+function mmFound(M,op,go){
+  M.st='found';M.op={nick:cleanNick(op.nick,'相手'),r:cleanRate(op.r)};M.msg='';clearTimeout(M.tm);clearInterval(M.tick);
+  if(M.q){const x=M.q;M.q=null;try{x.destroy()}catch(e){}}
+  gid++;netLeave();busy=false;pending=null;cast=null;view=null;ui={m:'idle'};S=null;
+  NAME.p=M.nick;NAME.c=M.op.nick;NET=netNew('',null,'','');NET.lob={step:'busy',msg:'',nick:M.nick};MODE='lobby';
+  render();go();
+}
+/* 部屋ができた(作った/入った)ときに、ランダムマッチの印と相手のレートを付ける */
+function mmNet(){if(MM&&MM.st==='found'&&NET){NET.rnd=true;NET.opR=MM.op.r;NAME.c=MM.op.nick}}
+/* 接続に失敗したら、CPU戦に戻って探し直す。ランダムマッチの接続中でなければ何もしない(false) */
+function mmFail(msg){
+  const M=MM;if(!M||M.st!=='found')return false;
+  M.st='search';netLeave();MODE='cpu';NAME.p='あなた';NAME.c='CPU';busy=false;pending=null;newGame();
+  M.msg=(msg?msg+' ':'')+'CPU戦に戻って、もう一度探します。';M.t0=Date.now();M.tick=setInterval(()=>{if(MM===M&&M.st==='search')renderModes()},1000);
+  mmLater(M,800);render();return true;
+}
+/* 対人戦の盤面が出たらカウントダウンを始め、終わったらランダムマッチの状態を片付ける */
+function mmPlay(){
+  const M=MM;if(!M||M.st!=='found'||(MODE!=='host'&&MODE!=='guest')||!S)return;
+  M.st='play';M.end=Date.now()+MMCD;
+  M.cdt=setInterval(()=>{if(MM!==M){clearInterval(M.cdt);return}if(Date.now()>=M.end){clearInterval(M.cdt);mmKill();MM=null}render()},250);
+}
+function mmFoundH(){
+  const o=MM.op;
+  return `<div class="lobby mmf" role="status"><p class="mmk">ランダムマッチ</p><h2>対戦相手が見つかりました!</h2><p class="vsn">${esc(o.nick)} <small>レート ${o.r}</small></p><p class="where">CPU戦は終了しました(勝敗・レートには数えません)。人との対戦の準備をしています…</p><div class="lb"><button type="button" class="gh" data-a="leave">やめる</button></div></div>`;
+}
+function mmGoH(){
+  const n=Math.max(1,Math.ceil((MM.end-Date.now())/1000)),R=rateGet().r;
+  return `<div class="scrim mms"></div><div class="mmgo" role="alertdialog" aria-label="対人戦スタート"><p class="mmk">ランダムマッチ</p><h2>対人戦スタート</h2><p class="vsn">${esc(NAME.p)} <small>${R}</small> <span>vs</span> ${esc(NAME.c)} <small>${NET?NET.opR:''}</small></p><p>ここからは<b>人との対戦</b>です。先攻は${esc(NAME[S.first])}。</p><b class="cd">${n}</b></div>`;
+}
+const mmTime=()=>{const t=Math.floor((Date.now()-MM.t0)/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
 
 /* ---------- 入力 ---------- */
 async function act(f){
@@ -1335,7 +1473,7 @@ function midH(){
 
   const turn=S.over?'決着':S.cur==='p'?`あなたのターン(${S.turn})`:`${esc(NAME.c)}のターン(${S.turn})`;
   let body;
-  if(S.over)body=`<div class="over"><b>${S.over==='p'?'あなたの勝ち!':esc(NAME.c)+'の勝ち'}</b>${MODE==='guest'&&NET&&NET.out?'<span class="hint">再戦を申し込みました</span>':`<button class="pri" data-a="new" type="button" ${MODE==='guest'&&busy?'disabled':''}>もう一度</button>`}</div>`;
+  if(S.over)body=`<div class="over"><b>${S.over==='p'?'あなたの勝ち!':esc(NAME.c)+'の勝ち'}</b>${NET&&NET.rnd?rateH()+'<button type="button" class="gh" data-a="mm">次の相手を探す</button>':''}${MODE==='guest'&&NET&&NET.out?'<span class="hint">再戦を申し込みました</span>':`<button class="pri" data-a="new" type="button" ${MODE==='guest'&&busy?'disabled':''}>もう一度</button>`}</div>`;
   else if(pending&&selI()>=0){
     const p=pending,it=p.items[selI()],hid=it.hide||(it.m&&it.m.down&&ctl(it.m)!=='p');
     const det=hid?`<p class="where">${esc(it.hide||'裏側のモンスター')}です。中身はわかりません。</p>`:it.m&&it.c.ex?exDetH(it.m,ctl(it.m)):detH(it.c,it.m?'m':'x',it.m?ctl(it.m):it.c.o,it.m||null);
@@ -1370,7 +1508,8 @@ function midH(){
     body=`<div class="ctl"><p class="hint">${hint}</p>${my&&ui.m!=='idle'?'<button type="button" class="gh" data-a="cancel">キャンセル</button>':''}<button type="button" class="pri" data-a="end" ${my?'':'disabled'}>ターン終了</button></div>${exb}<ul class="recent">${rec}</ul>`;
   }
   const gone=MODE!=='cpu'&&NET&&!NET.opHere?`<p class="hint warn">${esc(NAME.c)}の接続が切れています。戻るのを待っています。</p>`:'';
-  return `<div class="mid"><div class="st"><span class="turn">${turn}</span></div>${gone}${body}</div>`;
+  const mk=MODE==='host'||MODE==='guest'?'<span class="vsb">対人戦</span>':MM?'<span class="vsb cpu">CPU戦(相手を探し中)</span>':'';
+  return `<div class="mid"><div class="st"><span class="turn">${turn}</span>${mk}</div>${gone}${body}</div>`;
 }
 function handH(){
   const my=mine(),hs=S.p.hand.slice().sort((a,b)=>a.n-b.n||a.s-b.s);
@@ -1408,9 +1547,10 @@ function sheetH(){
   return `<div class="scrim" data-a="vclose"></div><div class="sheet" role="dialog" aria-label="${title}"><div class="sh-top"><h3>${title}</h3><button type="button" class="gh" data-a="vclose">閉じる</button></div>${note}${body}</div>`;
 }
 function render(){
-  renderModes();
-  if(MODE==='lobby'){B.innerHTML=lobbyH();return}
-  B.innerHTML=plateH('c')+rowH('c')+midH()+rowH('p')+plateH('p')+handH()+(cast?`<div class="cast">${cardH(cast.c,{v:cast.m?atkv(cast.m):undefined,kw:cast.m?TS[cast.m.mats.length]:'',chip:`<span class="chip w">${esc(cast.t)}</span>`})}</div>`:'')+sheetH();
+  mmPlay();rateCheck();renderModes();
+  if(B.classList)B.classList.toggle('pvp',MODE==='host'||MODE==='guest');
+  if(MODE==='lobby'||!S){B.innerHTML=MM&&MM.st==='found'?mmFoundH():lobbyH();return}
+  B.innerHTML=plateH('c')+rowH('c')+midH()+rowH('p')+plateH('p')+handH()+(cast?`<div class="cast">${cardH(cast.c,{v:cast.m?atkv(cast.m):undefined,kw:cast.m?TS[cast.m.mats.length]:'',chip:`<span class="chip w">${esc(cast.t)}</span>`})}</div>`:'')+sheetH()+(MM&&MM.st==='play'?mmGoH():'');
   L.innerHTML=S.log.map(([t,c])=>`<li class="${c}">${esc(t)}</li>`).join('');
   L.scrollTop=L.scrollHeight;
   if(MODE==='host')netTick();
