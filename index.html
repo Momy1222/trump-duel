@@ -358,21 +358,20 @@ const CARDS={
     flip:({w})=>foeT(w).some(m=>atkv(m)>=6),
     trap:{atk:({o})=>live(o).length<=1?2:0}}},
 2:{val:7,
-  mon:{name:'運試し',text:'召喚時、山札の一番上のカードを特殊召喚する(絵札か場が満杯なら手札に加える)',
-    on:async w=>{const P=S[w],c=P.deck.pop();if(!c){log(`運試し:${NAME[w]}の山札がない`);return}if(c.n>=11||P.mon.length>=MAXM){P.hand.push(c);if(w==='p')fx[c.id]='in';log(`運試し:山札の一番上は${nm(c)}。${c.n>=11?'絵札':'場が満杯'}なので手札に加えた`);render();return}log(`運試し:山札の一番上は${nm(c)}`);await ssum(w,c)}},
-  face:{name:'噛みつき',text:'相手の場のカード1枚を選んで破壊(攻撃されて表になった時は攻撃モンスターを破壊)',
-    flip:async(w,me,x)=>{const a=atkT(w,x);if(a){ek(a);log(`噛みつき:${nm(a.c)}を破壊`);await boom();return}await smash(w,'噛みつき',1)}},
-  spell:{name:'出撃',text:'手札から数字6以下を2枚まで特殊召喚する。その後、カードを1枚引く',
-    ok:w=>S[w].mon.length>=MAXM?'場が満杯':S[w].hand.filter(c=>c.n<=6).length>=2?'':'手札にほかの数字6以下がない',
-    run:async w=>{for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`出撃:手札から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].hand.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(live(w).some(m=>!m.c.ex&&m.c.n===i.c.n)?5:0),k>0);if(!it)break;take(S[w].hand,it.c.id);await ssum(w,it.c)}if(!S.over)log(`出撃:${NAME[w]}が${draws(w,1)}枚引いた`)}},
-  trap:{name:'落とし穴',text:'相手の召喚時:数字6以上なら、そのモンスターを破壊',when:['sum'],
-    ok:(o,x)=>x.m.c.n>=6&&!immune(x.m,o)&&canT(o,x.m),
-    run:async(o,x)=>{ek(x.m);log(`落とし穴:${nm(x.m.c)}を破壊`);await boom()}},
-  ex:{name:'不壊の双璧',text:'戦闘でも効果でも破壊されない',traits:{unbreakable:1}},
-  ai:{ev:3,fv:4,tp:6,
-    spell:({A,w,P,H})=>A.sortie?sortieOK(w):P.mon.length<=1&&H.filter(c=>c.n<=6).length>=2&&(S.summoned||H.filter(c=>c.n<=6).length>=3),
-    flip:({w,o})=>foeT(w).length+S[o].trap.length>0,
-    trap:{sum:({x})=>x.m.c.n>=8?2:0}}},
+  mon:{name:'道連れ',text:'戦闘した相手モンスターを、勝ち負けに関係なく破壊する',tag:'道連',traits:{doom:1}},
+  face:{name:'呪詛',text:'自分の墓地の枚数だけ相手にダメージを与える(最大10)',
+    flip:async w=>{const d=Math.min(10,S[w].grave.length);log(`呪詛:${NAME[other(w)]}に${d}ダメージ(自分の墓地${S[w].grave.length}枚)`);damage(other(w),d)}},
+  spell:{name:'虚無',text:'場のモンスターをすべて破壊。その後、自分の墓地から数字5以下を2体まで特殊召喚できる',
+    ok:()=>live('p').length+live('c').length?'':'対象がいない',
+    run:async w=>{for(const x of ['p','c'])S[x].mon.forEach(m=>{if(!immune(m,w))ek(m)});log('虚無:場のモンスターをすべて破壊');await boom();if(S.over)return;for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`虚無:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].grave.filter(c=>c.n<=5).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
+  trap:{name:'伏兵',text:'相手の攻撃時:自分の墓地から数字10以下を2体まで特殊召喚し、攻撃対象をそのうち1体に変える。その戦闘中、その1体の攻撃力+5',when:['atk'],
+    ok:o=>S[o].mon.length<MAXM&&S[o].grave.some(c=>c.n<=10),
+    run:async(o,x)=>{const got=[];for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const it=await pick(o,`伏兵:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[o].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[o].grave,it.c.id);const m=await ssum(o,it.c);if(m)got.push(m)}if(!got.length||S.over)return;let d=got[0];if(got.length>1){const it=await pick(o,'伏兵:攻撃対象にするモンスターを選んでください',got.map(m=>({c:m.c,m})),i=>atkv(i.m));if(it)d=it.m}x.D=d;d.b=(d.b||0)+5;log(`伏兵:${nm(d.c)}が攻撃を受け止める(この戦闘中 攻撃力+5)`)}},
+  ex:{name:'断罪者',text:'【道連れ】に加え、戦闘では破壊されない。1ターンに2回攻撃できる',traits:{battleProof:1,attacks:2}},
+  ai:{ev:2,fv:6,tp:7,stop:1,
+    spell:({A,fv,mv})=>fv>=mv+A.sp2,
+    flip:({P})=>P.grave.length>=3,
+    trap:{atk:({o})=>S[o].grave.some(c=>c.n<=10)?3:0}}},
 3:{val:6,
   mon:{name:'盗賊',text:'戦闘で相手にダメージを与えた時、相手の手札をランダムに1枚捨てさせる',tag:'盗賊',traits:{thief:1}},
   face:{name:'盗人の罠',text:'相手の手札をランダムに2枚捨てさせる。攻撃されて表になった時は、その攻撃を無効にする',
@@ -476,20 +475,21 @@ const CARDS={
     flip:({w})=>foeT(w).length>0,
     trap:{atk:()=>8}}},
 9:{val:7,
-  mon:{name:'道連れ',text:'戦闘した相手モンスターを、勝ち負けに関係なく破壊する',tag:'道連',traits:{doom:1}},
-  face:{name:'呪詛',text:'自分の墓地の枚数だけ相手にダメージを与える(最大10)',
-    flip:async w=>{const d=Math.min(10,S[w].grave.length);log(`呪詛:${NAME[other(w)]}に${d}ダメージ(自分の墓地${S[w].grave.length}枚)`);damage(other(w),d)}},
-  spell:{name:'虚無',text:'場のモンスターをすべて破壊。その後、自分の墓地から数字5以下を2体まで特殊召喚できる',
-    ok:()=>live('p').length+live('c').length?'':'対象がいない',
-    run:async w=>{for(const x of ['p','c'])S[x].mon.forEach(m=>{if(!immune(m,w))ek(m)});log('虚無:場のモンスターをすべて破壊');await boom();if(S.over)return;for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`虚無:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].grave.filter(c=>c.n<=5).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
-  trap:{name:'伏兵',text:'相手の攻撃時:自分の墓地から数字10以下を2体まで特殊召喚し、攻撃対象をそのうち1体に変える。その戦闘中、その1体の攻撃力+5',when:['atk'],
-    ok:o=>S[o].mon.length<MAXM&&S[o].grave.some(c=>c.n<=10),
-    run:async(o,x)=>{const got=[];for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const it=await pick(o,`伏兵:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[o].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[o].grave,it.c.id);const m=await ssum(o,it.c);if(m)got.push(m)}if(!got.length||S.over)return;let d=got[0];if(got.length>1){const it=await pick(o,'伏兵:攻撃対象にするモンスターを選んでください',got.map(m=>({c:m.c,m})),i=>atkv(i.m));if(it)d=it.m}x.D=d;d.b=(d.b||0)+5;log(`伏兵:${nm(d.c)}が攻撃を受け止める(この戦闘中 攻撃力+5)`)}},
-  ex:{name:'断罪者',text:'【道連れ】に加え、戦闘では破壊されない。1ターンに2回攻撃できる',traits:{battleProof:1,attacks:2}},
-  ai:{ev:2,fv:6,tp:7,stop:1,
-    spell:({A,fv,mv})=>fv>=mv+A.sp9,
-    flip:({P})=>P.grave.length>=3,
-    trap:{atk:({o})=>S[o].grave.some(c=>c.n<=10)?3:0}}},
+  mon:{name:'運試し',text:'召喚時、山札の一番上のカードを特殊召喚する(絵札か場が満杯なら手札に加える)',
+    on:async w=>{const P=S[w],c=P.deck.pop();if(!c){log(`運試し:${NAME[w]}の山札がない`);return}if(c.n>=11||P.mon.length>=MAXM){P.hand.push(c);if(w==='p')fx[c.id]='in';log(`運試し:山札の一番上は${nm(c)}。${c.n>=11?'絵札':'場が満杯'}なので手札に加えた`);render();return}log(`運試し:山札の一番上は${nm(c)}`);await ssum(w,c)}},
+  face:{name:'噛みつき',text:'相手の場のカード1枚を選んで破壊(攻撃されて表になった時は攻撃モンスターを破壊)',
+    flip:async(w,me,x)=>{const a=atkT(w,x);if(a){ek(a);log(`噛みつき:${nm(a.c)}を破壊`);await boom();return}await smash(w,'噛みつき',1)}},
+  spell:{name:'出撃',text:'手札から数字6以下を2枚まで特殊召喚する。その後、カードを1枚引く',
+    ok:w=>S[w].mon.length>=MAXM?'場が満杯':S[w].hand.some(c=>c.n<=6)?'':'手札に数字6以下がない',
+    run:async w=>{for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`出撃:手札から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].hand.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(live(w).some(m=>!m.c.ex&&m.c.n===i.c.n)?5:0),k>0);if(!it)break;take(S[w].hand,it.c.id);await ssum(w,it.c)}if(!S.over)log(`出撃:${NAME[w]}が${draws(w,1)}枚引いた`)}},
+  trap:{name:'落とし穴',text:'相手の召喚時:数字6以上なら、そのモンスターを破壊',when:['sum'],
+    ok:(o,x)=>x.m.c.n>=6&&!immune(x.m,o)&&canT(o,x.m),
+    run:async(o,x)=>{ek(x.m);log(`落とし穴:${nm(x.m.c)}を破壊`);await boom()}},
+  ex:{name:'不壊の双璧',text:'戦闘でも効果でも破壊されない',traits:{unbreakable:1}},
+  ai:{ev:3,fv:4,tp:6,
+    spell:({A,w,P,H})=>A.sortie?sortieOK(w):P.mon.length<=1&&H.filter(c=>c.n<=6).length>=2&&(S.summoned||H.filter(c=>c.n<=6).length>=3),
+    flip:({w,o})=>foeT(w).length+S[o].trap.length>0,
+    trap:{sum:({x})=>x.m.c.n>=8?2:0}}},
 10:{val:7,
   mon:{name:'鉄壁',text:'場にいる限り、相手はこのカード以外を攻撃できない',tag:'鉄壁',traits:{taunt:1}},
   face:{name:'反撃の構え',text:'このカードの攻撃力が、自分の墓地の枚数だけ上がる(ずっと)',
@@ -887,7 +887,7 @@ function aiTrap(o,tr,x,el){
   return best;
 }
 function sortieOK(w){
-  const P=S[w],L=live(w),sm=P.hand.filter(c=>c.n<=6);sm.splice(sm.findIndex(c=>c.n===2),1);
+  const P=S[w],L=live(w),sm=P.hand.filter(c=>c.n<=6);
   const room=MAXM-P.mon.length;if(!sm.length||room<1)return false;
   const k=Math.min(2,sm.length,room);
   const face=!S.summoned&&P.hand.some(c=>NEED(c)>L.length&&NEED(c)<=L.length+k);
@@ -912,7 +912,7 @@ const AIC={
   TP:aiTab('tp'),
   holdA:true,spl2:true,sortie:true,
   stuckTP:7,  /* 生贄が足りず出せない絵札を罠として伏せる優先度(0=しない) */
-  sp5:7,sp8:1,sp9:5,  /* 【雷撃】を撃つ相手の攻撃力 / 【一掃の風】を撃つ相手の伏せ枚数 / 【虚無】を撃つ戦力差 */
+  sp5:7,sp8:1,sp2:5,  /* 【雷撃】を撃つ相手の攻撃力 / 【一掃の風】を撃つ相手の伏せ枚数 / 【虚無】を撃つ戦力差 */
   q12:1,  /* 【女王の雷】を撃つ相手モンスターの数 */
   g4n:5,g4b:10,  /* 相手の墓地がg4n枚以上なら、4の召喚の点にg4bを足し、魔法(回収者)には使わず取っておく */
   exPost:true,exPre:[],  /* EXを攻撃の後に作る(exPreの数字は攻撃の前) */
