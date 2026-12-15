@@ -4,7 +4,7 @@ let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</s
 code='let AUTO=true;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,ai,canDirect,relOK,rel,doEx,exOpts,ssum,sweep,DFX:Object.fromEntries(Object.values(CARDS).filter(d=>d.face.dead).map(d=>[d.key,d.face.dead])),atkv,doAttack,doSummon,NEED,setV:v=>{VIEW=v},canAtk};}');
 code=code.replace("if(w==='c'){let b=null","if(w==='c'||AUTO){let b=null").replace("if(o==='p'||MODE==='host'){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
-const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;

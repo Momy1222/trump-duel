@@ -20,6 +20,21 @@ html,body{margin:0}
 body{background:var(--deep);background-image:radial-gradient(110% 80% at 40% 30%,#11694d,var(--deep));color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 28px;max-width:1240px;margin:0 auto;padding:12px max(16px,3vw) 40px}
 @media(min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 380px;align-items:start}aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+/* カードの詳細パネル: 1100px以上は左の列に常時。それ未満は画面上部に重ねて出す(盤面はずらさない) */
+.dp{background:rgba(0,0,0,.28);border-radius:16px;padding:12px 14px;display:grid;align-content:start;gap:10px}
+.dp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dp-top h2{margin:0;font-size:16px;color:var(--sel)}
+.dp .det{grid-template-columns:minmax(0,1fr);gap:10px}
+.dp .det>.card{--cw:118px;margin:0 auto}
+.dp .eff3 li{font-size:14px;padding:7px 9px}
+.dp .eff3 li.no{opacity:.55}
+.dp .why{display:block;font-size:12px;color:#ffb4b4;margin-top:2px}
+@media(min-width:1100px){.wrap{grid-template-columns:290px minmax(0,1fr) 340px;max-width:1600px}.dp{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;grid-column:1;grid-row:2}main{grid-column:2;grid-row:2}aside{grid-column:3;grid-row:2}}
+@media(max-width:1099.98px){.hand .qa{display:none}.dp{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:25;width:min(560px,calc(100% - 16px));max-height:min(52vh,460px);overflow:auto;background:#06301f;box-shadow:0 0 0 2px var(--line),0 12px 30px rgba(0,0,0,.45)}.dp:not(.on){display:none}.dp .det{grid-template-columns:auto minmax(0,1fr)}.dp .det>.card{--cw:64px}}
+.hand{position:relative}
+.qa{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);z-index:8;display:flex;gap:6px;padding:6px;border-radius:12px;background:#06301f;box-shadow:0 0 0 2px var(--sel),0 8px 20px rgba(0,0,0,.45);white-space:nowrap}
+.qa button{min-height:40px;padding:6px 12px}
+.dp .qa{position:static;transform:none;justify-content:center;flex-wrap:wrap;box-shadow:none;background:transparent;padding:0}
 header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font:900 clamp(22px,3vw,30px)/1.05 "Zen Kaku Gothic New",sans-serif;letter-spacing:-.02em;margin:0}
 h1 small{font-weight:500;font-size:14px;color:var(--mute);margin-left:10px;letter-spacing:0}
@@ -240,6 +255,7 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 <div class="modes" id="modes"></div>
 <div class="hb"><button class="gh" id="rbtn" type="button" aria-expanded="false" aria-controls="rules">ルール<span class="wide">を見る</span></button><button class="gh" id="new" type="button">新しいゲーム</button></div>
 </header>
+<section class="dp" id="detail" aria-live="polite" aria-label="カードの詳細"></section>
 <main><div class="board" id="board" aria-live="polite"></div></main>
 <aside>
 <section class="pn afp" id="affp" aria-label="相性"></section>
@@ -599,7 +615,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let S=null,ui={m:'idle'},view=null,busy=false,fx={},pop={},cast=null,pending=null,stable=null,games=0,gid=0;
 const wait=ms=>{const g=gid;return new Promise(r=>setTimeout(()=>{if(g===gid)r()},RM?Math.min(ms,150):ms))};
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const B=document.getElementById('board'),L=document.getElementById('log');
+const B=document.getElementById('board'),L=document.getElementById('log'),DP=document.getElementById('detail');
 const log=(t,c)=>{t=efx(t);S.log.push([t,c||'']);S.logN=(S.logN||0)+1;if(S.log.length>200)S.log.shift()};
 const take=(a,id)=>{const i=a.findIndex(c=>c.id===id);return i<0?null:a.splice(i,1)[0]};
 const save=()=>{stable=JSON.parse(JSON.stringify(S))};
@@ -1376,6 +1392,7 @@ function handle(a,d){
   if(a==='pok'){if(pending&&selI()>=0){const p=pending,it=p.items[selI()];pending=null;psel={k:null,i:-1};p.r(it)}return}
   if(a==='pback'){psel={k:null,i:-1};render();return}
   if(a==='vclose'){view=null;render();return}
+  if(a==='dpclose'){view=null;if(ui.m==='menu'||ui.m==='flip')ui={m:'idle'};hov=null;render();return}
   if(a==='grave'){view={k:'grave',w:d.w,sel:null};render();return}
   if(a==='exlist'){view={k:'exlist'};render();return}
   if(a==='gsel'&&view&&view.k==='grave'){view={...view,sel:+d.id};render();return}
@@ -1427,7 +1444,7 @@ const btn=(a,ex,label)=>`data-a="${a}" ${ex} role="button" tabindex="0" aria-lab
 const pidx=c=>pending?pending.items.findIndex(it=>it.c.id===c.id):-1;
 function cardH(c,o={}){
   const r=red(c)?' r':'',f=c.ex?' ex':c.jk?' jk':DEF(c).pic?' f':'',x=fx[c.id]?' '+fx[c.id]:'',k=LAB(c),s=c.ex?'★':c.jk?'✶':SU[c.s],v=o.v??(c.jk?S[c.o].grave.length:c.n);
-  return `<div class="card${r}${f}${x} ${o.cls||''}" ${o.at||''}${o.title?` title="${esc(o.title)}"`:''}>${o.kw?`<span class="kw">${o.kw}</span>`:''}<span class="ix">${k}<i>${s}</i></span><span class="pw"><b class="${v<c.n?'low':''}">${v}</b><i>${s}</i></span><span class="ix b">${k}<i>${s}</i></span>${o.chip||''}</div>`;
+  return `<div class="card${r}${f}${x} ${o.cls||''}" data-cid="${c.id}" ${o.at||''}${o.title?` title="${esc(o.title)}"`:''}>${o.kw?`<span class="kw">${o.kw}</span>`:''}<span class="ix">${k}<i>${s}</i></span><span class="pw"><b class="${v<c.n?'low':''}">${v}</b><i>${s}</i></span><span class="ix b">${k}<i>${s}</i></span>${o.chip||''}</div>`;
 }
 function plateH(w){
   const P=S[w],me=w==='p',A=ui.m==='atk'&&mine()?ui.atk:null;
@@ -1494,21 +1511,13 @@ function midH(){
     const p=pending;
     body=`<p class="hint warn">${esc(p.title)}</p>${p.items.length?'':'<p class="hint">いま使える罠はありません。</p>'}<div class="pick">${p.items.map((it,i)=>`<button type="button" class="${red(it.c)&&!it.hide&&!(it.m&&it.m.down&&ctl(it.m)!=='p')?'r':''}" data-a="pick" data-i="${i}">${it.hide?it.hide:it.m&&it.m.down&&ctl(it.m)!=='p'?'裏側のモンスター':nm(it.c)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('')}${p.cancel?`<button type="button" class="gh" data-a="pick" data-i="-1">${typeof p.cancel==='string'?esc(p.cancel):'使わない'}</button>`:''}</div>`;
   }
-  else if(my&&ui.m==='menu'&&P.hand.some(c=>c.id===ui.sel)){
-    const c=P.hand.find(x=>x.id===ui.sel),n=c.n,need=NEED(c),e=DEF(c);
-    const mw=S.summoned?'このターンは召喚済み':need?(rel('p').length<need?`生贄にできるモンスターが${need}体必要(攻撃したモンスターは不可)`:''):(P.mon.length>=MAXM?'場が満杯':'');
-    const sw=sok('p',c),tw=P.trap.length>=MAXT?'罠の枠が満杯':'';
-    const b=(k,lab,x,why,pre)=>`<button type="button" data-a="act" data-k="${k}" ${why?'disabled':''}><b>${lab}</b>【${x.name}】<small>${why?why+'。':''}${pre}${x.text}</small></button>`;
-    body=`<div class="acts">${b('mon','召喚',e.mon,mw,`攻撃力${c.jk?P.grave.length+'(墓地の枚数)':n}${need?`・生贄${need}体`:''}。`)}${b('set','裏側',e.face,mw,'表にすると発動:')}${b('spl','魔法',e.spell,sw,'')}${b('trp','罠',e.trap,tw,'')}<button type="button" class="gh" data-a="cancel">キャンセル</button></div>`;
-  }
-  else if(my&&ui.m==='flip'&&ui.mon){
-    const m=ui.mon;body=`<div class="acts"><button type="button" class="pri" data-a="flip"><b>表にする</b>【${DEF(m.c).face.name}】<small>${DEF(m.c).face.text}</small></button><button type="button" class="gh" data-a="cancel">キャンセル</button></div>`;
-  }
   else{
     let hint;
     if(S.cur==='c')hint=`${esc(NAME.c)}が行動中…`;
     else if(MODE==='host'&&NET&&NET.ask)hint=`${esc(NAME.c)}が選んでいます…`;
     else if(busy)hint=MODE==='guest'?'通信中…':'…';
+    else if(ui.m==='menu')hint=DPW()?'左の詳細で効果を確かめて、手札の上のボタンから使い方を選んでください。':'下に出た詳細で効果を確かめて、使い方を選んでください。';
+    else if(ui.m==='flip')hint='表にするか選んでください(カードの詳細の「表にする」)。';
     else if(ui.m==='trib')hint=`生贄にするモンスターを選んでください(${ui.got.length}/${ui.need})。`;
     else if(ui.m==='atk'){const t=live('c').find(m=>has(m,'taunt')),U=ui.atk;hint=!live('c').length?(canDirect('p',U)?'相手の場は空です。相手の名札を選ぶと直接攻撃。':`相手の場は空ですが、${noDirWhy(U)}`):`攻撃先を選んでください。マークの相性で有利な相手には攻撃力+${BONUS}(不利なら相手が+${BONUS})。${t?`【${tname(t,'taunt')}】がいるので${LAB(t.c)}しか攻撃できません。`:''}${has(U,'direct')&&canDirect('p',U)?`名札を選ぶと【${tname(U,'direct')}】で直接攻撃。`:''}<br>${nm(U.c)}【${DEF(U.c).mon.name}】${DEF(U.c).mon.text}`}
     else if(S.noAtk.p>=S.turn)hint='このターンは攻撃できません。手札を選んで使い方を決めましょう。';
@@ -1522,9 +1531,19 @@ function midH(){
   const mk=MODE==='host'||MODE==='guest'?'<span class="vsb">対人戦</span>':MM?'<span class="vsb cpu">CPU戦(相手を探し中)</span>':'';
   return `<div class="mid"><div class="st"><span class="turn">${turn}</span>${mk}</div>${gone}${body}</div>`;
 }
+/* 手札を選んだ時の使い方ボタン(手札のすぐ上に重ねて出す。盤面はずらさない) */
+function actsOf(c){
+  const P=S.p,need=NEED(c),mw=S.summoned?'このターンは召喚済み':need?(rel('p').length<need?`生贄にできるモンスターが${need}体必要(攻撃したモンスターは不可)`:''):(P.mon.length>=MAXM?'場が満杯':'');
+  return {mon:mw,set:mw,spl:sok('p',c),trp:P.trap.length>=MAXT?'罠の枠が満杯':''};
+}
+function qaH(){
+  if(!mine()||ui.m!=='menu')return '';const c=S.p.hand.find(x=>x.id===ui.sel);if(!c)return '';
+  const w=actsOf(c),b=(k,lab)=>`<button type="button" class="${w[k]?'':'pri'}" data-a="act" data-k="${k}" ${w[k]?`disabled title="${esc(w[k])}"`:''}>${lab}</button>`;
+  return `<div class="qa" role="group" aria-label="${esc(nm(c))}の使い方">${b('mon','召喚')}${b('set','裏側')}${b('spl','魔法')}${b('trp','罠')}<button type="button" class="gh" data-a="cancel">やめる</button></div>`;
+}
 function handH(){
   const my=mine(),hs=S.p.hand.slice().sort((a,b)=>a.n-b.n||a.s-b.s);
-  return `<div class="hand" style="--n:${hs.length}">${hs.map(c=>{
+  return `<div class="hand" style="--n:${hs.length}">${qaH()}${hs.map(c=>{
     const pk=pidx(c);
     if(pk>=0)return cardH(c,{cls:'tg',at:btn('pick',`data-i="${pk}"`,`${nm(c)}を選ぶ`)});
     return cardH(c,{cls:'on'+(ui.sel===c.id&&['menu','trib'].includes(ui.m)?' sel':''),at:my?btn('hand',`data-id="${c.id}"`,`手札 ${nm(c)}`):btn('info',`data-w="p" data-z="h" data-id="${c.id}"`,`手札${nm(c)}の効果を見る`)});
@@ -1553,8 +1572,44 @@ function whyIdle(m){
 }
 /* 攻撃するモンスターを選んだ後、相手に直接攻撃できない理由(相手の場が空の時などに出す) */
 const noDirWhy=A=>A.ss===S.turn?'特殊召喚したターンは相手に直接攻撃できません(モンスターにだけ攻撃できます)。':has(A,'noDirect2')&&(A.done||0)>=1?`【${tname(A,'noDirect2')}】の2回目以降は相手に直接攻撃できません。`:'';
+/* カードの詳細パネル(PCは左に常時、狭い画面は上に重ねて出す)。選んだ手札・押したカード・カーソルを合わせたカードを表示 */
+const DPW=()=>matchMedia('(min-width:1100px)').matches;
+let hov=null;
+function findCard(id){
+  for(const w of ['p','c']){
+    if(w==='p'){const c=S.p.hand.find(x=>x.id===id);if(c)return {c,z:'h',w};const t=S.p.trap.find(x=>x.id===id);if(t)return {c:t,z:'t',w}}
+    const m=S[w].mon.find(x=>x.c.id===id&&!(x.down&&w==='c'));if(m)return {c:m.c,z:'m',w,m};
+    const g=S[w].grave.find(x=>x.id===id);if(g)return {c:g,z:'g',w};
+  }
+  return null;
+}
+function menuDetH(c){
+  const e=DEF(c),w=actsOf(c),P=S.p,need=NEED(c);
+  const li=(k,lab,x,pre)=>`<li class="${w[k]?'no':''}"><b>${lab}</b>【${x.name}】${pre}${x.text}${w[k]?`<span class="why">使えない:${esc(w[k])}</span>`:''}</li>`;
+  return `<div class="det">${cardH(c)}<div><h4>${nm(c)}<small>攻撃力${c.jk?P.grave.length+'(墓地の枚数)':c.n}${need?`・生贄${need}体`:''}</small></h4><p class="where">手札。使い方を選んでください</p><ul class="eff3">${li('mon','召喚',e.mon,'')}${li('set','裏側',e.face,'表にすると発動:')}${li('spl','魔法',e.spell,'')}${li('trp','罠',e.trap,'')}</ul></div></div>`;
+}
+function dpH(){
+  if(!S||MODE==='lobby')return {h:'',show:false};
+  const my=mine();
+  if(my&&ui.m==='menu'){const c=S.p.hand.find(x=>x.id===ui.sel);if(c)return {h:(DPW()?'':qaH())+menuDetH(c),show:true,t:'使い方を選ぶ'}}
+  if(my&&ui.m==='flip'&&ui.mon){const m=ui.mon;return {h:detH(m.c,'m','p',m)+`<div class="ctl"><button type="button" class="pri" data-a="flip">表にする【${DEF(m.c).face.name}】</button><button type="button" class="gh" data-a="cancel">やめる</button></div>`,show:true,t:'表にする'}}
+  if(view&&['card','hidden','hiddenMon'].includes(view.k)){
+    let h;
+    if(view.k==='hiddenMon')h='<p class="where">相手が裏側で出したモンスターです。中身は表になるまでわかりません。攻撃すると表になり、そのとき数字ごとのリバース効果が発動します。</p>';
+    else if(view.k==='hidden')h='<p class="where">相手の伏せカード(罠)です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。</p>';
+    else{const why=!pending&&view.z==='m'&&view.w==='p'?whyIdle(view.m):'';h=(why?`<p class="hint warn why">${why}</p>`:'')+detH(view.c,view.z,view.w,view.m)}
+    return {h,show:true,t:'カードの詳細',close:true};
+  }
+  if(hov!=null&&DPW()){const f=findCard(hov);if(f)return {h:detH(f.c,f.z,f.w,f.m||null),show:true,t:'カードの詳細'}}
+  return {h:'<p class="where">カードにカーソルを合わせるか、押すと、ここに効果が出ます。</p>',show:false,t:'カードの詳細'};
+}
+function renderDP(){
+  if(!DP)return;const d=dpH();
+  DP.innerHTML=d.h?`<div class="dp-top"><h2>${d.t}</h2>${d.close||(!DPW()&&d.show)?'<button type="button" class="mini" data-a="dpclose">閉じる</button>':''}</div>${d.h}`:'';
+  if(DP.classList){DP.classList.toggle('on',!!d.show);DP.classList.toggle('empty',!d.h)}
+}
 function sheetH(){
-  if(!view)return '';
+  if(!view||['card','hidden','hiddenMon'].includes(view.k))return '';
   let title,body;
   if(view.k==='hiddenMon'){title=`${esc(NAME.c)}の裏側のモンスター`;body='<p class="where">裏側で出されたモンスターです。中身は表になるまでわかりません。攻撃すると表になり、そのとき数字ごとのリバース効果が発動します。</p>'}
   else if(view.k==='hidden'){title=`${esc(NAME.c)}の伏せカード`;body='<p class="where">相手の罠です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。</p>'}
@@ -1574,6 +1629,7 @@ function render(){
   if(B.classList)B.classList.toggle('pvp',MODE==='host'||MODE==='guest');
   if(MODE==='lobby'||!S){B.innerHTML=MM&&MM.st==='found'?mmFoundH():lobbyH();return}
   B.innerHTML=plateH('c')+rowH('c')+midH()+rowH('p')+plateH('p')+handH()+(cast?`<div class="cast">${cardH(cast.c,{v:cast.m?atkv(cast.m):undefined,kw:cast.m?TS[cast.m.mats.length]:'',chip:`<span class="chip w">${esc(cast.t)}</span>`})}</div>`:'')+sheetH()+(MM&&MM.st==='play'?mmGoH():'');
+  renderDP();
   L.innerHTML=S.log.map(([t,c])=>`<li class="${c}">${esc(t)}</li>`).join('');
   L.scrollTop=L.scrollHeight;
   if(MODE==='host')netTick();
@@ -1584,6 +1640,10 @@ document.getElementById('exs').innerHTML=`<div>${EXK.map(n=>{const x=DEF(n).ex;r
 document.getElementById('cards').innerHTML=Object.values(CARDS).map(e=>{const n=e.key,need=e.need;return `<div class="ce"><h4><span>${LAB(n)}</span>攻撃力${e.jk?'=自分の墓地の枚数':n}${need?`・生贄${need}体`:''}</h4><ul><li><b>召喚</b>【${e.mon.name}】${e.mon.text}</li><li><b>裏側</b>【${e.face.name}】${e.face.text}</li><li><b>魔法</b>【${e.spell.name}】${e.spell.text}</li><li><b>罠</b>【${e.trap.name}】${e.trap.text}</li></ul></div>`}).join('');
 
 B.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
+if(DP&&DP.addEventListener)DP.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)handle(el.dataset.a,el.dataset)});
+/* カーソルを合わせたカードを詳細パネルに出す(PCのみ) */
+B.addEventListener('mouseover',e=>{if(!S||!DPW()||!e.target.closest)return;const el=e.target.closest('[data-cid]');const id=el?+el.dataset.cid:null;if(id!==hov){hov=id;renderDP()}});
+B.addEventListener('mouseleave',()=>{if(hov!=null){hov=null;renderDP()}});
 B.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(RS&&!RS.hidden){showRules(false);RB?.focus()}else if(view){view=null;render()}else if(ui.m!=='idle'&&mine()){ui={m:'idle'};render()}});
 document.getElementById('new').addEventListener('click',()=>handle('new',{}));
