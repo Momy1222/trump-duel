@@ -3,12 +3,12 @@ const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,render,get ui(){return ui},setUi:v=>{ui=v}};}');
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
-const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
-const H=()=>els.board.innerHTML;
+const H=()=>els.board.innerHTML+els.detail.innerHTML;  // カードの詳細は盤面の外のパネルに出る
 (async()=>{
   D.handle('new',{});for(let i=0;i<300;i++)await sleep();
   for(let i=0;i<20000&&D.S.cur!=='p';i++)await sleep();

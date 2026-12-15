@@ -5,7 +5,7 @@ code='let AUTO=true;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},handl
 // ターン終了でCPUの手番を動かさない(このテストではターンの切り替えだけ見る)
 code=code.replace("if(w==='c'&&MODE==='cpu')ai('c');else save();","save();");
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
-const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));const idle=async()=>{for(let i=0;i<300;i++)await sleep()};
@@ -16,7 +16,7 @@ async function setup(cur){D.handle('new',{});await idle();const S=D.S;S.over=fal
 (async()=>{
   T('効果文: 次の自分のターンの終了時まで',D.DEF(10).face.text.includes('(次の自分のターンの終了時まで)')&&!D.DEF(10).face.text.includes('ずっと'));
   let S,m;
-  const det=()=>{D.handle('info',{w:'p',z:'m',i:0});D.render();const h=els.board.innerHTML;D.handle('vclose',{});return h};
+  const det=()=>{D.handle('info',{w:'p',z:'m',i:0});D.render();const h=els.board.innerHTML+els.detail.innerHTML;D.handle('vclose',{});return h};
   // 自分のターンに表にした: 相手の次のターンと、次の自分のターンの終了時まで上がったまま
   S=await setup('p');m={c:card(10,0,'p'),done:0,down:true,setTurn:3};S.p.mon=[m];
   await D.flip('p',m,null);await idle();

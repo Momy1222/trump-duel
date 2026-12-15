@@ -3,7 +3,7 @@ const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,render,get ui(){return ui},setUi:v=>{ui=v},relOK,canDirect};}');
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
-const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
@@ -15,6 +15,7 @@ let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
   const S=D.S;S.turn=Math.max(S.turn,3);S.summoned=false;
   const card=(n,s)=>({id:700+n*4+s,s,n,o:'p'});
   const a={c:card(5,0),done:1,atkT:S.turn},b={c:card(6,0),done:0},c2={c:card(7,0),done:0};S.p.mon=[a,b,c2];
+  S.c.trap=[];  // 相手の罠で召喚したKが除かれると確かめられないので、伏せカードは外す(以前ときどき失敗していた原因)
   const K=card(13,1);S.p.hand.push(K);
   D.handle('hand',{id:K.id});D.handle('act',{k:'mon'});
   T('生贄選択モードに入る',D.ui.m==='trib');
