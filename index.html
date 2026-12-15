@@ -493,8 +493,8 @@ const CARDS={
     trap:{sum:({x})=>x.m.c.n>=8?2:0}}},
 10:{val:7,
   mon:{name:'鉄壁',text:'場にいる限り、相手はこのカード以外を攻撃できない',tag:'鉄壁',traits:{taunt:1}},
-  face:{name:'反撃の構え',text:'このカードの攻撃力が、自分の墓地の枚数だけ上がる(ずっと)',
-    flip:async(w,me)=>{const g=S[w].grave.length;me.pb=(me.pb||0)+g;log(`反撃の構え:${nm(me.c)}の攻撃力が${g}上がった(自分の墓地${g}枚)`)}},
+  face:{name:'反撃の構え',text:'このカードの攻撃力が、自分の墓地の枚数だけ上がる(次の自分のターンの終了時まで)',
+    flip:async(w,me)=>{const g=S[w].grave.length;me.cb=(me.cb||0)+g;me.cbT=S.turn+(S.cur===w?2:1);log(`反撃の構え:${nm(me.c)}の攻撃力が${g}上がった(自分の墓地${g}枚。次の${NAME[w]}のターンの終了時まで)`)}},
   spell:{name:'封鎖結界',text:'相手は、相手の次の2回のターン攻撃できない',
     ok:()=>'',
     run:async w=>{const o=other(w);S.noAtk[o]=Math.max(S.noAtk[o],S.turn+(S.cur===o?2:3));log(`封鎖結界:${NAME[o]}は次の2回のターン攻撃できない`)}},
@@ -610,7 +610,7 @@ const TQS={always:'毎回確認する',able:'発動できる時だけ確認す�
 const CFG={cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return v==='two37'?'two37':'color'}catch(e){return 'color'}})(),tq:(()=>{try{const v=localStorage.getItem('td-tq');return TQS[v]?v:'always'}catch(e){return 'always'}})(),...(window.__CFG||{})};
 const aura=m=>{if(!CFG.cb.includes('C'))return 0;const w=S.p.mon.includes(m)?'p':S.c.mon.includes(m)?'c':'';return w&&S[w].lp<=S[other(w)].lp-15?3:0};
 let VIEW=null;
-const atkv=m=>VIEW&&m.down&&ctl(m)!==VIEW?6:Math.max(0,(m.c.jk?S[S.p.mon.includes(m)?'p':'c'].grave.length:m.c.n)+(m.mats?5*(m.mats.length-1):0)+(m.b||0)+(m.pb||0)+aura(m));
+const atkv=m=>VIEW&&m.down&&ctl(m)!==VIEW?6:Math.max(0,(m.c.jk?S[S.p.mon.includes(m)?'p':'c'].grave.length:m.c.n)+(m.mats?5*(m.mats.length-1):0)+(m.b||0)+(m.pb||0)+(m.cb||0)+aura(m));
 const immune=(m,by)=>!m.down&&(!!has(m,'immune')||(m.mats&&m.mats.length>=4))&&ctl(m)!==by;
 const prot=m=>!!has(m,'unbreakable');
 const eprot=m=>prot(m)||!!has(m,'effProof');
@@ -674,6 +674,8 @@ function endTurn(){
   if(S.over)return;ui={m:'idle'};
   const w=S.cur;
   for(const x of ['p','c'])S[x].mon.forEach(m=>m.b=0);
+  /* 【反撃の構え】の上昇は、表にした後の「次の自分のターン」の終了時まで */
+  S[w].mon.filter(m=>m.cb&&S.turn>=m.cbT).forEach(m=>{log(`反撃の構え:${nm(m.c)}の攻撃力が元に戻った(-${m.cb})`);m.cb=0;m.cbT=0});
   S[w].mon.filter(m=>m.ret).forEach(m=>{
     S[w].mon.splice(S[w].mon.indexOf(m),1);const r=m.ret;m.ret='';
     if(S[r].mon.length<MAXM){S[r].mon.push(m);m.done=0}else toGrave(m);
@@ -1134,7 +1136,7 @@ function sendAsk(){const a=NET&&NET.ask;if(!a||!NET.gp)return;NET.r.emit('ask',{
 function encMon(m,mine){
   if(m.down&&!mine)return {c:0};
   const o={c:encC(m.c)};
-  if(m.done)o.d=m.done;if(m.b)o.b=m.b;if(m.pb)o.q=m.pb;if(m.ret)o.r=mSide(m.ret);if(m.down){o.f=1;o.t=m.setTurn}
+  if(m.done)o.d=m.done;if(m.b)o.b=m.b;if(m.pb)o.q=m.pb;if(m.cb)o.v=[m.cbT,m.cb];if(m.ret)o.r=mSide(m.ret);if(m.down){o.f=1;o.t=m.setTurn}
   if(m.mats)o.x=m.mats.map(encC);if(m.dying)o.y=1;
   return o;
 }
@@ -1182,7 +1184,7 @@ function gsend(q){
 function gBuild(v){
   const side=(o,me)=>{const w=me?'p':'c';return {lp:o.l,deck:Array(o.d).fill(0),
     hand:me?o.h.map(decC):Array.from({length:o.h},(_,i)=>mask(HID.h+i,w)),
-    mon:o.m.map((x,i)=>{if(!x.c)return {c:mask(HID.m+i,w),done:0,down:true};const m={c:decC(x.c),done:x.d||0};if(x.b)m.b=x.b;if(x.q)m.pb=x.q;if(x.r)m.ret=sSide(x.r);if(x.f){m.down=true;m.setTurn=x.t}if(x.x)m.mats=x.x.map(decC);if(x.y)m.dying=true;return m}),
+    mon:o.m.map((x,i)=>{if(!x.c)return {c:mask(HID.m+i,w),done:0,down:true};const m={c:decC(x.c),done:x.d||0};if(x.b)m.b=x.b;if(x.q)m.pb=x.q;if(x.v){m.cbT=x.v[0];m.cb=x.v[1]}if(x.r)m.ret=sSide(x.r);if(x.f){m.down=true;m.setTurn=x.t}if(x.x)m.mats=x.x.map(decC);if(x.y)m.dying=true;return m}),
     trap:me?o.t.map(decC):Array.from({length:o.t},(_,i)=>mask(HID.t+i,w)),grave:o.g.map(decC),ban:o.x.map(decC)}};
   return {turn:v.n[0],cur:sSide(v.n[1]),first:sSide(v.n[2]),summoned:!!v.n[3],over:sSide(v.n[4]),noAtk:{p:v.a[0],c:v.a[1]},noSpl:{p:v.s[0],c:v.s[1]},log:[],p:side(v.me,true),c:side(v.op,false)};
 }
@@ -1536,7 +1538,7 @@ function exDetH(m,w){
 function detH(c,z,w,m){
   if(c.ex&&m)return exDetH(m,w);
   const e=DEF(c),need=NEED(c),role=z==='m'?(m&&m.down?'f':'m'):z==='t'?'r':'',ex=[];
-  if(m&&alive(m)){const v=atkv(m),au=aura(m);if(v!==c.n)ex.push(`いまの攻撃力は${v}(${[au?`【逆境】+${au}`:'',m.b?`このターンだけ${m.b>0?'+':''}${m.b}`:''].filter(Boolean).join('・')})`);if(m.ret)ex.push(`【魅了】で一時的に奪われている。ターン終了時に${NAME[m.ret]}の場へ戻る`);else if(c.o!==ctl(m))ex.push(`持ち主は${NAME[c.o]}`)}
+  if(m&&alive(m)){const v=atkv(m),au=aura(m);if(v!==c.n)ex.push(`いまの攻撃力は${v}(${[au?`【逆境】+${au}`:'',m.b?`このターンだけ${m.b>0?'+':''}${m.b}`:'',m.cb?`【反撃の構え】+${m.cb}(${S.cur===ctl(m)&&S.turn>=m.cbT?'このターンの終了時まで':`次の${NAME[ctl(m)]}のターンの終了時まで`})`:''].filter(Boolean).join('・')})`);if(m.ret)ex.push(`【魅了】で一時的に奪われている。ターン終了時に${NAME[m.ret]}の場へ戻る`);else if(c.o!==ctl(m))ex.push(`持ち主は${NAME[c.o]}`)}
   const li=(k,lab,x)=>`<li class="${role===k?'on':''}"><b>${lab}</b>【${x.name}】${x.text}${role===k?'<span class="tag">いまの使い方</span>':''}</li>`;
   return `<div class="det">${cardH(c,{v:m&&alive(m)?atkv(m):c.n})}<div><h4>${nm(c)}<small>攻撃力${c.jk?'=墓地の枚数':c.n}${need?`・生贄${need}体`:''}</small></h4><p class="where">${where(w,z)}${ex.length?'。'+ex.join('。'):''}</p><ul class="eff3">${li('m','召喚',e.mon)}${li('f','裏側',e.face)}${li('s','魔法',e.spell)}${li('r','罠',e.trap)}</ul></div></div>`;
 }
