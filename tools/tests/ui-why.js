@@ -1,0 +1,51 @@
+// 自分のモンスターを押した時に「いま攻撃・表にできない理由」が出るか。裏側ボタンの文言。直接攻撃できない理由
+const fs=require('fs');
+let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
+code=code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,render,get ui(){return ui},setUi:v=>{ui=v}};}');
+const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
+const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
+global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
+global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
+let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
+const H=()=>els.board.innerHTML;
+(async()=>{
+  D.handle('new',{});for(let i=0;i<300;i++)await sleep();
+  for(let i=0;i<20000&&D.S.cur!=='p';i++)await sleep();
+  const S=D.S;S.turn=Math.max(S.turn,3);S.summoned=false;S.noAtk.p=0;
+  const card=(n,s)=>({id:800+n*4+s,s,n,o:'p'});
+  // 裏側ボタンの文言
+  const h5=card(5,2);S.p.hand.push(h5);D.handle('hand',{id:h5.id});D.render();
+  T('裏側ボタンは「表にすると発動:」',H().includes('表にすると発動:')&&!H().includes('次のターン以降に表にすると'));
+  D.handle('cancel',{});
+  // 裏側で出したターン
+  const dn={c:card(6,0),done:0,down:true,setTurn:S.turn},at={c:card(7,0),done:1},fr={c:card(8,0),done:0};
+  S.p.mon=[dn,at,fr];S.c.mon=[{c:{id:990,s:1,n:3,o:'c'},done:0}];D.render();
+  D.handle('info',{w:'p',z:'m',i:0});D.render();
+  T('出したターンの裏側: 次のターンから表にできると出る',H().includes('次の自分のターンから表にできます'));
+  D.handle('vclose',{});
+  dn.setTurn=S.turn-2;D.render();
+  T('次のターン以降の裏側は表にするボタン',H().includes('を表にする'));
+  // 攻撃済み
+  D.handle('info',{w:'p',z:'m',i:1});D.render();
+  T('攻撃済み: 理由が出る',H().includes('このターンはもう攻撃しました'));
+  D.handle('vclose',{});
+  // 攻撃できるモンスターを押すと攻撃選択になり、注意書きは出ない
+  D.handle('my',{i:2});D.render();
+  T('攻撃できるモンスターは攻撃先の選択へ',D.ui.m==='atk'&&!H().includes('class="hint warn why"'));
+  D.handle('cancel',{});
+  // 封鎖結界など
+  S.noAtk.p=S.turn;D.handle('info',{w:'p',z:'m',i:2});D.render();
+  T('効果で攻撃できない: 理由が出る',H().includes('相手のカードの効果で'));
+  D.handle('vclose',{});S.noAtk.p=0;
+  // 相手のターンには出さない
+  S.cur='c';D.handle('info',{w:'p',z:'m',i:1});D.render();
+  T('相手のターンは理由を出さない',!H().includes('class="hint warn why"'));
+  D.handle('vclose',{});S.cur='p';
+  // 特殊召喚したターン・相手の場が空
+  fr.ss=S.turn;S.c.mon=[];D.setUi({m:'atk',atk:fr});D.render();
+  T('特殊召喚したターンで相手の場が空: 直接攻撃できない理由',H().includes('特殊召喚したターンは相手に直接攻撃できません'));
+  fr.ss=0;D.render();
+  T('普段は直接攻撃の案内',H().includes('相手の名札を選ぶと直接攻撃'));
+  console.log(ok,'ok',ng,'ng');process.exit(0);
+})();
