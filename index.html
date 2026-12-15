@@ -1497,7 +1497,7 @@ function midH(){
     const mw=S.summoned?'このターンは召喚済み':need?(rel('p').length<need?`生贄にできるモンスターが${need}体必要(攻撃したモンスターは不可)`:''):(P.mon.length>=MAXM?'場が満杯':'');
     const sw=sok('p',c),tw=P.trap.length>=MAXT?'罠の枠が満杯':'';
     const b=(k,lab,x,why,pre)=>`<button type="button" data-a="act" data-k="${k}" ${why?'disabled':''}><b>${lab}</b>【${x.name}】<small>${why?why+'。':''}${pre}${x.text}</small></button>`;
-    body=`<div class="acts">${b('mon','召喚',e.mon,mw,`攻撃力${c.jk?P.grave.length+'(墓地の枚数)':n}${need?`・生贄${need}体`:''}。`)}${b('set','裏側',e.face,mw,'次のターン以降に表にすると発動:')}${b('spl','魔法',e.spell,sw,'')}${b('trp','罠',e.trap,tw,'')}<button type="button" class="gh" data-a="cancel">キャンセル</button></div>`;
+    body=`<div class="acts">${b('mon','召喚',e.mon,mw,`攻撃力${c.jk?P.grave.length+'(墓地の枚数)':n}${need?`・生贄${need}体`:''}。`)}${b('set','裏側',e.face,mw,'表にすると発動:')}${b('spl','魔法',e.spell,sw,'')}${b('trp','罠',e.trap,tw,'')}<button type="button" class="gh" data-a="cancel">キャンセル</button></div>`;
   }
   else if(my&&ui.m==='flip'&&ui.mon){
     const m=ui.mon;body=`<div class="acts"><button type="button" class="pri" data-a="flip"><b>表にする</b>【${DEF(m.c).face.name}】<small>${DEF(m.c).face.text}</small></button><button type="button" class="gh" data-a="cancel">キャンセル</button></div>`;
@@ -1508,7 +1508,7 @@ function midH(){
     else if(MODE==='host'&&NET&&NET.ask)hint=`${esc(NAME.c)}が選んでいます…`;
     else if(busy)hint=MODE==='guest'?'通信中…':'…';
     else if(ui.m==='trib')hint=`生贄にするモンスターを選んでください(${ui.got.length}/${ui.need})。`;
-    else if(ui.m==='atk'){const t=live('c').find(m=>has(m,'taunt')),U=ui.atk;hint=!live('c').length?'相手の場は空です。相手の名札を選ぶと直接攻撃。':`攻撃先を選んでください。マークの相性で有利な相手には攻撃力+${BONUS}(不利なら相手が+${BONUS})。${t?`【${tname(t,'taunt')}】がいるので${LAB(t.c)}しか攻撃できません。`:''}${has(U,'direct')?`名札を選ぶと【${tname(U,'direct')}】で直接攻撃。`:''}<br>${nm(U.c)}【${DEF(U.c).mon.name}】${DEF(U.c).mon.text}`}
+    else if(ui.m==='atk'){const t=live('c').find(m=>has(m,'taunt')),U=ui.atk;hint=!live('c').length?(canDirect('p',U)?'相手の場は空です。相手の名札を選ぶと直接攻撃。':`相手の場は空ですが、${noDirWhy(U)}`):`攻撃先を選んでください。マークの相性で有利な相手には攻撃力+${BONUS}(不利なら相手が+${BONUS})。${t?`【${tname(t,'taunt')}】がいるので${LAB(t.c)}しか攻撃できません。`:''}${has(U,'direct')&&canDirect('p',U)?`名札を選ぶと【${tname(U,'direct')}】で直接攻撃。`:''}<br>${nm(U.c)}【${DEF(U.c).mon.name}】${DEF(U.c).mon.text}`}
     else if(S.noAtk.p>=S.turn)hint='このターンは攻撃できません。手札を選んで使い方を決めましょう。';
     else hint=S.turn===1?'手札を選んで使い方を決めましょう。先攻1ターン目は攻撃できません。':'手札を選んで使い方を決めるか、自分のモンスターを選んで攻撃。';
     const rec=S.log.filter(x=>!x[1]).slice(-2).map(x=>`<li>${esc(x[0])}</li>`).join('');
@@ -1540,6 +1540,17 @@ function detH(c,z,w,m){
   const li=(k,lab,x)=>`<li class="${role===k?'on':''}"><b>${lab}</b>【${x.name}】${x.text}${role===k?'<span class="tag">いまの使い方</span>':''}</li>`;
   return `<div class="det">${cardH(c,{v:m&&alive(m)?atkv(m):c.n})}<div><h4>${nm(c)}<small>攻撃力${c.jk?'=墓地の枚数':c.n}${need?`・生贄${need}体`:''}</small></h4><p class="where">${where(w,z)}${ex.length?'。'+ex.join('。'):''}</p><ul class="eff3">${li('m','召喚',e.mon)}${li('f','裏側',e.face)}${li('s','魔法',e.spell)}${li('r','罠',e.trap)}</ul></div></div>`;
 }
+/* 自分のモンスターを押した時に出す「いま攻撃・表にできない理由」(できる時・自分のターンでない時は空) */
+function whyIdle(m){
+  if(!m||m.dying||!mine()||S.cur!=='p'||S.over)return '';
+  if(m.down)return canFlip(m,'p')?'':'裏側で出したターンは表にできません。次の自分のターンから表にできます(裏側の間は攻撃もできません)。';
+  if(canAtk(m,'p'))return '';
+  if(S.turn===1)return '先攻1ターン目は攻撃できません。';
+  if(S.noAtk.p>=S.turn)return '相手のカードの効果で、このターンは攻撃できません。';
+  const n=maxAtk(m);return n>1?`このターンはもう${n}回攻撃しました(1ターンに${n}回まで)。`:'このターンはもう攻撃しました(攻撃は1ターンに1回)。';
+}
+/* 攻撃するモンスターを選んだ後、相手に直接攻撃できない理由(相手の場が空の時などに出す) */
+const noDirWhy=A=>A.ss===S.turn?'特殊召喚したターンは相手に直接攻撃できません(モンスターにだけ攻撃できます)。':has(A,'noDirect2')&&(A.done||0)>=1?`【${tname(A,'noDirect2')}】の2回目以降は相手に直接攻撃できません。`:'';
 function sheetH(){
   if(!view)return '';
   let title,body;
@@ -1552,7 +1563,8 @@ function sheetH(){
     title='墓地';
     body=`<div class="tabs">${['p','c'].map(x=>`<button type="button" class="mini" data-a="grave" data-w="${x}" aria-pressed="${x===w}">${NAME[x]}の墓地 ${S[x].grave.length}枚</button>`).join('')}</div>`+(g.length?`<div class="glist">${g.map(c=>cardH(c,{cls:'on'+(c.id===view.sel?' tg':''),at:btn('gsel',`data-id="${c.id}"`,`${nm(c)}の効果を見る`)})).join('')}</div>`+(sel?detH(sel,'g',w,null):'<p class="where">カードを選ぶと効果を表示します。</p>'):'<p class="where">まだカードはありません。</p>');
   }
-  const note=pending?'<p class="hint warn">選択待ちがあります。閉じて選んでください。</p>':'';
+  const why=!pending&&view.k==='card'&&view.z==='m'&&view.w==='p'?whyIdle(view.m):'';
+  const note=pending?'<p class="hint warn">選択待ちがあります。閉じて選んでください。</p>':why?`<p class="hint warn why">${why}</p>`:'';
   return `<div class="scrim" data-a="vclose"></div><div class="sheet" role="dialog" aria-label="${title}"><div class="sh-top"><h3>${title}</h3><button type="button" class="gh" data-a="vclose">閉じる</button></div>${note}${body}</div>`;
 }
 function render(){
