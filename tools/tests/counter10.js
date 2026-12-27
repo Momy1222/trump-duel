@@ -14,7 +14,7 @@ let id=800;const card=(n,s,o)=>({id:id++,s,n,o});
 const grave=k=>Array.from({length:k},()=>card(3,1,'p'));
 async function setup(cur){D.handle('new',{});await idle();const S=D.S;S.over=false;S.turn=5;S.cur=cur;S.p.mon=[];S.c.mon=[];S.p.trap=[];S.c.trap=[];S.p.hand=[];S.c.hand=[];S.p.grave=grave(3);S.c.grave=[];return S}
 (async()=>{
-  T('効果文: 次の自分のターンの終了時まで',D.DEF(10).face.text.includes('(次の自分のターンの終了時まで)')&&!D.DEF(10).face.text.includes('ずっと'));
+  T('効果文: 次の自分のターンの終了時まで',D.DEF(10).face.text.includes('次の自分のターンの終了時まで持続する')&&!D.DEF(10).face.text.includes('ずっと'));
   let S,m;
   const det=()=>{D.handle('info',{w:'p',z:'m',i:0});D.render();const h=els.board.innerHTML+els.detail.innerHTML;D.handle('vclose',{});return h};
   // 自分のターンに表にした: 相手の次のターンと、次の自分のターンの終了時まで上がったまま
@@ -31,6 +31,12 @@ async function setup(cur){D.handle('new',{});await idle();const S=D.S;S.over=fal
   T('詳細に「このターンの終了時まで」と出る',det().includes('【反撃の構え】+3(このターンの終了時まで)'));
   D.endTurn();await idle();
   T('次の自分のターンの終了時に元に戻る',D.atkv(m)===10&&!m.cb);
+  // 上昇の上限(2026-12-27)
+  for(const [k,v] of [[5,15],[6,15],[12,15]]){
+    S=await setup('p');m={c:card(10,0,'p'),done:0,down:true,setTurn:3};S.p.mon=[m];S.p.grave=grave(k);
+    await D.flip('p',m,null);await idle();
+    T(`墓地${k}枚: 攻撃力${v}(上限+5)`,D.atkv(m)===v);
+  }
   // 相手のターンに(攻撃されて)表にした: 直後の自分のターンの終了時まで
   S=await setup('c');m={c:card(10,0,'p'),done:0,down:true,setTurn:3};S.p.mon=[m];
   await D.flip('p',m,null);await idle();
