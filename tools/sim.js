@@ -8,7 +8,7 @@ const RAND=`
 function randActs(w){
   const P=S[w],acts=[],own=live(w).filter(m=>!m.c.ex&&!m.ret);
   for(const c of P.hand){
-    if(!sok(w,c.n))acts.push(['s'+c.n,()=>doSpell(w,c.id)]);
+    if(!sok(w,c))acts.push(['s'+c.n,()=>doSpell(w,c.id)]);
     if(P.trap.length<MAXT)acts.push(['t'+c.n,()=>doTrap(w,c.id)]);
     if(!S.summoned){const need=NEED(c.n);if(need?own.length>=need:P.mon.length<MAXM){const tr=own.slice().sort(()=>Math.random()-.5).slice(0,need);acts.push(['m'+c.n,()=>doSummon(w,c.id,tr)],['d'+c.n,()=>doSet(w,c.id,tr)])}}
   }
@@ -61,7 +61,7 @@ rep("S[t.o].grave.push(t);render();\n  return r;","S[t.o].grave.push(t);render()
 rep("  render();\n  if(w==='c'&&MODE==='cpu')ai('c');else save();","  H.t(w,optCount(w));render();\n  if(w==='c'&&MODE==='cpu')ai('c');else save();");
 // 探索モード: EXPLOREの確率で、手札の1枚を無作為な使い方で使う(普段使わない効果の測定用)
 if(process.env.EXPLORE){rep("  if(!S.summoned){\n    const cost=m=>m.ret?-3:atkv(m)*.6;",
-"  if(Math.random()<+process.env.EXPLORE&&P.hand.length){const c=P.hand[Math.floor(Math.random()*P.hand.length)],need=NEED(c.n),own=live(w).filter(m=>!m.c.ex&&!m.ret).sort((a,b)=>atkv(a)-atkv(b)),ms=[];if(!S.summoned&&(need?own.length>=need:P.mon.length<MAXM))ms.push('m','d');if(P.trap.length<MAXT)ms.push('t');if(!sok(w,c.n))ms.push('s');if(ms.length){const k=ms[Math.floor(Math.random()*ms.length)],tr=need?own.slice(0,need):[];H.x=1;try{if(k==='m')await doSummon(w,c.id,tr);else if(k==='d')await doSet(w,c.id,tr);else if(k==='t')await doTrap(w,c.id);else await doSpell(w,c.id);}finally{H.x=0}if(!ok())return done()}}\n  if(!S.summoned){\n    const cost=m=>m.ret?-3:atkv(m)*.6;")}
+"  if(Math.random()<+process.env.EXPLORE&&P.hand.length){const c=P.hand[Math.floor(Math.random()*P.hand.length)],need=NEED(c.n),own=live(w).filter(m=>!m.c.ex&&!m.ret).sort((a,b)=>atkv(a)-atkv(b)),ms=[];if(!S.summoned&&(need?own.length>=need:P.mon.length<MAXM))ms.push('m','d');if(P.trap.length<MAXT)ms.push('t');if(!sok(w,c))ms.push('s');if(ms.length){const k=ms[Math.floor(Math.random()*ms.length)],tr=need?own.slice(0,need):[];H.x=1;try{if(k==='m')await doSummon(w,c.id,tr);else if(k==='d')await doSet(w,c.id,tr);else if(k==='t')await doTrap(w,c.id);else await doSpell(w,c.id);}finally{H.x=0}if(!ok())return done()}}\n  if(!S.summoned){\n    const cost=m=>m.ret?-3:atkv(m)*.6;")}
 code='let AUTO=true;const H=globalThis.__H;const POL=globalThis.__POL;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},get busy(){return busy},handle,ai,atkv,immune,live,AIS:typeof AIS!=="undefined"?AIS:null,AIC:typeof AIC!=="undefined"?AIC:null};}');
 
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});

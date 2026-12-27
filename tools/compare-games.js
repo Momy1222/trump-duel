@@ -12,7 +12,7 @@ rep("const AIS={p:AIC,c:AIC};","const AIS={p:AIC,c:AIC};\n"+`
 function randActs(w){
   const P=S[w],acts=[],own=live(w).filter(m=>!m.c.ex&&!m.ret);
   for(const c of P.hand){
-    if(!sok(w,c.n))acts.push(()=>doSpell(w,c.id));
+    if(!sok(w,c))acts.push(()=>doSpell(w,c.id));
     if(P.trap.length<MAXT)acts.push(()=>doTrap(w,c.id));
     if(!S.summoned){const need=NEED(c.n);if(need?own.length>=need:P.mon.length<MAXM){const tr=own.slice().sort(()=>Math.random()-.5).slice(0,need);acts.push(()=>doSummon(w,c.id,tr),()=>doSet(w,c.id,tr))}}
   }
