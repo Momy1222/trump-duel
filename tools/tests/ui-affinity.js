@@ -4,7 +4,7 @@ let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</s
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,render,setUi:v=>{ui=v},pwr,BONUS};}');
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),affp:el()};
-global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
+global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{lv:0,deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
