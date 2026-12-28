@@ -47,7 +47,7 @@ const play=async({q,m})=>{
   const jobs=L.map((q,i)=>[q,i]);
   await Promise.all(Array.from({length:+(process.env.PAR||5)},async()=>{
     const pages={};const get=async(size,rm)=>{const key=size+'|'+rm;if(pages[key])return pages[key];const p=await b.newPage({viewport:{width:size[0],height:size[1]},reducedMotion:rm?'reduce':'no-preference'});p.on('pageerror',e=>bad('エラー '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_/.test(m.text()))bad(m.text().slice(0,300))});
-      await p.route('**/*',r=>r.request().url()==='http://t/'?r.fulfill({contentType:'text/html',body:page0}):r.abort());await p.addInitScript(()=>{localStorage.setItem('td-tut','{"seen":true}');Object.defineProperty(document,'hidden',{get:()=>!!window.__h})});await p.goto('http://t/');return pages[key]=p};
+      await p.route('**/*',r=>r.request().url()==='http://t/'?r.fulfill({contentType:'text/html',body:page0}):r.abort());await p.addInitScript(()=>{localStorage.setItem('td-tut','{"seen":true}');localStorage.setItem('td-mo','less');Object.defineProperty(document,'hidden',{get:()=>!!window.__h})});await p.goto('http://t/');return pages[key]=p};
     while(k<jobs.length){const [q,i]=jobs[k++],size=SZ[i%4];let base;
       for(const [n,m] of Object.entries(MODES)){runs++;const p=await get(size,!!m.rm),r=await p.evaluate(play,{q,m});const tag=`${q.name} ${n} ${size}`;
         if(r.err)bad(`${tag}: ${r.err}`);if(n==='off')base=r.st;else if(r.st!==base)bad(`${tag}: 省略の時と結果が違う\n${base}\n--\n${r.st}`);

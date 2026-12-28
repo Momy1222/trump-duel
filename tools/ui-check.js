@@ -58,7 +58,23 @@ async function run(b,[w,h],fx,skip){
   if(!t.includes('基本8 指揮官+3 相性+3 = 14')||!t.includes('差は6'))bad(`${tag} 履歴に計算の根拠がない`);
   await c.close();
 }
+/* 端末が「動きを減らす」設定の時: 最初の演出の前に一度だけ聞く。「すべて見る」なら固有演出が出て、選択は残り、メニューで戻せる */
+async function motion(b,pick){
+  const tag=`動きを減らす端末(${pick})`,c=await b.newContext({viewport:{width:320,height:568},reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad(`${tag} エラー ${e.message}`));
+  await p.route('**/*',r=>r.request().url()==='http://t/'?r.fulfill({contentType:'text/html',body:page0}):r.abort());await p.addInitScript(()=>localStorage.setItem('td-tut','{"seen":true}'));await p.goto('http://t/');
+  await p.waitForSelector('#moq:not([hidden])',{timeout:5000});await p.waitForTimeout(600);
+  const w=await p.evaluate(()=>{const q=document.querySelector('#moq>div').getBoundingClientRect();return [q.top>=0&&q.left>=0&&q.right<=innerWidth&&q.bottom<=innerHeight,__d.ex('FX.run')]});if(!w[0])bad(`${tag} 質問がはみ出す`);if(!w[1])bad(`${tag} 答える前に演出が進んだ`);
+  if(process.env.SHOT)await p.screenshot({path:`${process.env.SHOT}-${pick}.png`});
+  await p.click(`[data-mo=${pick}]`);
+  const cast=()=>p.evaluate(async()=>{const d=__d;d.ex('tutOff();gid++;busy=true;pending=null;view=null;cast=null;ui={m:"idle"};EVQ=[];FX.reset();pick=(w,t,i)=>Promise.resolve(i[0]||null)');const k=(n,s,o)=>({id:(o==='c'?100:0)+s*13+n,s,n,o}),z=q=>({lp:30,deck:[],hand:[],mon:[],trap:[],grave:[],ban:[],...q});
+    d.S={turn:6,cur:'p',first:'p',summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[],p:z({deck:[k(4,2,'p')],hand:[k(13,1,'p'),k(2,0,'p')]}),c:z({deck:[k(4,2,'c')],mon:[{c:k(8,1,'c'),done:0}],trap:[k(5,1,'c')]})};d.render();
+    let m=0;const t=setInterval(()=>{m=Math.max(m,d.ex('CV.it.length'))},20);await d.ex(`doSpell('p',${13+13})`);while(d.FX.run)await new Promise(r=>setTimeout(r,20));clearInterval(t);return [m,d.S.c.lp,d.S.c.mon.length]});
+  let r=await cast();if((r[0]>0)!==(pick==='full'))bad(`${tag} 固有演出の有無が違う(絵の数 ${r[0]})`);if(r[1]!==24||r[2])bad(`${tag} 効果の結果が違う ${r}`);
+  await p.reload();await p.waitForTimeout(700);if(await p.locator('#moq:not([hidden])').count())bad(`${tag} 二度聞いた`);
+  await p.click('#mbtn');await p.click('[data-a=mo]');r=await cast();if((r[0]>0)!==(pick!=='full'))bad(`${tag} メニューで切り替わらない`);await c.close();
+}
 (async()=>{const b=await chromium.launch();
   await Promise.all([[[320,568],'fast',true],[[375,553],'fast',false],[[390,664],'std',false],[[1280,800],'off',true]].map(a=>run(b,...a).catch(e=>bad(`${a[0]} ${e.message.split('\n')[0]}`))));
+  await Promise.all(['full','less'].map(k=>motion(b,k).catch(e=>bad(`動き ${k} ${e.message.split('\n')[0]}`))));
   await b.close();console.log(ng?`== 失敗 ${ng}件`:'== 画面の確認: 問題なし');process.exit(ng?1:0);
 })();

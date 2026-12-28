@@ -378,7 +378,10 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 @media(min-width:1100px) and (min-height:860px){:root{--ft:290px}:root:has(.ft.pk){--ft:310px}.ft.pk .hand{height:84px;--cw:56px}.pick{--cw:56px}.hand{--cw:min(calc(var(--cwb)*1.2),110px)}}
 @media(min-height:760px){:root:has(.ft.pk){--ft:300px}}
 @media(max-height:640px){:root{--ft:160px}:root:has(.ft.pk){--ft:240px}.pick{--cw:34px}.ft.pk .hand{height:43px;--cw:27px}.pk .hint.warn{font-size:12px}.act .eq{font-size:12px}.act .big{font-size:15px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.tutg,#tutp.in{animation:none}.tutg{box-shadow:0 0 0 5px #ffd35e66}.hand .card:hover{translate:none}}
+.rm *{transition:none!important}.rm .tutg,.rm #tutp.in{animation:none}.rm .tutg{box-shadow:0 0 0 5px #ffd35e66}.rm .hand .card:hover{translate:none}
+#moq{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:14px;background:#031515b0}#moq[hidden]{display:none}
+#moq>div{width:min(350px,100%);display:grid;gap:10px;padding:16px;background:#143a3b;border:1.5px solid var(--gold);border-radius:16px;box-shadow:0 12px 36px #000c}
+#moq b{color:var(--gold);font-size:16px}#moq p{margin:0;font-size:14px;line-height:1.6}#moq small{color:var(--mute);font-size:12.5px;line-height:1.5}#moq button{min-height:46px}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.3/dist/peerjs.min.js"></script>
 </head>
@@ -391,6 +394,7 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 <div class="hb"><button class="gh" id="rbtn" type="button" aria-expanded="false" aria-controls="rules">遊び方</button><button class="gh" id="tutb" type="button">練習</button><button class="gh" id="new" type="button">新しいゲーム</button></div></div>
 </header>
 <section class="dp" id="detail" aria-live="polite" aria-label="カードの詳細"></section>
+<div id="moq" role="dialog" aria-modal="true" aria-labelledby="moqt" hidden><div><b id="moqt">演出の動きを選んでください</b><p>この端末は、動きを減らす設定(iPhoneでは「視差効果を減らす」)になっています。このままだと、カードの固有演出は出ません。</p><button type="button" class="pri" data-mo="full">演出をすべて見る</button><button type="button" class="gh" data-mo="less">動きを減らしたまま</button><small>カードの移動、光や雷、画面の揺れが出ます。後からメニューの「動き」で変えられます。</small></div></div>
 <main><section id="tut" hidden aria-live="polite" aria-label="練習"></section><div id="tutp" role="dialog" aria-label="練習の説明" aria-live="polite" hidden></div><div class="stage"><div class="board" id="board"></div><div class="fxl" id="fxl"><div class="cue"><p role="status"><b></b><span></span></p><button type="button">スキップ ▶▶</button></div></div></div></main>
 <aside>
 <section class="pn afp" id="affp" aria-label="相性"></section>
@@ -424,7 +428,7 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 <li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。攻撃先を選ぶと、相手のカードに「有利 8→11」(自分が+3)や「不利 相手9→12」(相手が+3)が出る。ログの上に相性の輪と説明がある。</li>
 <li>場のカードをタップすると効果を確認できる(相手の伏せカードは中身不明)。「墓地」で両者の墓地と除外されたカードを、「ログ」でこれまでの流れを見られる。</li>
 <li>攻撃は、自分のモンスター→攻撃先の順に選ぶと結果の予測が出る。「攻撃する」で決定、「選び直す」で戻る。予測に、相手の伏せカードや裏側の中身は含まれない。</li>
-<li><b>演出の速さ</b>は「メニュー」(PCは画面の上)でゆっくり・通常・高速・省略から選べる。演出中の「スキップ」か盤面の空いた所を押すと、次に自分が選ぶ場面まで飛ばす(罠を使うかなどの確認は飛ばさない)。<b>効果音</b>の大きさも同じ場所で変えられる(標準・小さめ・なし)。</li>
+<li><b>演出の速さ</b>は「メニュー」(PCは画面の上)でゆっくり・通常・高速・省略から選べる。演出中の「スキップ」か盤面の空いた所を押すと、次に自分が選ぶ場面まで飛ばす(罠を使うかなどの確認は飛ばさない)。<b>効果音</b>の大きさも同じ場所で変えられる(標準・小さめ・なし)。端末が「動きを減らす」設定(iPhoneの「視差効果を減らす」)の時は、同じ場所の<b>動き</b>を「すべて」にすると固有演出が出る。</li>
 <li>効果で対象やカードを選ぶと、そのカードの効果と確認が出る。「これにする」で決定、「選び直す」で選び直せる。</li>
 <li>コントロールが移ったモンスター(【支配】【支配者】【転身】)は、そのターンは相手に直接攻撃できない(モンスターには攻撃できる)。</li>
 <li>【傀儡支配】で相手の行動を決めている間は、画面の手前が相手側に変わり、相手の手札・場をそのまま操作する。使用済みの召喚・攻撃は復活しない。ターンが終わると元に戻る。</li>
@@ -797,7 +801,9 @@ const nm=c=>{if(c.ex)return `EX${LAB(c)}`;const d=DEF(c);return d.title||SU[c.s]
 const red=c=>c.s===1||c.s===3;
 const NAME={p:'あなた',c:'CPU'};
 const other=w=>w==='p'?'c':'p';
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 動きを減らすか。端末の設定に従うが、本人がこのゲームで「すべて見る」を選んだら(td-mo=full)そちらを優先する */
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');let MO=(()=>{try{const v=localStorage.getItem('td-mo');return v==='full'||v==='less'?v:''}catch(e){return ''}})(),RM=false;
+const setRM=()=>{RM=!!RMQ.matches&&MO!=='full';document.documentElement?.classList?.toggle('rm',RM)};setRM();
 /* TUT=練習中の状態(通常の対戦ではnull) */
 let TUT=null;
 let S=null,ui={m:'idle'},view=null,busy=false,fx={},pop={},cast=null,pending=null,stable=null,games=0,gid=0;
@@ -1394,11 +1400,12 @@ function renderModes(){
   const tq=`<label class="st tqs">罠の確認 <select data-c="tq" title="自分の罠を使うか聞くタイミング">${Object.entries(TQS).map(([k,v])=>`<option value="${k}"${CFG.tq===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
   const fs=`<label class="st tqs">演出 <select data-c="fx" title="対戦の演出の速さ">${Object.entries(FXS).map(([k,v])=>`<option value="${k}"${CFG.fx===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>`;
   const ss=`<button type="button" class="mini" data-a="snd" title="効果音の大きさ(押すたびに 標準→小さめ→なし)">${DPW()?'♪':'効果音'} ${SNDS[CFG.snd][0]}</button>`;
+  const ms=RMQ.matches?`<button type="button" class="mini" data-a="mo" title="端末の「動きを減らす」設定に合わせるか、演出をすべて見るか">動き ${RM?'控えめ':'すべて'}</button>`:'';
   const gs=`<button type="button" class="mini gdb" data-a="guide" aria-pressed="${!!CFG.gd}" title="操作の補足・用語の説明・ターン終了の確認">${DPW()?'':'初心者'}ガイド ${CFG.gd?'ON':'OFF'}</button>`;
   const mm=MM&&MM.st==='search'?`<span class="st srch" role="status">相手を探しています… ${mmTime()}<small>(見つかるまでCPU戦)</small>${MM.msg?` <span class="ng">${esc(MM.msg)}</span>`:''}</span><button type="button" class="mini" data-a="mmstop">探すのをやめる</button>`:MODE==='cpu'&&!MM?`<button type="button" class="mini" data-a="mm" title="相手が見つかるまでCPU戦で待てます">ランダムマッチ</button>`:'';
   const rt=MODE==='cpu'||MODE==='lobby'?`<span class="st rt">レート <b>${rateGet().r}</b></span>`:'';
   const nk=MODE==='cpu'?`<label class="st tqs nks">名前 <input data-c="nick" maxlength="10" autocomplete="off" value="${esc(nickGet())}" placeholder="プレイヤー" title="ランダムマッチで相手に見える名前"></label>`:'';
-  const h=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${st}${nk}${rt}${dk}${tq}${fs}${ss}${gs}`;
+  const h=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${st}${nk}${rt}${dk}${tq}${fs}${ms}${ss}${gs}`;
   /* 名前を入力している間は作り直さない(入力中の文字やカーソルが消えないように) */
   const ae=document.activeElement;if(h===MB.__h||(ae&&ae.dataset&&ae.dataset.c==='nick'&&MB.contains&&MB.contains(ae)))return;
   MB.__h=h;MB.innerHTML=h;
@@ -1778,9 +1785,11 @@ const CV={
     if(this.last&&!this.low){this.late=Math.max(0,this.late+(g>30?1:-.5));if(this.late>14){this.low=true;this.fit()}}this.last=now;
     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,this.c.width,this.c.height);x.setTransform(this.d,0,0,this.d,0,0);
     this.it=this.it.filter(i=>now<i.t+i.d);
-    for(const i of this.it){const k=(now-i.t)/i.d;if(k<0)continue;x.save();i.f(x,k);x.restore()}
+    for(const i of this.it){const k=(now-i.t)/i.d;if(k<0)continue;x.save();try{i.f(x,k)}catch(e){i.d=0;console.error(e)}x.restore()}
     if(this.it.length)this.raf=requestAnimationFrame(t=>this.tick(t));
   },
+  /* 角丸。古いSafariには roundRect がない */
+  rr(x,a,b,w,h,r){x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)},
   n(k){return Math.max(2,Math.round(this.low?k/2:k))},
   /* 光の粒(色ごとに一度だけ作る) */
   dot(t){if(!this.dots[t]){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.28,t);g.addColorStop(1,t+'00');x.fillStyle=g;x.fillRect(0,0,32,32);this.dots[t]=c}return this.dots[t]},
@@ -1789,7 +1798,7 @@ const CV={
   /* 破片・渦に使うカードの絵。c=null は裏面 */
   card(c,w,h){
     const key=(c?c.id:'b')+'|'+Math.round(w)+'|'+Math.round(h);if(this.sp.has(key))return this.sp.get(key);if(this.sp.size>60)this.sp.clear();
-    const s=2,q=document.createElement('canvas');q.width=w*s;q.height=h*s;const x=q.getContext('2d');x.scale(s,s);x.beginPath();x.roundRect(1,1,w-2,h-2,Math.min(7,w*.12));
+    const s=2,q=document.createElement('canvas');q.width=w*s;q.height=h*s;const x=q.getContext('2d');x.scale(s,s);x.beginPath();this.rr(x,1,1,w-2,h-2,Math.min(7,w*.12));
     x.fillStyle=!c?'#2d2f4c':c.ex?'#123f47':c.jk?'#f6e6ff':'#fffdf6';x.fill();x.lineWidth=2;x.strokeStyle=!c||c.ex?'#d8bb81':'#e2d5bd';x.stroke();x.textAlign='center';x.textBaseline='middle';
     const col=x.fillStyle=!c||c.ex?'#f5d691':c.jk?'#7d3aa8':red(c)?'#be3638':'#172f36',f=(t,z,a,b)=>{x.font=`bold ${z}px Georgia,serif`;x.fillText(t,a,b)};
     if(!c)f('✦',w*.4,w/2,h/2);else if(c.ex)f('EX'+LAB(c),w*.32,w/2,h/2);else if(c.jk)f('✶',w*.6,w/2,h/2);
@@ -1812,7 +1821,7 @@ const CV={
   fissure(a,b,t,{ms=460,w=3,delay=0}={}){const p=this.zig(a,b,20);this.add(ms,(x,k)=>{const u=p.slice(0,Math.max(2,Math.ceil(p.length*c01(k/.5)))),f=1-ei(k);x.lineJoin='round';this.ln(x,u,w*2.4,'#160a08',f*.75);x.globalCompositeOperation='lighter';this.ln(x,u,w*1.5,t,f*.55);this.ln(x,u,w*.5,'#fff2d0',f)},delay)},
   /* カードの上に広がる亀裂 */
   crack(r,t,{ms=900,delay=0,tag=''}={}){const c={cx:r.cx+(this.rnd()-.5)*r.w*.3,cy:r.cy+(this.rnd()-.5)*r.h*.3},n=7,l=[];for(let i=0;i<n;i++){const g=i/n*PI2+this.rnd()*.6,p=this.zig(c,{cx:c.cx+Math.cos(g)*r.w,cy:c.cy+Math.sin(g)*r.h},r.w*.22);l.push(p);const o=p[Math.min(2,p.length-1)];l.push(this.zig({cx:o[0],cy:o[1]},{cx:o[0]+Math.cos(g+.9)*r.w*.5,cy:o[1]+Math.sin(g+.9)*r.w*.5},8))}
-    this.add(ms,(x,k)=>{const e=eo(c01(k/.34)),f=k>.85?(1-k)/.15:1;x.beginPath();x.roundRect(r.x,r.y,r.w,r.h,6);x.clip();x.lineJoin='round';for(const p of l){const u=p.slice(0,Math.max(2,Math.ceil(p.length*e)));this.ln(x,u,3.4,t,f*.85);this.ln(x,u,1.3,'#2a0f08',f)}x.globalCompositeOperation='lighter';x.globalAlpha=f*.22*e;x.fillStyle=t;x.fillRect(r.x,r.y,r.w,r.h)},delay,tag)},
+    this.add(ms,(x,k)=>{const e=eo(c01(k/.34)),f=k>.85?(1-k)/.15:1;x.beginPath();this.rr(x,r.x,r.y,r.w,r.h,6);x.clip();x.lineJoin='round';for(const p of l){const u=p.slice(0,Math.max(2,Math.ceil(p.length*e)));this.ln(x,u,3.4,t,f*.85);this.ln(x,u,1.3,'#2a0f08',f)}x.globalCompositeOperation='lighter';x.globalAlpha=f*.22*e;x.fillStyle=t;x.fillRect(r.x,r.y,r.w,r.h)},delay,tag)},
   /* カードが砕け、破片が to へ集まる。hold=破片が止まって見える時間の割合 rev=逆再生(集まってカードに戻る) */
   shatter(c,r,to,t,{ms=640,delay=0,hold=0,rev=false,many=false}={}){
     if(!this.ok())return false;const im=this.card(c,r.w,r.h),C=many||this.low?3:4,R=many||this.low?3:5,cw=r.w/C,ch=r.h/R,P=[];
@@ -2037,7 +2046,7 @@ const FX={
     B.innerHTML=f.h;this.dom=f.h;keep.forEach(([q,x,y])=>{const e=B.querySelector(q);if(e){e.scrollLeft=x;if(q!=='.conf .cb')e.scrollTop=y}});
   },
   async play(){
-    this.run=true;this.t0=Date.now();clearTimeout(this.hideT);const tk=this.tk;
+    this.run=true;this.t0=Date.now();clearTimeout(this.hideT);const tk=this.tk,a=moAsk();if(a){await a;if(tk!==this.tk)return}
     while(this.q.length){
       const f=this.cur=this.q.shift();
       try{await this.frame(f)}catch(e){if(tk!==this.tk)return;console.error(e)}
@@ -2465,6 +2474,11 @@ async function execCmd(w,q){
 }
 /* 演出の速さ。端末ごとに保存 */
 function setFx(v){CFG.fx=v;try{localStorage.setItem('td-fx',v)}catch(e){}if(v==='off')FX.reset();render()}
+/* 動き(端末が動きを減らす設定の時だけ選べる)。端末ごとに保存 */
+function setMo(v){MO=v;try{localStorage.setItem('td-mo',v)}catch(e){}setRM();CV.clear();const q=document.getElementById('moq');if(q)q.hidden=true;const f=moW;moW=null;if(f)f();renderModes()}
+let moW=null;
+/* 端末が動きを減らす設定で、まだ選んでいない人に、最初の演出の前に一度だけ聞く。答えるまで演出は待つ */
+function moAsk(){const q=document.getElementById('moq');if(!RM||MO||!q||!q.querySelector||FX.fast()||CFG.fx==='off')return null;q.hidden=false;q.querySelector('button').focus({preventScroll:true});return new Promise(r=>{moW=r})}
 /* 効果音の大きさ。端末ごとに保存 */
 function setSnd(v){CFG.snd=v;try{localStorage.setItem('td-snd',v)}catch(e){}SND.wake();SND.vol();SND.play('holy');renderModes()}
 function setTq(v){CFG.tq=v;try{localStorage.setItem('td-tq',v)}catch(e){}if(MODE==='guest'&&NET&&NET.r&&NET.hp)NET.r.emit('hello',{nick:NAME.p,sid:NET.sid,v:NETV,tq:v}).catch(()=>{});render()}
@@ -2476,6 +2490,7 @@ function handle(a,d){
   if(TUT&&!tutOK(a,d)){tutNo();return}
   if(GAMEOP.has(a)&&!FX.settle())return;
   if(a==='guide'){setGuide(!CFG.gd);return}
+  if(a==='mo'){setMo(RM?'full':'less');return}
   if(a==='snd'){const k=Object.keys(SNDS);setSnd(k[(k.indexOf(CFG.snd)+1)%k.length]);return}
   if(!S&&['new','grave','exlist','log','info','peek','vclose','dpclose'].includes(a))return;
   if(a==='deck1'||a==='deck2'){CFG.deck=a==='deck1'?'color':'two37';try{localStorage.setItem('td-deck',CFG.deck)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`配り方を${a==='deck1'?'1山':'2山'}にした(次のゲームから)`);render();return}
@@ -3089,6 +3104,8 @@ document.getElementById('new').addEventListener('click',()=>handle('new',{}));
 const RB=document.getElementById('rbtn'),RS=document.getElementById('rules');
 document.getElementById('tutb')?.addEventListener('click',()=>{showMenu(false);tutHandle('tutmenu',{})});
 for(const id of ['tut','tutp','hello'])document.getElementById(id)?.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)handle(el.dataset.a,el.dataset)});
+document.getElementById('moq')?.addEventListener('click',e=>{const el=e.target.closest('[data-mo]');if(el)setMo(el.dataset.mo)});
+RMQ.addEventListener?.('change',()=>{setRM();CV.clear();if(!RM&&moW)setMo(MO);renderModes()});
 const RSC=document.getElementById('rscrim');
 /* スマホのメニュー(対戦の切り替え・設定・ルール)。外を押すと閉じる */
 const MN=document.getElementById('menu'),MBT=document.getElementById('mbtn');
@@ -3101,7 +3118,7 @@ RB?.addEventListener('click',()=>{showMenu(false);showRules(RS.hidden)});
 document.getElementById('rclose')?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 RSC?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
-if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(!['deck1','deck2','guide','snd'].includes(el.dataset.a))showMenu(false);handle(el.dataset.a,el.dataset)});
+if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(!['deck1','deck2','guide','snd','mo'].includes(el.dataset.a))showMenu(false);handle(el.dataset.a,el.dataset)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='fx'&&FXS[el.value])setFx(el.value)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='tq'&&TQS[el.value])setTq(el.value)});
 /* 名前(ランダムマッチで相手に見える)。入力のたびに保存し、探している最中なら次に相手へ送る名前も変える */
