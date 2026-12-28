@@ -51,6 +51,10 @@ function board(D,cur){
   S.p.mon=[];S.c.mon=[mon(11,1,'c')];D.render();T('相手のJなら自分の伏せカードに剣',sw()===1&&/class="trap my[^>]*><i/.test(html()));
   S.c.mon=[];D.render();T('Jがいなくなると剣が消える',sw()===0);
 
+  /* 攻撃できない間は、その側のモンスターの列に鎖(lk)が付き、期限が過ぎると外れる */
+  const lk=w=>new RegExp(`class="row [pc] mz lk" data-k="row-${w}"`).test(html());S=board(D,'p');S.p.mon=[mon(9,1,'p')];S.c.mon=[mon(8,1,'c')];S.noAtk={p:-1,c:S.turn+1};D.render();
+  T('攻撃できない側だけに鎖',lk('c')&&!lk('p'));S.turn+=1;S.cur='c';D.render();T('その側の番の間も鎖が残る',lk('c'));S.turn+=1;S.cur='p';D.render();T('期限が過ぎると鎖が外れる',!lk('c'));S.noAtk={p:-1,c:-1};
+
   /* 演出の速さ */
   for(const k of ['slow','std','fast','off']){D.setFx(k);T(`演出「${D.FXS[k][0]}」を保存する`,D.CFG.fx===k&&A.ls['td-fx']===k)}
 
