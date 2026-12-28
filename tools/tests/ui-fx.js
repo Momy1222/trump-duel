@@ -55,6 +55,13 @@ function board(D,cur){
   const lk=w=>new RegExp(`class="row [pc] mz lk" data-k="row-${w}"`).test(html());S=board(D,'p');S.p.mon=[mon(9,1,'p')];S.c.mon=[mon(8,1,'c')];S.noAtk={p:-1,c:S.turn+1};D.render();
   T('攻撃できない側だけに鎖',lk('c')&&!lk('p'));S.turn+=1;S.cur='c';D.render();T('その側の番の間も鎖が残る',lk('c'));S.turn+=1;S.cur='p';D.render();T('期限が過ぎると鎖が外れる',!lk('c'));S.noAtk={p:-1,c:-1};
 
+  /* 続いている効果の絵: 鉄壁の城壁・魅了のハート・傀儡支配の糸 */
+  const cn=c=>(html().match(new RegExp(`class="${c}"`,'g'))||[]).length;S=board(D,'p');S.p.mon=[mon(7,1,'p')];S.c.mon=[mon(10,1,'c'),mon(8,1,'c'),dn(3,1,'c')];D.render();
+  T('鉄壁に守られている2体だけに城壁',cn('wal')===2);S.c.mon[0]=dn(10,1,'c');D.render();T('裏側の10では城壁が出ない(正体を漏らさない)',cn('wal')===0);
+  S.c.mon=[mon(10,1,'c'),mon(10,2,'c')];D.render();T('鉄壁2体は、お互いに守り合うので両方に城壁',cn('wal')===2);S.c.mon=[mon(10,1,'c')];D.render();T('10だけなら城壁は出ない',cn('wal')===0);
+  S.p.mon[0].ret='c';D.render();T('魅了で奪っている間はハートの鎖',cn('hch')===1);S.p.mon[0].ret='';D.render();T('返すと消える',cn('hch')===0);
+  S.dom={c:S.turn};S.cur='c';D.render();T('傀儡支配で操っている間は糸',cn('pup')===1);S.turn++;S.cur='p';D.render();T('ターンが終わると糸が消える',cn('pup')===0);delete S.dom;
+
   /* 演出の速さ */
   for(const k of ['slow','std','fast','off']){D.setFx(k);T(`演出「${D.FXS[k][0]}」を保存する`,D.CFG.fx===k&&A.ls['td-fx']===k)}
 
