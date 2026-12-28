@@ -337,6 +337,12 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 /* 罠を使えない間、伏せカードに刺さっている剣(刃先はカードの中) */
 .swd{position:absolute;left:50%;bottom:20%;z-index:4;width:calc(var(--cw)*.5);height:calc(var(--cw)*1.12);pointer-events:none;transform:rotate(16deg);transform-origin:50% 100%;filter:drop-shadow(0 2px 2px #000a);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 98'%3E%3Cellipse cx='22' cy='93' rx='11' ry='4' fill='%23090512'/%3E%3Cpath fill='%23f3f7ff' stroke='%23162028' stroke-width='2' d='M16 32H22V93H16Z'/%3E%3Cpath fill='%23a9bccd' stroke='%23162028' stroke-width='2' d='M22 32H28V93H22Z'/%3E%3Cpath fill='%23ef6bb4' stroke='%23230d1c' stroke-width='2' d='M4 25Q22 30 40 25V32Q22 37 4 32Z'/%3E%3Cpath fill='%23542043' stroke='%23230d1c' stroke-width='2' d='M18 11H26V27H18Z'/%3E%3Ccircle cx='22' cy='7' r='5.5' fill='%23ffd56b' stroke='%23230d1c' stroke-width='2'/%3E%3C/svg%3E") center bottom/contain no-repeat}
 .fx.swf{transform:none;filter:none}.fx.swf .swd{left:0;bottom:0}
+/* 続いている効果の絵。.wal=【鉄壁】に守られている(攻撃の対象にならない) .hch=【魅了】で奪われている .pup=【傀儡支配】で操られている側の場 */
+.wal,.hch,.pup{position:absolute;pointer-events:none}
+.wal{left:-5px;right:-5px;bottom:-3px;height:40%;opacity:.78;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 48' preserveAspectRatio='none'%3E%3Cpath d='M2 46V12H16V4H30V12H43V4H57V12H70V4H84V12H98V46Z' fill='%237f9cc4' stroke='%230c1a28' stroke-width='3'/%3E%3Cpath d='M4 23H96M4 34H96M25 12V23M52 12V23M78 12V23M14 23V34M39 23V34M65 23V34M88 23V34M25 34V45M52 34V45M78 34V45' stroke='%2333506f' stroke-width='2' fill='none'/%3E%3Cpath d='M4 14H16M30 14H43M57 14H70M84 14H96' stroke='%23dbe8ff' stroke-width='2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.hch{inset:-2px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M-4 96L104 58' stroke='%232a0818' stroke-width='12' stroke-dasharray='none' stroke-dashoffset='0' fill='none'/%3E%3Cpath d='M-4 96L104 58' stroke='%23f48cc0' stroke-width='9' stroke-dasharray='9 7' stroke-dashoffset='0' fill='none'/%3E%3Cpath d='M-4 96L104 58' stroke='%232a0818' stroke-width='3.6' stroke-dasharray='5 11' stroke-dashoffset='-2' fill='none'/%3E%3Cpath d='M-4 96L104 58' stroke='%23ffd7ea' stroke-width='3' stroke-dasharray='9 7' stroke-dashoffset='8' fill='none'/%3E%3Cpath d='M50 100C22 82 24 58 38 58C46 58 50 66 50 68C50 66 54 58 62 58C76 58 78 82 50 100Z' fill='%23ff5fa8' stroke='%232a0818' stroke-width='3'/%3E%3Cpath d='M36 66Q34 74 38 80' stroke='%23ffd7ea' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px #0009)}
+.pup{--g:clamp(8px,3vw,22px);left:50%;margin-left:calc((var(--cw) + var(--g))*-1.5);width:calc((var(--cw) + var(--g))*3);top:calc(50% - var(--cw)*.65 - 17px);height:calc(var(--cw)*.95);z-index:3;opacity:.85;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90' preserveAspectRatio='none'%3E%3Cpath d='M44 8L18 86M47 8L38 62M53 8L62 62M56 8L82 86' stroke='%23ff9dd0' stroke-width='1.6' fill='none'/%3E%3Cpath d='M30 11L70 5M50 1V15' stroke='%231c0a16' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M30 11L70 5M50 1V15' stroke='%23ef6bb4' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='86' r='2.6' fill='%23ffd7ea'/%3E%3Ccircle cx='82' cy='86' r='2.6' fill='%23ffd7ea'/%3E%3C/svg%3E") 0 0/33.334% 100% repeat-x}
+.fx.wal,.fx.hch{inset:auto}
 /* 攻撃できない間、モンスターに巻き付いている鎖(.chn は外れる時の絵)。モンスターがいない時は列に渡す */
 .row.lk .card::before,.chn{content:"";position:absolute;inset:-2px;z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' fill='none'%3E%3Cpath d='M-4 50L104 104' stroke='%23081420' stroke-width='13' stroke-dasharray='none' stroke-dashoffset='0'/%3E%3Cpath d='M-4 50L104 104' stroke='%23b9cbe4' stroke-width='10' stroke-dasharray='9 7' stroke-dashoffset='0'/%3E%3Cpath d='M-4 50L104 104' stroke='%23081420' stroke-width='4' stroke-dasharray='5 11' stroke-dashoffset='-2'/%3E%3Cpath d='M-4 50L104 104' stroke='%23eef5ff' stroke-width='3.4' stroke-dasharray='9 7' stroke-dashoffset='8'/%3E%3Cpath d='M104 30L-4 106' stroke='%23081420' stroke-width='13' stroke-dasharray='none' stroke-dashoffset='0'/%3E%3Cpath d='M104 30L-4 106' stroke='%23b9cbe4' stroke-width='10' stroke-dasharray='9 7' stroke-dashoffset='0'/%3E%3Cpath d='M104 30L-4 106' stroke='%23081420' stroke-width='4' stroke-dasharray='5 11' stroke-dashoffset='-2'/%3E%3Cpath d='M104 30L-4 106' stroke='%23eef5ff' stroke-width='3.4' stroke-dasharray='9 7' stroke-dashoffset='8'/%3E%3Cg transform='translate(-7 8)'%3E%3Ccircle cx='50' cy='65' r='17' fill='%230d2230' stroke='%23a9c4ea' stroke-width='2.5'/%3E%3Cpath fill='%23ffe9a8' d='M41 63H43.5V59A6.5 6.5 0 0 1 56.5 59V63H59V75H41ZM46.5 63H53.5V59A3.5 3.5 0 0 0 46.5 59Z'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px #0009)}
 .row.lk:not(:has(.card))::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:14px;margin-top:-7px;opacity:.75;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14' fill='none'%3E%3Cpath d='M0 7L32 7' stroke='%23081420' stroke-width='13' stroke-dasharray='none' stroke-dashoffset='0'/%3E%3Cpath d='M0 7L32 7' stroke='%23b9cbe4' stroke-width='10' stroke-dasharray='9 7' stroke-dashoffset='0'/%3E%3Cpath d='M0 7L32 7' stroke='%23081420' stroke-width='4' stroke-dasharray='5 11' stroke-dashoffset='-2'/%3E%3Cpath d='M0 7L32 7' stroke='%23eef5ff' stroke-width='3.4' stroke-dasharray='9 7' stroke-dashoffset='8'/%3E%3C/svg%3E") center/32px 14px repeat-x}
@@ -954,6 +960,8 @@ function damage(w,d){
 }
 function draws(w,k){let got=0;const P=S[w];for(;got<k&&P.deck.length;got++){const c=P.deck.pop();P.hand.push(c);if(w==='p')fx[c.id]='in'}return got}
 function off(m){for(const w of ['p','c']){const i=S[w].mon.indexOf(m);if(i>=0){S[w].mon.splice(i,1);return w}}return null}
+/* 【鉄壁】のために攻撃の対象にならないモンスター(表示用) */
+const guarded=w=>{const l=live(w);if(!l.some(m=>has(m,'taunt')&&!m.down))return [];const t=targets(other(w));return l.filter(m=>!t.includes(m))};
 /* 選択。選ぶのは普段はw本人。【傀儡支配】中は相手が決める(CPUが決める時は、点の低い=本人が損をするものを選ぶ) */
 function pick(w,title,items,score,cancel,force){
   if((!items.length&&!force)||S.over)return Promise.resolve(null);
@@ -1892,6 +1900,7 @@ const SND={
   /* 1音=[種類,始まりの高さ,終わりの高さ,長さ,大きさ,遅れ]。種類 n=ザーッという音(高さは通す高さ) s=正弦 t=三角 q=矩形 w=のこぎり */
   D:{
     spell:[['s',520,780,.2,.2,0],['s',1040,1560,.26,.1,.05]],trap:[['n',900,300,.12,.3,0],['t',220,150,.22,.28,.06]],flip:[['n',1800,700,.09,.22,0],['t',330,440,.14,.14,.05]],act:[['t',440,660,.16,.16,0]],
+    drag:[['s',240,40,.7,.44,.05],['n',2400,300,.3,.24,.1],['t',900,1700,.1,.1,.12],['w',90,46,.36,.12,.42]],
     crack:[['n',2600,900,.14,.42,0],['q',170,60,.12,.12,0]],shatter:[['n',4200,1400,.26,.36,0],['t',1900,900,.12,.1,.03],['t',2500,1300,.12,.08,.08]],
     ban:[['w',190,46,.6,.13,0],['n',900,120,.6,.26,0],['s',70,48,.3,.34,.56]],wind:[['n',500,2400,.4,.3,0]],deck:[['n',1400,500,.26,.2,0],['t',300,520,.18,.12,.12]],
     send:[['s',150,84,.34,.34,0]],discard:[['n',3400,1500,.12,.2,0],['n',2200,900,.14,.16,.08]],tribute:[['s',330,990,.5,.16,0],['s',495,1485,.5,.1,.06]],
@@ -2018,15 +2027,16 @@ async function eff(w,c,nm,s,f){ev('act',{w,c,nm,s});render();await wait(200);con
 function snapOf(){
   const s={turn:S.turn,cur:S.cur,over:S.over,view:seat()+sees('c')+sees('p'),lp:{},n:{},at:new Map(),m:[],t:[],h:[]};
   for(const w of ['p','c']){
-    const P=S[w],see=sees(w);s.lp[w]=P.lp;s.n[w]={h:P.hand.length,d:P.deck.length,g:P.grave.length,b:P.ban.length,t:P.trap.length};
-    P.mon.forEach((m,i)=>s.m.push({id:m.c.id,c:m.c,w,i,k:`m-${w}-${i}`,down:!!m.down,hid:!!m.down&&!see,dy:!!m.dying,rel:!!m.rel,v:m.down?null:atkv(m),au:m.down?0:aura(m),lead:!m.down&&!m.dying&&!!has(m,'lead'),mats:m.mats?m.mats.map(c=>c.id):null}));
+    const P=S[w],see=sees(w),gd=S.over?[]:guarded(w);s.lp[w]=P.lp;s.n[w]={h:P.hand.length,d:P.deck.length,g:P.grave.length,b:P.ban.length,t:P.trap.length};
+    P.mon.forEach((m,i)=>s.m.push({id:m.c.id,c:m.c,w,i,k:`m-${w}-${i}`,down:!!m.down,hid:!!m.down&&!see,dy:!!m.dying,rel:!!m.rel,v:m.down?null:atkv(m),au:m.down?0:aura(m),lead:!m.down&&!m.dying&&!!has(m,'lead'),gd:gd.includes(m),ch:!!m.ret&&!m.dying,doom:!m.down&&!!has(m,'doom'),mats:m.mats?m.mats.map(c=>c.id):null}));
     P.trap.forEach((c,i)=>s.t.push({id:c.id,c,w,i,k:`t-${w}-${i}`,hid:!see}));
     P.hand.forEach(c=>{if(!c.mask)s.at.set(c.id,{z:'h',w,c});if(see)s.h.push({id:c.id,c,w,k:`h-${c.id}`})});
     P.grave.forEach(c=>s.at.set(c.id,{z:'g',w,c}));P.ban.forEach(c=>s.at.set(c.id,{z:'b',w,c}));
   }
   s.na={p:S.noAtk.p>=S.turn?S.noAtk.p:0,c:S.noAtk.c>=S.turn?S.noAtk.c:0};/* 攻撃できない期限(ターン番号)。0=制限なし */
   s.lk={p:locked('p')&&!S.over,c:locked('c')&&!S.over};/* 罠を使えない側(伏せカードに剣が刺さる) */
-  s.sig=JSON.stringify([s.na,s.lk,s.turn,s.cur,s.over,s.view,s.lp,s.n,s.m.map(m=>[m.id,m.w,m.down,m.dy,m.v]),s.t.map(t=>t.id),s.h.map(h=>h.id)]);
+  s.dm={p:domed('p')&&!S.over,c:domed('c')&&!S.over};/* 【傀儡支配】で操られている側 */
+  s.sig=JSON.stringify([s.na,s.lk,s.dm,s.turn,s.cur,s.over,s.view,s.lp,s.n,s.m.map(m=>[m.id,m.w,m.down,m.dy,m.v]),s.t.map(t=>t.id),s.h.map(h=>h.id)]);
   return s;
 }
 const FX={
@@ -2118,6 +2128,8 @@ const FX={
   },
   /* 矢印を消す。cut=攻撃が止められた */
   arrOff(cut){const e=this.ae;this.ae=null;if(!e)return;if(this.fast()||!cut){e.remove();return}e.classList.add('cut');this.mv(e,[{opacity:1},{opacity:0}],420)},
+  /* 操り糸が下りてくる。下りた後は場に残る */
+  strOn(A,N){if(!['p','c'].some(w=>N.dm[w]&&!A.dm[w]))return 0;const e=B.querySelector('.pup');if(!e)return 0;SND.play('thread');this.mv(e,RM?[{opacity:0},{opacity:.85}]:[{transform:'translateY(-60px)',opacity:0},{transform:'translateY(5px)',opacity:1,offset:.7},{transform:'none',opacity:.85}],520);return 420},
   /* 攻撃を止める場所(攻撃側と対象の間。中央の説明の帯に重ねない) */
   stopAt(A,w){const a=w&&this.mon(A,w.c.id),b=a&&(w.x?this.tgt(A,w):this.num(w.xw,'lp'));if(!a||!b)return null;const ra=this.rc(a),rb=this.rc(b),bd=this.rc(this.$('band')),p=mid(ra,rb,.62),up=rb.cy<ra.cy;if(Math.abs(p.cy-bd.cy)<bd.h/2+34)p.cy=up?bd.y-34:bd.y+bd.h+34;return {a,p}},
   /* 無効になった攻撃が、異空間の穴に吸い込まれて消える */
@@ -2212,10 +2224,12 @@ const FX={
   async frame(f){
     const A=this.shown.snap,N=f.snap;
     if(this.fast()){if(this.stg||this.sp)this.clear(true);for(const e of f.evs){this.track(e);if(e.k==='end')this.src.pop()}this.put(f);return}
+    /* 操り糸が切れる(盤面を入れ替える前に、いまの糸を落とす) */
+    if(['p','c'].some(w=>A.dm[w]&&!N.dm[w])){const e=B.querySelector('.pup');if(e){const q=this.rc(e);SND.play('unstab');this.mv(e,RM?[{opacity:.85},{opacity:0}]:[{transform:'none',opacity:.85},{transform:'translateY(-6px)',opacity:1,offset:.2},{transform:'translateY(46px) scaleY(.5)',opacity:0}],420,{fill:'forwards'});CV.burst({cx:q.cx,cy:q.y+10},'#ef6bb4',{n:18,r:q.w*.45,ms:420});this.bub(e,'操り糸が切れた','#ff9dc4');await this.nap(440)}}
     /* 【傀儡支配】で手前に出す側が入れ替わる時: 前の盤面で糸を見せてから入れ替える */
     if(A.view!==N.view){
       f.evs.forEach(e=>this.track(e));const s=this.top();if(s&&s.fx==='dominate'&&!s.no&&!s.n){this.cue('傀儡支配',f.logs[f.logs.length-1]||'');SND.play('thread');const ms=IM.dominate.run(this.ctx(s,A,[],this.srcEl(A)));await this.nap(RM?420:ms)}
-      for(const e of f.evs)if(e.k==='end')this.src.pop();if(!this.src.length)this.drop();this.put(f);f.up=true;if(f.logs.length){this.cue('傀儡支配',f.logs[f.logs.length-1]);await this.nap(700)}return}
+      for(const e of f.evs)if(e.k==='end')this.src.pop();if(!this.src.length)this.drop();this.put(f);f.up=true;this.strOn(A,N);if(f.logs.length){this.cue('傀儡支配',f.logs[f.logs.length-1]);await this.nap(700)}return}
     if(N.turn!==A.turn){this.src=[];this.drop()}
     let bat=null,flip=null,exe=null;
     for(const e of f.evs){this.track(e);if(e.k==='bat')bat=e;if(e.k==='flip')flip=e;if(e.k==='ex')exe=e;if(this.E[e.k])await this.E[e.k].call(this,e,A)}
@@ -2306,6 +2320,9 @@ const FX={
      後の番のものは hide で隠しておき、番が来たら出す */
   async after(f,A,N,D,R,{bat,flip,exe,act}){
     const el=k=>this.$(k),r=k=>(R.get(k)||[])[0],gh=k=>(R.get(k)||[])[1],num=(w,z)=>this.num(w,z),UP='#70f2ce',DN='#ff9684',G='#ffda85',Q=[],ph=(hide,run)=>Q.push([hide.filter(Boolean),run]);
+    /* 【鉄壁】の城壁の出入り(wu=立つ、wd=崩れる) */
+    const WALL=themeOf({n:10}).t,wu=[],wd=[];for(const [n,a] of D.pair){const e=el(n.k);if(e&&n.gd&&!(a.gd&&a.w===n.w))wu.push(e);else if(e&&a.gd&&!n.gd&&!n.dy&&!N.over)wd.push(e)}for(const n of D.born)if(n.gd&&el(n.k))wu.push(el(n.k));
+    const wg=wd.map(e=>{const q=this.rc(e),h=q.h*.4,g=this.add('wal',q.x-5,q.y+q.h+3-h);g.style.width=q.w+10+'px';g.style.height=h+'px';return [g,q,h]});
     /* ずれた位置をなめらかに */
     for(const [n,a] of D.pair)if(n.w===a.w){const e=el(n.k),q=r(a.k);if(e&&q&&n.k!==a.k)this.from(e,q,220)}
     for(const h of N.h){const e=el(h.k),q=r(h.k);if(e&&q&&Math.abs(this.rc(e).x-q.x)>3&&!RM)this.mv(e,[{transform:`translateX(${q.x-this.rc(e).x}px)`},{transform:'none'}],200)}
@@ -2313,6 +2330,12 @@ const FX={
     else if(f.logs.length)this.cue(f.evs.some(e=>['atk','trap','spl','flip','act','tdead','ex','show','bat','hit'].includes(e.k))||act?null:'場の動き',f.logs.slice(-2).join(' / '));
     /* 破壊される・生贄 */
     const hits=D.hit.map(a=>N.m.find(x=>x.id===a.id&&!x.c.mask)||N.m.find(x=>x.k===a.k)).map(n=>n&&el(n.k)).filter(Boolean);
+    /* 【道連れ】: 攻撃力で負けた(同じ)側が、相手を引きずり込む */
+    let dg=null;if(bat&&hits.length){const f1=c=>A.m.find(m=>c&&!c.mask&&m.id===c.id),p=f1(bat.c),q=f1(bat.x),dead=m=>D.hit.some(h=>h.id===m.id);if(p&&q)dg=q.doom&&dead(p)&&bat.a>bat.b?[q,p]:p.doom&&dead(q)&&bat.b>bat.a?[p,q]:null}
+    if(dg){const f=el((N.m.find(m=>m.id===dg[0].id)||{}).k),t=el((N.m.find(m=>m.id===dg[1].id)||{}).k);if(f&&t)ph([],()=>{const a=this.rc(f),b=this.rc(t),x=a.cx-b.cx,y=a.cy-b.cy;SND.play('drag');this.glow(f,'#b483ff');this.glow(t,'#b483ff');this.cue('道連れ',`${nm(dg[0].c)}が${nm(dg[1].c)}を引きずり込む`);
+      CV.portal({cx:a.cx,cy:a.cy},'#8f5bd6',{ms:900,r:a.w*.72});for(const [i,d] of [-1,0,1].entries())CV.dart({cx:a.cx+d*12,cy:a.cy},{cx:b.cx+d*13,cy:b.cy},'#b483ff',{n:'blades',s:32,dark:true,ms:280,delay:120+i*60});
+      CV.chain(b,a,'#8f5bd6',{ms:560,delay:360,pull:false});CV.stream(b,a,VIO,{n:20,ms:420,delay:460,arc:10});this.bub(t,'道連れ','#c79bff');
+      if(!RM)this.mv(t,[{transform:'none'},{transform:'none',offset:.42},{transform:`translate(${x*-.04}px,${y*-.04}px) rotate(-4deg)`,offset:.52},{transform:`translate(${x*.3}px,${y*.3}px) scale(.86) rotate(7deg)`,offset:.85},{transform:'none'}],860);return 860})}
     if(hits.length)ph([],()=>{SND.play('crack');for(const e of hits){CV.crack(this.rc(e),FIRE,{ms:1800,tag:'crack'});this.glow(e,DN);this.bub(e,'破壊',DN);if(!RM)this.mv(e,[{transform:'none'},{transform:'translateX(-5px) rotate(-3deg)',offset:.2},{transform:'translateX(5px) rotate(3deg)',offset:.45},{transform:'translateX(-3px)',offset:.7},{transform:'none'}],380)}return 400});
     const rels=D.pair.filter(([n,a])=>n.rel&&n.dy&&!a.dy).map(([n])=>el(n.k)).filter(Boolean);
     if(rels.length)ph([],()=>{SND.play('tribute');for(const e of rels){CV.burst(this.rc(e),'#ffcf64',{up:40,n:18});this.glow(e,G);this.bub(e,'生贄',G)}return 300});
@@ -2346,7 +2369,8 @@ const FX={
     if(exe){const n=N.m.find(m=>m.id===exe.c.id),e=n&&el(n.k);if(e)ph(A.m.some(m=>m.id===n.id)?[]:[e],()=>{if(!RM)this.mv(e,[{transform:'scale(.6) rotateY(90deg)'},{transform:'scale(1.22) rotateY(0)',offset:.6},{transform:'none'}],620);this.glow(e,G);this.ring(e,G);SND.play('ex');{const q=this.rc(e);CV.pillar(q,G,{h:190,ms:900});CV.burst(q,G,{n:34,r:100,ms:760});CV.circle(q,q.w*1.15,themeOf(exe.c).t,{ms:1000});CV.ico(themeOf(exe.c).i,q,q.w*1.5,themeOf(exe.c).t,{ms:620})}this.exCard(exe,n);return 1500})}
     if(flip){const n=N.m.find(m=>m.id===flip.c.id),e=n&&el(n.k);if(e)ph([],()=>{if(!RM)this.mv(e,[{transform:'scale(1.12) rotateY(90deg)'},{transform:'scale(1.12) rotateY(0)',offset:.6},{transform:'none'}],360);this.glow(e,G);this.sigil(flip,e);SND.play('act');return 460})}
     /* コントロールの移動 */
-    if(D.moved.length)ph([],()=>{const back=N.turn!==A.turn,two=new Set(D.moved.map(([n])=>n.w)).size>1;SND.play('chain');for(const [n,a] of D.moved){const e=el(n.k),q=r(a.k);if(!e)continue;if(q)CV.chain(this.rc(e),q,back?GREY:CRM,{ms:600});this.from(e,q,560);this.glow(e,back?GREY:CRM);this.bub(e,back?'返却':two?'入れ替え':n.w==='p'?'奪った':'奪われた',back?GREY:'#ff9dc4')}return 600});
+    if(D.moved.length)ph([],()=>{for(const [n,a] of D.moved){const q=r(a.k),e=el(n.k),b=e&&e.querySelector('.hch');if(n.ch&&b)this.mv(b,RM?[{opacity:0},{opacity:1}]:[{transform:'scale(2) rotate(12deg)',opacity:0},{transform:'scale(2) rotate(12deg)',opacity:0,offset:.55},{transform:'scale(.92)',opacity:1,offset:.85},{transform:'none',opacity:1}],640);if(a.ch&&!n.ch&&q){const g=this.add('hch',q.x-2,q.y-2);g.style.width=q.w+4+'px';g.style.height=q.h+4+'px';this.mv(g,RM?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:'scale(1.15) rotate(-4deg)',opacity:1,offset:.3},{transform:'translateY(24px) scale(1.4) rotate(10deg)',opacity:0}],520);CV.burst(q,themeOf({n:6}).t,{n:20,r:q.w,ms:480,delay:120});SND.play('unstab')}}
+      const back=N.turn!==A.turn,two=new Set(D.moved.map(([n])=>n.w)).size>1;SND.play('chain');for(const [n,a] of D.moved){const e=el(n.k),q=r(a.k);if(!e)continue;if(q)CV.chain(this.rc(e),q,back?GREY:CRM,{ms:600});this.from(e,q,560);this.glow(e,back?GREY:CRM);this.bub(e,back?'返却':two?'入れ替え':n.w==='p'?'奪った':'奪われた',back?GREY:'#ff9dc4')}return 600});
     /* 攻撃力の増減 */
     const lead=D.born.find(n=>n.lead)||D.pair.map(([n,a])=>n.lead&&!a.lead?n:null).find(Boolean);
     if(D.stat.length)ph([],()=>{let t=0;for(const [n,a,dv,da] of D.stat){const e=el(n.k);if(!e)continue;const pb=e.querySelector('.pwb');
@@ -2367,6 +2391,7 @@ const FX={
     if(so.length)ph([],()=>{SND.play('unstab');for(const e of so){const q=this.rc(e),h=q.w/1.3,b=this.add('swf',q.x+q.w*.5,q.y+q.h*.8-h*1.12);b.style.setProperty('--cw',h+'px');b.style.width=h*.5+'px';b.style.height=h*1.12+'px';b.innerHTML=SWD;
       this.mv(b,RM?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:'translate(2px,3px)',opacity:1,offset:.2},{transform:'translate(16px,-52px)',opacity:1,offset:.7},{transform:'translate(20px,-66px)',opacity:0}],440);CV.burst({cx:q.x+q.w*.69,cy:q.y+q.h*.8},'#dbe8ff',{n:10,r:26,ms:380,delay:80})}
       this.bub(so[0],'罠が使える','#dbe8ff');return 420});
+    if(wg.length)ph([],()=>{SND.play('shatter');for(const [g,q,h] of wg){this.mv(g,RM?[{opacity:.78},{opacity:0}]:[{transform:'none',opacity:.78},{transform:'translateX(-3px)',offset:.15},{transform:'translateX(3px)',offset:.3},{transform:'translateY(45%) scaleY(.35)',opacity:0}],420);const b={x:q.x-5,y:q.y+q.h-h,w:q.w+10,h,cx:q.cx,cy:q.y+q.h-h/2};this.shards(b,WALL);CV.burst(b,'#8fa4bd',{n:16,r:q.w*.8,ms:460})}this.bub(wd[0],'鉄壁の守りが消えた','#dbe8ff');return 380});
     /* 手札・墓地・除外 */
     const rv=this.rv,at=(z,w,id)=>rv&&rv.has(id)&&rv.get(id)||z==='h'&&r(`h-${id}`)||(()=>{const e=num(w,z);return e&&this.rc(e)})();
     /* 手札から=捨てる(滑り落ちる)、山札などから=墓地へ送る */
@@ -2392,6 +2417,10 @@ const FX={
     }
     /* 使い終わったカードを墓地などへ(砕けずに色あせる。破壊ではない) */
     for(const key of ['stg','sp'])if(this[key]){const s=this[key],x=N.at.get(s.id),on=N.m.some(m=>m.id===s.id);if(on){s.e.remove();this[key]=null}else if(x&&(!A.at.has(s.id)||A.at.get(s.id).z!==x.z)||s.once&&f.evs.some(e=>e.k==='end'))ph([],()=>{if(this[key]!==s)return 0;this[key]=null;let t=0;if(x)t=this.leave(x.z==='h'?'hand':x.z==='b'?'ban':'send',x.c,this.face(x.c),this.rc(s.e),num(x.w,x.z));s.e.remove();return Math.min(t,340)})}
+    /* 【傀儡支配】の糸 */
+    if(['p','c'].some(w=>N.dm[w]&&!A.dm[w]))ph([B.querySelector('.pup')],()=>this.strOn(A,N));
+    /* 【鉄壁】: 守られるようになった味方の前に城壁が立つ */
+    if(wu.length)ph(wu.map(e=>e.querySelector('.wal')),()=>{SND.play('wall');for(const e of wu){this.mv(e.querySelector('.wal'),RM?[{opacity:0},{opacity:.78}]:[{transform:'translateY(70%) scaleY(.2)',opacity:0,transformOrigin:'50% 100%'},{transform:'translateY(-8%)',opacity:1,offset:.7},{transform:'none',opacity:.78}],420);const q=this.rc(e);CV.wave({cx:q.cx,cy:q.y+q.h},WALL,{r:44,sq:.4,ms:420})}return 380});
     /* 攻撃できなくなった: 鎖が巻き付き、制限が終わるまで残る(CSSの .lk) */
     for(const w of ['p','c'])if(!A.na[w]&&N.na[w]&&!N.over){const l=N.m.filter(m=>m.w===w).map(m=>el(m.k)).filter(Boolean);if(l.length)ph([],()=>{SND.play('chain');for(const e of l){this.mv(e,RM?[{opacity:0},{opacity:1}]:[{transform:'scale(1.9) rotate(-10deg)',opacity:0},{transform:'scale(.94)',opacity:1,offset:.7},{transform:'none',opacity:1}],380,{pseudoElement:'::before'});CV.wave(this.rc(e),'#a9c4ea',{r:40,delay:250})}return 400})}
     /* 攻撃できない制限が終わった */
@@ -2894,7 +2923,7 @@ function trapsH(w){
   return `<div class="row ${me?'p':'c'} tz" aria-label="${esc(NAME[w])}の罠"><span class="cap">罠</span>${stsH(w)}${h}${me?`<button type="button" class="exb${rdy?' ready':''}" data-a="exlist" aria-label="EXモンスター${rdy?'(いま出せる)':'の一覧'}">EX</button>`:''}</div>`;
 }
 function rowH(w){
-  const P=S[w],ME=seat(),me=w===ME,see=sees(w),my=mine(),A=ui.m==='atk'&&my?ui.atk:null;
+  const P=S[w],ME=seat(),me=w===ME,see=sees(w),my=mine(),A=ui.m==='atk'&&my?ui.atk:null,gd=S.over?[]:guarded(w);
   let h='';
   P.mon.forEach((m,i)=>{
     const hid=m.down&&!see,k=`m-${w}-${i}`;
@@ -2910,13 +2939,14 @@ function rowH(w){
       else cls+=' no';
     }
     else if(!m.dying){cls+=' on';at=btn('info',`data-w="${w}" data-z="m" data-i="${i}"`,hid?'裏側のモンスター':`${nm(m.c)}の効果を見る`);if(me&&my&&S.cur===ME&&S.turn>1&&!m.down&&!canAtk(m,ME))cls+=' dn'}
-    if(hid){h+=`<div class="card bk ${cls}" data-k="${k}" ${at}>${chip}</div>`;return}
-    if(m.down){h+=cardH(m.c,{k,cls:cls+' set',at,chip,v:null,kw:'裏',title:`${nm(m.c)}(裏側):表にすると【${DEF(m.c).face.name}】${DEF(m.c).face.text}`});return}
+    const dec=(gd.includes(m)?'<i class="wal"></i>':'')+(m.ret&&!m.dying?'<i class="hch"></i>':'');
+    if(hid){h+=`<div class="card bk ${cls}" data-k="${k}" ${at}>${dec}${chip}</div>`;return}
+    if(m.down){h+=cardH(m.c,{k,cls:cls+' set',at,chip:dec+chip,v:null,kw:'裏',title:`${nm(m.c)}(裏側):表にすると【${DEF(m.c).face.name}】${DEF(m.c).face.text}`});return}
     const fin=S.cur===w&&!S.over&&S.turn>1&&(m.done||0)>0,left=maxAtk(m)-(m.done||0),tm=fin?(left>0?`攻撃 残り${left}`:'攻撃済み'):m.b?'このターンだけ':m.cb?`${m.cbT}ターン目まで`:'';
-    h+=cardH(m.c,{k,cls,at,chip,tm:chip?'':tm,n:m.mats?m.mats.length:0,kw:m.ret?'魅了中':m.c.ex?TS[m.mats.length]:DEF(m.c).mon.tag,v:atkv(m),title:m.c.ex?`${nm(m.c)} ${TIER[m.mats.length]} 攻撃力${atkv(m)}:【${DEF(m.c).ex.name}】${DEF(m.c).ex.text}`:`${nm(m.c)} 攻撃力${atkv(m)}:【${DEF(m.c).mon.name}】${DEF(m.c).mon.text}`});
+    h+=cardH(m.c,{k,cls,at,chip:dec+chip,tm:chip?'':tm,n:m.mats?m.mats.length:0,kw:m.ret?'魅了中':m.c.ex?TS[m.mats.length]:DEF(m.c).mon.tag,v:atkv(m),title:m.c.ex?`${nm(m.c)} ${TIER[m.mats.length]} 攻撃力${atkv(m)}:【${DEF(m.c).ex.name}】${DEF(m.c).ex.text}`:`${nm(m.c)} 攻撃力${atkv(m)}:【${DEF(m.c).mon.name}】${DEF(m.c).mon.text}`});
   });
   for(let i=P.mon.length;i<MAXM;i++)h+='<div class="slot"></div>';
-  return `<div class="row ${me?'p':'c'} mz${S.noAtk[w]>=S.turn&&!S.over?' lk':''}" data-k="row-${w}" aria-label="${esc(NAME[w])}のモンスター"><span class="cap">場</span>${h}</div>`;
+  return `<div class="row ${me?'p':'c'} mz${S.noAtk[w]>=S.turn&&!S.over?' lk':''}" data-k="row-${w}" aria-label="${esc(NAME[w])}のモンスター"><span class="cap">場</span>${h}${domed(w)&&!S.over?'<i class="pup"></i>':''}</div>`;
 }
 /* 相性の輪: ♠(上)→♥(右)→♣(下)→♦(左)→♠ を時計回りの矢印で */
 function affRing(px=44){
