@@ -1,6 +1,6 @@
 # tools — 検証の道具
 
-すべて Node.js だけで動く(`fx-check.js` と `ui-check.js` は Playwright も使う。レポート集計だけ Python + numpy / scikit-learn / scipy)。リポジトリの一番上から実行する。
+すべて Node.js だけで動く(`fx-check.js`・`fx-scenes.js`・`ui-check.js` は Playwright も使う。レポート集計だけ Python + numpy / scikit-learn / scipy)。リポジトリの一番上から実行する。
 
 | やりたいこと | コマンド | 目安 |
 |---|---|---|
@@ -8,6 +8,7 @@
 | ルールを変えない作り替えの確認 | `git show HEAD:index.html > /tmp/before.html && bash tools/compare.sh /tmp/before.html` | 15秒前後 |
 | 見た目だけの変更の確認(画面の一致を見ない) | `UI=1 bash tools/compare.sh /tmp/before.html` | 15秒前後 |
 | 演出の確認(要Playwright) | `NODE_PATH=$(npm root -g) node tools/fx-check.js index.html 2 4` | 1分前後 |
+| 固有演出の確認(要Playwright。全カードの魔法・罠・破壊時効果などを、速さ・スキップ・連打・回転など8通りで) | `NODE_PATH=$(npm root -g) node tools/fx-scenes.js index.html '^魔法'`(`'^罠'` `'^裏側'` `'^(EX\|交換\|生贄\|覚悟\|威圧)'` も) | 各1〜2分 |
 | 画面の確認(要Playwright。練習9場面・選択・攻撃・はみ出しを4つの画面幅で) | `NODE_PATH=$(npm root -g) node tools/ui-check.js` | 1分弱 |
 | CPU同士をたくさん対戦させる | `mkdir -p out && CFGJ='{"deck":"color"}' CHECK=54 LITE=1 node tools/sim.js index.html 3000 out/sim.jsonl` | 3000試合で数十秒 |
 | バランスのレポート用データ | `bash tools/report/run-sims.sh index.html color A`(B も、two37 も)→ `python3 tools/report/analyze.py color` → `python3 tools/report/burst.py color` | 数時間(試しは `QUICK=1`) |
@@ -25,6 +26,7 @@
   - `ui-affinity.js` 攻撃先の有利/不利の印と、ログの上の相性の輪
   - `ui-why.js` 攻撃・表にできない理由の注意書きと、裏側ボタンの文言
   - `ui-fx.js` 攻撃の予測・使い方の決定・EXの確認の操作、演出の速さ、予測と対人戦の記録に見えないカードが出ないか
+  - `ui-cast.js` 全カードの魔法・罠・破壊時効果に固有演出があるか、名前の書き間違いがないか、効果音の設定
   - `ui-guide.js` 予測と履歴の計算の根拠、仮選択の保持、ガイドのON/OFF、EXの短い説明、練習9場面、履歴に見えない情報が出ないか
   - `ui-confirm.js` 効果で選んだ後の確認(これにする/選び直す)
   - `swap29.js` 2と9の効果の入れ替え、7の召喚効果
