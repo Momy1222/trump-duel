@@ -2,7 +2,7 @@
 // 予測と対人戦で送る演出の記録に、見えないカードの中身が入らないか。演出の速さの設定
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
-code=code.replace(/\}\s*$/,'window.__d={get S(){return S},get MODE(){return MODE},get NET(){return NET},get busy(){return busy},get ui(){return ui},setUi(v){ui=v},CFG,FXS,EV:()=>EVLOG,encE,decE,setFx,handle,render,act,doAttack};}');
+code=code.replace(/\}\s*$/,'window.__d={get S(){return S},get MODE(){return MODE},get NET(){return NET},get busy(){return busy},get ui(){return ui},setUi(v){ui=v},CFG,FXS,EV:()=>EVLOG,encE,decE,setFx,handle,render,act,doAttack,koLv};}');
 const {player}=require('../fake-peer.js')(code,50);
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -61,6 +61,12 @@ function board(D,cur){
   S.c.mon=[mon(10,1,'c'),mon(10,2,'c')];D.render();T('鉄壁2体は、お互いに守り合うので両方に城壁',cn('wal')===2);S.c.mon=[mon(10,1,'c')];D.render();T('10だけなら城壁は出ない',cn('wal')===0);
   S.p.mon[0].ret='c';D.render();T('魅了で奪っている間はハートの鎖',cn('hch')===1);S.p.mon[0].ret='';D.render();T('返すと消える',cn('hch')===0);
   S.dom={c:S.turn};S.cur='c';D.render();T('傀儡支配で操っている間は糸',cn('pup')===1);S.turn++;S.cur='p';D.render();T('ターンが終わると糸が消える',cn('pup')===0);delete S.dom;
+
+  /* とどめ: 残りライフを超えた分を記録し、多いほど派手にする。ライフが残る時は記録しない */
+  {const ko=()=>D.EV().filter(e=>e.k==='ko'),dir=async(n,lp)=>{S=board(D,'p');S.p.mon=[mon(n,1,'p')];S.c.lp=lp;D.render();const b=ko().length?ko().pop().n:0;await D.doAttack('p',S.p.mon[0],null);const e=ko().pop();return e&&e.n>b?e:null};
+  let e=await dir(9,9);T('ちょうど0なら超えた分は0',!!e&&e.w==='c'&&e.a===0&&S.over==='p');e=await dir(9,2);T('残り2に9ダメージなら超えた分は7',!!e&&e.a===7);
+  const g=D.decE(JSON.parse(JSON.stringify(D.encE(e))));T('対人戦でも同じ量が伝わる',g.k==='ko'&&g.a===7&&g.w==='p');
+  e=await dir(9,20);T('ライフが残る時は、とどめにならない',!e&&!S.over&&S.c.lp===11);T('超えた分 5・10・15 で段が上がる',[0,4,5,9,10,14,15,28].map(D.koLv).join()==='0,0,1,1,2,2,3,3')}
 
   /* 演出の速さ */
   for(const k of ['slow','std','fast','off']){D.setFx(k);T(`演出「${D.FXS[k][0]}」を保存する`,D.CFG.fx===k&&A.ls['td-fx']===k)}
