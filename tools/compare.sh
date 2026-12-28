@@ -3,6 +3,7 @@
 # 同じ乱数でCPU同士を対戦させ、変更前と変更後で「ログの全行・盤面の表示・最終状態」が完全に一致するかを見る。
 # 使い方: git show HEAD:index.html > /tmp/before.html && bash tools/compare.sh /tmp/before.html [変更後=index.html]
 # GAMES=3000 のように付けると試合数を増やせる(省略時 1000 試合 × 2山 × 2通り)
+# UI=1 を付けると、盤面の表示(HTML)は比べず、ログと最終状態だけを比べる(見た目だけを変えた時)
 set -u
 cd "$(dirname "$0")/.."
 BEFORE=$1; AFTER=${2:-index.html}; N=${GAMES:-1000}; tmp=$(mktemp -d); fail=0
