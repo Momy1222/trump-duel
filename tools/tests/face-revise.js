@@ -70,7 +70,7 @@ const cast=async(w,n)=>{const c=card(n,1,w);S[w].hand.push(c);await D.doSpell(w,
   T('表側の10は【鉄壁】の案内に出る',await hint(false));
   await setup();const j=joker('p');S.p.hand=[j];S.p.grave=cards(4,2,'p');h=D.detH(j,'h','p',null);await D.doSummon('p',j.id,[]);await idle();
   T('ジョーカーの召喚ログは墓地の枚数の攻撃力',logs().includes('召喚(攻撃力4)')&&!logs().includes('99'));
-  T('ジョーカーの手札の詳細に99と出ない',!h.includes('>99<')&&h.includes('>4<'));
+  T('ジョーカーの手札の詳細に99と出ない',!h.includes('>99<')&&h.includes('⚔ 4<'));
   await setup();a=mon(8,'p');S.p.mon=[a];S.c.mon=[ex(10,'c')];
   T('EX10がいる時、8の直接攻撃の予測は0',D.directDmg('p',a)===0);
   await D.doAttack('p',a,null);await idle();T('実際のダメージも0',S.c.lp===30);
