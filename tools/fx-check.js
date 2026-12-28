@@ -31,7 +31,7 @@ const run=async ({fx,from,n,eps})=>{
     for(const fx of ['off','std']){
       const p=await b.newPage({viewport:{width:size[0],height:size[1]},reducedMotion:k%8===7?'reduce':'no-preference'});p.on('pageerror',e=>{fail++;console.log('NG エラー',e.message)});p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_/.test(m.text())){fail++;console.log('NG',m.text().slice(0,300))}});
       await p.route('**/*',r=>r.request().url()==='http://t/'?r.fulfill({contentType:'text/html',body:page0}):r.abort());
-      await p.addInitScript(()=>{window.EPS=0;localStorage.setItem('td-tut','{"seen":true}');const f=window.setTimeout;window.setTimeout=(g,ms,...a)=>f(g,(ms||0)/40,...a)});await p.goto('http://t/');
+      await p.addInitScript(()=>{window.EPS=0;localStorage.setItem('td-tut','{"seen":true}');localStorage.setItem('td-mo','less');const f=window.setTimeout;window.setTimeout=(g,ms,...a)=>f(g,(ms||0)/40,...a)});await p.goto('http://t/');
       try{res[fx]=await p.evaluate(run,{fx,from:k*1000,n:+NG,eps:k%2?.35:0})}catch(e){fail++;console.log(`NG ${size} ${fx}: ${e.message.split('\n')[0]}`);res[fx]={out:[],bad:[],frames:0}}
       await p.close();
     }
