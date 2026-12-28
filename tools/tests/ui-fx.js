@@ -44,6 +44,13 @@ function board(D,cur){
   T('EXは確認の画面が出るだけ',S.p.mon.length===2&&html().includes('重ねて召喚する'));
   D.handle('ex',{i:0});await until(()=>!D.busy);T('確認してEX召喚',S.p.mon.length===1&&!!S.p.mon[0].c.ex);
 
+  /* 罠封じ: 使えない側の伏せカードだけに剣が刺さり、Jがいなくなると消える */
+  const sw=()=>(html().match(/class="swd"/g)||[]).length;S=board(D,'p');S.p.trap=[card(3,0,'p')];S.c.trap=[card(4,0,'c'),card(5,0,'c')];D.render();T('普段は剣が出ない',sw()===0);
+  S.p.mon=[mon(11,1,'p')];D.render();T('Jがいる間、相手の伏せカード全部に剣',sw()===2&&!/class="trap my[^>]*><i/.test(html()));
+  S.p.mon=[dn(11,1,'p')];D.render();T('裏側のJでは出ない(正体を漏らさない)',sw()===0);
+  S.p.mon=[];S.c.mon=[mon(11,1,'c')];D.render();T('相手のJなら自分の伏せカードに剣',sw()===1&&/class="trap my[^>]*><i/.test(html()));
+  S.c.mon=[];D.render();T('Jがいなくなると剣が消える',sw()===0);
+
   /* 演出の速さ */
   for(const k of ['slow','std','fast','off']){D.setFx(k);T(`演出「${D.FXS[k][0]}」を保存する`,D.CFG.fx===k&&A.ls['td-fx']===k)}
 

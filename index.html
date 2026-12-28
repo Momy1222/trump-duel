@@ -334,6 +334,9 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 .popup.cnt{font-size:12px;padding:1px 7px;border-radius:99px}
 .zt{position:absolute;left:50%;top:-9px;translate:-50%;z-index:3;padding:1px 7px;border-radius:99px;background:var(--tone);color:#141026;font:700 10.5px/1.45 system-ui,sans-serif;white-space:nowrap}
 .stg.nul{filter:grayscale(.9) brightness(.65)}
+/* 罠を使えない間、伏せカードに刺さっている剣(刃先はカードの中) */
+.swd{position:absolute;left:50%;bottom:20%;z-index:4;width:calc(var(--cw)*.5);height:calc(var(--cw)*1.12);pointer-events:none;transform:rotate(16deg);transform-origin:50% 100%;filter:drop-shadow(0 2px 2px #000a);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 98'%3E%3Cellipse cx='22' cy='93' rx='11' ry='4' fill='%23090512'/%3E%3Cpath fill='%23f3f7ff' stroke='%23162028' stroke-width='2' d='M16 32H22V93H16Z'/%3E%3Cpath fill='%23a9bccd' stroke='%23162028' stroke-width='2' d='M22 32H28V93H22Z'/%3E%3Cpath fill='%23ef6bb4' stroke='%23230d1c' stroke-width='2' d='M4 25Q22 30 40 25V32Q22 37 4 32Z'/%3E%3Cpath fill='%23542043' stroke='%23230d1c' stroke-width='2' d='M18 11H26V27H18Z'/%3E%3Ccircle cx='22' cy='7' r='5.5' fill='%23ffd56b' stroke='%23230d1c' stroke-width='2'/%3E%3C/svg%3E") center bottom/contain no-repeat}
+.fx.swf{transform:none;filter:none}.fx.swf .swd{left:0;bottom:0}
 .row.lk .card::before{content:"";position:absolute;right:-5px;bottom:14px;z-index:3;width:19px;height:19px;border-radius:50%;border:1px solid #a9c4ea;background:#0d2230 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23dbe8ff' d='M22 44H28V32A22 22 0 0 1 72 32V44H78V92H22ZM38 44H62V32A12 12 0 0 0 38 32Z'/%3E%3C/svg%3E") center/12px no-repeat}
 .cue.bf button{display:none}
 .cue{position:absolute;left:0;right:0;z-index:18;display:none;align-items:center;gap:8px;height:46px;padding:0 6px 0 10px;background:#0b3533;border-block:1px solid var(--gold)}
@@ -1885,6 +1888,7 @@ const SND={
     send:[['s',150,84,.34,.34,0]],discard:[['n',3400,1500,.12,.2,0],['n',2200,900,.14,.16,.08]],tribute:[['s',330,990,.5,.16,0],['s',495,1485,.5,.1,.06]],
     chain:[['q',1250,900,.045,.09,0],['q',1500,1000,.045,.09,.07],['q',1180,860,.045,.09,.14],['t',130,92,.18,.26,.2]],revive:[['s',262,784,.55,.18,0],['s',392,1175,.5,.12,.1]],recall:[['s',1175,1568,.18,.16,0],['s',1760,1760,.22,.08,.08]],
     bolt:[['n',5200,800,.2,.46,0],['w',900,70,.16,.12,0]],storm:[['n',300,90,.7,.5,0],['n',4800,700,.24,.42,.14],['n',4200,600,.24,.34,.26]],mirror:[['s',1800,2400,.3,.14,0],['s',2700,2700,.4,.09,.05]],
+    stab:[['n',2600,5200,.18,.14,.1],['n',900,200,.12,.5,.32],['s',190,60,.16,.5,.32],['t',2100,1500,.3,.1,.34]],unstab:[['n',1800,6200,.22,.22,0],['t',1500,2600,.26,.1,.06]],
     lock:[['q',700,480,.04,.14,0],['t',210,130,.14,.34,.07]],unlock:[['t',300,620,.1,.2,0],['q',900,1200,.05,.08,.08]],ring1:[['t',660,660,.24,.2,0]],ring2:[['t',831,831,.24,.2,0]],ring3:[['t',988,988,.3,.22,0]],jack:[['t',784,784,.16,.2,0],['t',988,988,.16,.2,.1],['t',1319,1319,.4,.24,.2]],
     hammer:[['s',120,34,.5,.6,.16],['n',900,120,.34,.5,.16]],void:[['s',90,40,.6,.4,0],['n',220,900,.4,.2,.1]],hand:[['n',300,1100,.3,.24,0],['s',210,120,.3,.2,.05]],thread:[['s',880,860,.2,.07,0],['s',1320,1290,.24,.06,.08],['w',150,140,.3,.06,.05]],
     call:[['t',392,392,.13,.2,0],['t',523,523,.24,.22,.12]],wall:[['s',100,60,.3,.46,0],['n',500,160,.22,.34,0]],arrow:[['n',2800,700,.16,.26,0],['n',2600,700,.16,.24,.08]],jest:[['q',523,784,.1,.07,0],['q',784,523,.1,.07,.1],['q',659,988,.16,.07,.2]],charm:[['s',660,990,.24,.14,0],['s',990,660,.28,.1,.14]],
@@ -2009,7 +2013,8 @@ function snapOf(){
     P.grave.forEach(c=>s.at.set(c.id,{z:'g',w,c}));P.ban.forEach(c=>s.at.set(c.id,{z:'b',w,c}));
   }
   s.na={p:S.noAtk.p>=S.turn?S.noAtk.p:0,c:S.noAtk.c>=S.turn?S.noAtk.c:0};/* 攻撃できない期限(ターン番号)。0=制限なし */
-  s.sig=JSON.stringify([s.na,s.turn,s.cur,s.over,s.view,s.lp,s.n,s.m.map(m=>[m.id,m.w,m.down,m.dy,m.v]),s.t.map(t=>t.id),s.h.map(h=>h.id)]);
+  s.lk={p:locked('p')&&!S.over,c:locked('c')&&!S.over};/* 罠を使えない側(伏せカードに剣が刺さる) */
+  s.sig=JSON.stringify([s.na,s.lk,s.turn,s.cur,s.over,s.view,s.lp,s.n,s.m.map(m=>[m.id,m.w,m.down,m.dy,m.v]),s.t.map(t=>t.id),s.h.map(h=>h.id)]);
   return s;
 }
 const FX={
@@ -2334,6 +2339,16 @@ const FX={
     if(bat&&(bat.ua||bat.ub)){const id=bat.ua?bat.c.id:bat.x.id,n=N.m.find(m=>m.id===id&&!m.dy&&!m.c.mask);if(n)ph([],()=>{this.bub(el(n.k),'相性の補正 終了','#b5cfc6');return 60})}
     const newT=D.newT.map(c=>[c,el(c.k)]).filter(x=>x[1]);
     if(newT.length)ph(newT.map(x=>x[1]),()=>{SND.play('card');for(const [c,e] of newT){const q=r(`h-${c.id}`)||(num(c.w,'h')&&this.rc(num(c.w,'h')));this.from(e,q,320);this.glow(e,'#c79bff')}return 320});
+    /* 罠を使えない間は、伏せカードに剣が刺さる。使えるようになると抜ける */
+    const sw=N.t.filter(t=>N.lk[t.w]&&(!A.lk[t.w]||D.newT.includes(t))).map(t=>el(t.k)).filter(Boolean),so=N.t.filter(t=>A.lk[t.w]&&!N.lk[t.w]&&!D.newT.includes(t)).map(t=>el(t.k)).filter(Boolean),J=themeOf({n:11}).t;
+    if(sw.length)ph(sw.map(e=>e.querySelector('.swd')),()=>{sw.forEach((e,i)=>{const q=this.rc(e),b=e.querySelector('.swd'),dl=i*110/this.rate();
+      this.mv(b,RM?[{opacity:0},{opacity:1}]:[{transform:'translateY(-84px) rotate(16deg) scale(1.35)',opacity:0},{transform:'translateY(-70px) rotate(16deg) scale(1.35)',opacity:1,offset:.35,easing:'cubic-bezier(.7,0,1,.6)'},{transform:'rotate(16deg)',offset:.72},{transform:'rotate(21deg)',offset:.8},{transform:'rotate(13deg)',offset:.89},{transform:'rotate(16deg)'}],460,{delay:dl,fill:'backwards',easing:'linear'});
+      if(!RM)this.mv(e,[{transform:'none'},{transform:'translateY(4px) scale(.96)',offset:.4},{transform:'none'}],200,{delay:dl+320/this.rate()});
+      const p={cx:q.x+q.w*.69,cy:q.y+q.h*.8};CV.burst(p,J,{n:14,r:34,ms:380,delay:i*110+330});CV.wave(p,J,{r:36,ms:360,delay:i*110+330})});
+      SND.play('stab');this.bub(sw[0],'罠を使えない','#ff9dc4');return 480+(sw.length-1)*110});
+    if(so.length)ph([],()=>{SND.play('unstab');for(const e of so){const q=this.rc(e),h=q.w/1.3,b=this.add('swf',q.x+q.w*.5,q.y+q.h*.8-h*1.12);b.style.setProperty('--cw',h+'px');b.style.width=h*.5+'px';b.style.height=h*1.12+'px';b.innerHTML=SWD;
+      this.mv(b,RM?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:'translate(2px,3px)',opacity:1,offset:.2},{transform:'translate(16px,-52px)',opacity:1,offset:.7},{transform:'translate(20px,-66px)',opacity:0}],440);CV.burst({cx:q.x+q.w*.69,cy:q.y+q.h*.8},'#dbe8ff',{n:10,r:26,ms:380,delay:80})}
+      this.bub(so[0],'罠が使える','#dbe8ff');return 420});
     /* 手札・墓地・除外 */
     const rv=this.rv,at=(z,w,id)=>rv&&rv.has(id)&&rv.get(id)||z==='h'&&r(`h-${id}`)||(()=>{const e=num(w,z);return e&&this.rc(e)})();
     /* 手札から=捨てる(滑り落ちる)、山札などから=墓地へ送る */
@@ -2651,7 +2666,7 @@ const LES=[
   {look:'.hand',say:'J・Qは1体、Kは2体を「生贄」にして召喚します。必要な数は手札のカードに出ています。'},
   {do:'♠Jを「召喚」で決定し、生贄にする♦4を押してください。',use:[ti(11,0),'mon'],tr:[ti(4,3)]},
   {look:'[data-k="m-p-0"]',say:()=>`♠Jを召喚しました。Jの効果${tN(11)}で、生贄にした♦4は手札に戻りました。`},
-  {look:'[data-k="t-c-0"]',say:'Jが場にいる間、相手は罠を使えません(相手の罠の横に印)。なお、そのターンに攻撃したモンスターは生贄にできません。'}]},
+  {look:'[data-k="t-c-0"]',say:'Jが場にいる間、相手は罠を使えません(伏せカードに剣が刺さります)。なお、そのターンに攻撃したモンスターは生贄にできません。'}]},
  {t:'絵札の使い方',g:'応用編',set:()=>({p:{hand:[tc(12,1),tc(13,0),tc(5,3)]},c:{mon:[tm(8,3,'c'),tm(9,2,'c')],hand:[tc(10,1,'c')]}}),st:[
   {look:'.hand',say:'絵札は召喚に生贄が要りますが、魔法や罠として使うなら生贄は要りません。'},
   {do:'♥Qを「魔法」として使ってください。',use:[ti(12,1),'spl']},
@@ -2844,13 +2859,14 @@ function stsH(w){
   if(locked(w))r.push('罠を使えない');if(lk)r.push('魔法を使えない');else if(S.noSpl&&S.noSpl[w]===S.turn)r.push('このターン魔法不可');
   return r.length?`<span class="sts">${r.map(t=>`<i>${t}</i>`).join('')}</span>`:'';
 }
+const SWD='<i class="swd" aria-hidden="true"></i>';
 /* 罠の列(中身が見える時はマークと数字、見えない時は裏面) */
 function trapsH(w){
-  const P=S[w],ME=seat(),me=w===ME,see=sees(w);let h='';
+  const P=S[w],ME=seat(),me=w===ME,see=sees(w),sw=locked(w)&&!S.over?SWD:'';let h='';
   P.trap.forEach((t,i)=>{
     const pk=pidx(t),k=`data-k="t-${w}-${i}"`;
     const at=pk>=0?btn('pick',`data-i="${pk}"`,see?`罠${nm(t)}を使う`:'相手の伏せカードを選ぶ'):btn('info',`data-w="${w}" data-z="t" data-i="${i}"`,see?`伏せた罠${nm(t)}の効果を見る`:'相手の伏せカード');
-    h+=see?`<div class="trap my${pk>=0?' tg':''}${pk>=0&&pk===selI()?' sel':''}" ${k} data-cid="${t.id}" data-l="${t.jk?'✶':nm(t)}" ${at} title="${esc(`${nm(t)}:【${DEF(t).trap.name}】${DEF(t).trap.text}`)}"></div>`:`<div class="trap${pk>=0?' tg':''}${pk>=0&&pk===selI()?' sel':''}" ${k} ${at}></div>`;
+    h+=see?`<div class="trap my${pk>=0?' tg':''}${pk>=0&&pk===selI()?' sel':''}" ${k} data-cid="${t.id}" data-l="${t.jk?'✶':nm(t)}" ${at} title="${esc(`${nm(t)}:【${DEF(t).trap.name}】${DEF(t).trap.text}`)}">${sw}</div>`:`<div class="trap${pk>=0?' tg':''}${pk>=0&&pk===selI()?' sel':''}" ${k} ${at}>${sw}</div>`;
   });
   for(let i=P.trap.length;i<MAXT;i++)h+='<div class="slot">◇</div>';
   const rdy=me&&mine()&&(exOpts(ME).length||S[ME].mon.some(m=>canVow(m,ME)));
