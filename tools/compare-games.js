@@ -18,6 +18,7 @@ function randActs(w){
   }
   for(const m of live(w).filter(m=>canFlip(m,w)))acts.push(()=>flip(w,m));
   exOpts(w).forEach(x=>acts.push(()=>doEx(w,x)));
+  if(typeof canVow==='function')live(w).filter(m=>canVow(m,w)).forEach(m=>acts.push(()=>doVow(w,m)));
   if(S.turn>1&&!(S.noAtk[w]>=S.turn))for(const A of live(w).filter(m=>canAtk(m,w))){const ts=targets(w);if(canDirect(w,A))acts.push(()=>doAttack(w,A,null));for(const D of ts)acts.push(()=>doAttack(w,A,D))}
   return acts;
 }
@@ -44,7 +45,7 @@ global.window={__CFG:{deck:DECK,tq:'able'}};  // CPU同士なので「罠の確�
 globalThis.__L=[];globalThis.__RD=!!process.env.RDBG;
 new Function(code)();const D=window.__d;
 const sleep=()=>new Promise(r=>setImmediate(r));
-async function settle(){for(let i=0;i<200000;i++){if(!D.busy&&(D.S.cur==='p'||D.S.over))return;await sleep()}throw new Error('stuck')}
+async function settle(){for(let i=0;i<200000;i++){if(!D.busy&&(D.S.cur==='p'||D.S.over))return;if(!D.busy)D.ai('c');/* 【傀儡支配】でCPUのターンの操作が移ったら続きを任せる */await sleep()}throw new Error('stuck')}
 (async()=>{
   const out=[];
   out.push('cards:'+hs(els.cards.innerHTML)+' exs:'+hs(els.exs.innerHTML));

@@ -14,6 +14,7 @@ function randActs(w){
   }
   for(const m of live(w).filter(m=>canFlip(m,w)))acts.push(['f'+m.c.id,()=>flip(w,m)]);
   exOpts(w).forEach((x,i)=>acts.push(['x'+x.n+x.k+x.to,()=>doEx(w,x)]));
+  if(typeof canVow==='function')live(w).filter(m=>canVow(m,w)).forEach(m=>acts.push(['v'+m.c.id,()=>doVow(w,m)]));
   if(S.turn>1&&!(S.noAtk[w]>=S.turn))for(const A of live(w).filter(m=>canAtk(m,w))){const ts=targets(w);if(canDirect(w,A))acts.push(['a'+A.c.id,()=>doAttack(w,A,null)]);for(const D of ts)acts.push(['a'+A.c.id+'-'+D.c.id,()=>doAttack(w,A,D)])}
   return acts;
 }
@@ -98,7 +99,7 @@ globalThis.window.__CFG={tq:'able',...JSON.parse(process.env.CFGJ||'{}')};  // C
 new Function(code)();D=window.__d;
 const setPol=sw=>{for(const w of ['p','c']){const q=POL0[sw?(w==='p'?'c':'p'):w];globalThis.__POL[w]=q;D.AIS[w]={...D.AIC,...(q.cfg||{})}}};
 const sleep=()=>new Promise(r=>setImmediate(r));
-async function settle(){for(let i=0;i<100000;i++){if(!D.busy&&(D.S.cur==='p'||D.S.over))return;await sleep()}throw new Error('stuck')}
+async function settle(){for(let i=0;i<100000;i++){if(!D.busy&&(D.S.cur==='p'||D.S.over))return;if(!D.busy)D.ai('c');/* 【傀儡支配】でCPUのターンの操作が移ったら続きを任せる */await sleep()}throw new Error('stuck')}
 const cnt=cs=>{const o={};for(const c of cs){const k=c.jk?99:c.n;o[k]=(o[k]||0)+1}return o};
 (async()=>{
   const out=fs.createWriteStream(OUT);const N=+NG;

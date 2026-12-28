@@ -1,4 +1,4 @@
-// 罠の改訂(2026-12-28)の確認: 4・10・Qの通常効果、3・4・7・8・9の「相手の効果で破壊された時」の効果と共通ルール(9の通常効果は negate.js)
+// 罠の改訂(2026-12-28)の確認: 4・10・Qの通常効果、3・4・7・8・9の「相手の効果で破壊された時」の効果と共通ルール。7・8・9の通常効果は effects-1228.js
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code='let AUTO=true;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},get pending(){return pending},handle,flip,doSpell,doSummon,doAttack,setAuto(v){AUTO=v}};}');
@@ -8,6 +8,8 @@ const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color',tq:'never'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+// 【一掃の風】は必ず①(すべて破壊)を選ばせる
+const A8='i=>i.v===1?(n>=2?2:0):1)';if(code.split(A8).length!==2)throw new Error('anchor');code=code.replace(A8,'i=>i.v===1?2:0)');
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));const idle=async()=>{for(let i=0;i<150;i++)await sleep()};
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
 let id=800;const card=(n,s,o)=>({id:id++,s,n,o});
@@ -52,10 +54,12 @@ const used=()=>S.log.filter(x=>x[0].includes('の破壊時の効果')).length;
   /* ---- 共通ルール ---- */
   await setup();m=card(5,0,'p');S.p.hand=[m];S.c.trap=[card(4,1,'c')];await D.doSummon('p',m.id,[]);await idle();
   T('相手のモンスター効果(工作兵)で破壊: 発動',used()===1);
-  for(const [n,t] of [[5,'工兵の罠'],[9,'噛みつき'],[11,'粛清']]){
+  for(const [n,t] of [[5,'工兵の罠']]){
     await setup();m=dn(n,'p');S.p.mon=[m];S.c.trap=[card(4,1,'c')];await D.flip('p',m);await idle();
-    T(`${t}で破壊: ${n===11?'【罠封じ】で発動できない':'発動'}`,used()===(n===11?0:1)&&!S.c.trap.length);
+    T(`${t}で破壊: 発動`,used()===1&&!S.c.trap.length);
   }
+  await setup();S.p.mon=[mon(11,'p')];S.c.trap=[card(4,1,'c')];await cast('p',8);
+  T('相手の場にJ【罠封じ】がいる間は発動できない',used()===0&&!S.c.trap.length);
   await setup();S.p.trap=[card(4,1,'p')];S.c.trap=[card(4,1,'c'),card(9,1,'c')];await cast('p',13);
   T('王の鉄槌: 相手の2枚はそれぞれ発動、自分の罠は発動しない',used()===2&&S.log.filter(x=>x[0].startsWith('あなたの罠')).length===0&&S.p.grave.length===2);
   await setup();S.c.lp=3;S.c.trap=[card(4,1,'c')];await cast('p',13);T('決着したら発動しない',S.over==='p'&&used()===0);
@@ -66,7 +70,7 @@ const used=()=>S.log.filter(x=>x[0].includes('の破壊時の効果')).length;
   /* ---- 人が操作する側: 「確認しない」でも聞かれ、断れる ---- */
   for(const use of [false,true]){
     await setup();S.cur='c';S.p.trap=[card(7,1,'p')];const c=card(8,0,'c');S.c.hand=[c];D.setAuto(false);const p=D.doSpell('c',c.id);await idle();
-    const q=D.pending;T('破壊時効果を使うか聞かれる',!!q&&q.title.includes('大津波')&&q.cancel==='使わない');
+    const q=D.pending;T('破壊時効果を使うか聞かれる',!!q&&q.title.includes('運命の切札')&&q.cancel==='使わない');
     if(use){D.handle('pick',{i:0});D.handle('pok',{})}else D.handle('pick',{i:-1});
     await p;await idle();D.setAuto(true);T(use?'使えば引ける':'断れば何も起きない',use?S.p.hand.length>=1:!S.p.hand.length);
   }
