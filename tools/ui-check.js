@@ -4,6 +4,9 @@ const fs=require('fs'),{chromium}=require('playwright');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8'),at=html.lastIndexOf('}\n</script>');
 const page0=html.slice(0,at)+'window.__d={get S(){return S},set S(v){S=v},handle,render,FX,ex:c=>eval(c)};'+html.slice(at);
 let ng=0;const bad=t=>{ng++;console.log('NG '+t)};
+/* 説明のポップアップが画面からはみ出さず、話題の場所を隠していないか */
+const popBad=()=>{const o=document.querySelector('#tutp'),t=__d.ex('TUT');if(!t||o.hidden)return '';const q=o.getBoundingClientRect(),ls=[...document.querySelectorAll('.tutl')].map(e=>e.getBoundingClientRect()).filter(z=>z.width);
+  if(q.top<0||q.left<0||q.bottom>innerHeight||q.right>innerWidth)return '画面からはみ出す';if(ls.some(z=>z.bottom>q.top&&z.top<q.bottom))return '話題の場所を隠す';return !t.end&&__d.ex('tutStep()').look&&!ls.length?'話題の場所が見つからない':''};
 const setup=()=>{const d=window.__d;d.ex('tutOff();gid++;busy=false;pending=null;view=null;cast=null;ui={m:"idle"}');
   const card=(n,s,o='p')=>({id:(o==='c'?100:0)+s*13+n,s,n,o}),mon=(n,s,o,x={})=>({c:card(n,s,o),done:0,...x}),mk=q=>({lp:40,deck:[],hand:[],mon:[],trap:[],grave:[],ban:[],...q});
   d.S={turn:6,cur:'p',first:'p',summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[],
@@ -17,15 +20,16 @@ async function run(b,[w,h],fx,skip){
   const tap=l=>mob?l.tap({timeout:4000}):l.click({timeout:4000}),E=(f,a)=>p.evaluate(f,a),lay=async t=>{for(const x of await E(fit))bad(`${tag} ${t}: ${x}`)};
   p.on('pageerror',e=>bad(`${tag} エラー ${e.message}`));
   await p.route('**/*',r=>r.request().url()==='http://t/'?r.fulfill({contentType:'text/html',body:page0}):r.abort());
-  await p.addInitScript(f=>localStorage.setItem('td-fx',f),fx);await p.goto('http://t/');
+  await p.addInitScript(f=>localStorage.setItem('td-fx',f),fx);await p.addInitScript(`window.popBad=${popBad}`);await p.goto('http://t/');
   /* 初めて開いた時の案内 → 練習 */
   if(!await p.locator('#hello .pri').isVisible())bad(`${tag} 初回の案内が出ない`);
   await tap(p.locator('#hello .pri'));
   for(let k=0;k<9;k++){
     if(k)await E(k=>__d.handle('tutgo',{i:k}),k);const t0=Date.now();let done=false;
     while(Date.now()-t0<25000){
-      const s=await E(()=>{const t=__d.ex('TUT'),e=[...document.querySelectorAll('.tutg')].find(e=>e.offsetWidth),b=document.querySelector('#tut');return {k:t.k,i:t.i,end:t.end,on:!!e,pick:!!e&&e.classList.contains('pick'),skip:!t.end&&!!__d.ex('tutStep()').skip,over:b.scrollHeight-b.clientHeight}});
+      const s=await E(()=>{const t=__d.ex('TUT'),e=[...document.querySelectorAll('.tutg')].find(e=>e.offsetWidth),b=document.querySelector('#tut');return {k:t.k,i:t.i,end:t.end,on:!!e,pick:!!e&&e.classList.contains('pick'),skip:!t.end&&!!__d.ex('tutStep()').skip,over:b.scrollHeight-b.clientHeight,pop:popBad()}});
       if(s.over>3)bad(`${tag} STEP${k+1}-${s.i} 説明が欄に収まらない`);
+      if(s.pop)bad(`${tag} STEP${k+1}-${s.i} 説明のポップアップ: ${s.pop}`);
       if(s.end){done=true;break}if(!s.on){await p.waitForTimeout(50);continue}
       try{await tap(p.locator(skip&&s.skip?'[data-a="pick"][data-i="-1"]':s.pick?'.pick .card':'.tutg:visible').first())}catch(e){/* 描き直しと重なっただけなら次の周で押し直す */}
       await p.waitForTimeout(60);
