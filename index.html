@@ -65,7 +65,7 @@ main{position:relative}
 .oh.see{pointer-events:auto;cursor:pointer}.oh.see .card{border-color:var(--gold)}
 .oh .card{border-radius:5px;margin-left:min(3px,calc((min(62vw,270px) - var(--cw))/var(--n) - var(--cw)))}.oh .card:first-child{margin-left:0}
 .field{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;position:relative;background:repeating-linear-gradient(40deg,#a4ffc804 0 1px,transparent 1px 4px)}
-.row{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,22px)}
+.row{position:relative;display:flex;justify-content:center;align-items:center;gap:max(clamp(8px,3vw,22px),calc(58px - var(--cw)))}
 .row.tz{gap:12px}
 .cap{position:absolute;left:3%;top:50%;transform:translateY(-50%);color:#a8c9ba;font-size:11px}
 .slot{width:var(--cw);height:calc(var(--cw)*1.3);flex:none;border-radius:7px;border:1px dashed #92c4b36b;background:#01211b20;display:grid;place-items:center;font-size:17px;color:#aed0bc70}
@@ -103,6 +103,7 @@ main{position:relative}
 .crest .ab i{display:block;font-style:normal;white-space:nowrap}
 .kw.tm{top:auto;right:auto;left:50%;bottom:15px;translate:-50%;background:#0b2325e8;color:#ffe9b8;border:1px solid #cfae6a;font-size:9px;padding:0 4px;letter-spacing:-.3px}
 .card.ex .kw.tm{bottom:13px}
+.card.dn .kw.tm{background:#fff3cf;color:#33190d;border-color:#fff;text-align:center;line-height:1.25}
 .card.can:not(.sel){box-shadow:0 0 0 2px #f1cf7f,0 0 9px #ffda7955,0 4px 7px #06181770}
 .hand .card.can:not(.sel){box-shadow:0 0 0 1.5px #d9bd78aa,0 4px 7px #06181770}
 .hand .kw{top:-6px;right:-3px;font-size:9.5px;padding:0 4px}
@@ -121,7 +122,7 @@ main{position:relative}
 .trap.my::after{content:attr(data-l);border:0;background:none;width:auto;font:bold calc(var(--cw)*.32) Georgia,serif}
 .card.set{outline:2px dashed #d8bb81;outline-offset:1px;filter:brightness(.86)}
 .card.sel{translate:0 -6px;outline:3px solid var(--gold);outline-offset:0;box-shadow:0 0 18px #ffda7999;z-index:3}
-.card.dn{filter:saturate(.5) brightness(.76)}
+.card.dn{filter:saturate(.45) brightness(.68)}
 .tg{outline:3px solid var(--gold)!important;outline-offset:0;box-shadow:0 0 16px #ffda7988!important}
 .plate.tg{outline-offset:-3px}
 .card.no{opacity:.45}
@@ -2979,19 +2980,20 @@ function rowH(w){
     if(pk>=0){cls+=' tg'+(pk===selI()?' sel':'');at=btn('pick',`data-i="${pk}"`,hid?'裏側のモンスターを選ぶ':`${nm(m.c)}を選ぶ`)}
     else if(me&&my&&ui.m==='trib'&&!relOK(m)){cls+=' dn';chip='<span class="chip">攻撃済み</span>'}
     else if(me&&my&&ui.m==='trib'){const on=ui.got.includes(m);cls+=on?' sel':' tg';at=btn('my',`data-i="${i}"`,`${nm(m.c)}を生贄に`);if(on)chip='<span class="chip w">生贄</span>'}
-    else if(me&&my&&canAtk(m,ME)){cls+=' on can'+(A===m?' sel':'');at=btn('my',`data-i="${i}"`,`${nm(m.c)}で攻撃`)}
+    else if(me&&my&&canAtk(m,ME)&&(A===m||!noTgt(m,ME))){cls+=' on can'+(A===m?' sel':'');at=btn('my',`data-i="${i}"`,`${nm(m.c)}で攻撃`)}
     else if(me&&my&&canFlip(m,ME)){cls+=' on can'+(ui.m==='flip'&&ui.mon===m?' sel':'');at=btn('flipsel',`data-i="${i}"`,`${nm(m.c)}を表にする`)}
     else if(!me&&A&&!m.dying&&m.down){if(targets(ME).includes(m)){cls+=' tg'+(ui.tgt===m?' sel':'');at=btn('aim',`data-i="${i}"`,'裏側のモンスターを攻撃');chip='<span class="chip">? 裏側</span>'}else cls+=' no'}
     else if(!me&&A&&!m.dying){
       if(targets(ME).includes(m)){const a=pwr(A,m),b=pwr(m,A);cls+=' tg'+(ui.tgt===m?' sel':'');at=btn('aim',`data-i="${i}"`,`${nm(m.c)}を攻撃${affTxt(A,m)?'('+affTxt(A,m)+')':''}`);chip=affB(A,m)+(a>b?`<span class="chip w">勝ち ${a}:${b}</span>`:a<b?`<span class="chip l">負け ${a}:${b}</span>`:`<span class="chip">相打ち ${a}:${b}</span>`);}
       else cls+=' no';
     }
-    else if(!m.dying){cls+=' on';at=btn('info',`data-w="${w}" data-z="m" data-i="${i}"`,hid?'裏側のモンスター':`${nm(m.c)}の効果を見る`);if(me&&my&&S.cur===ME&&S.turn>1&&!m.down&&!canAtk(m,ME))cls+=' dn'}
+    else if(!m.dying){cls+=' on';at=btn('info',`data-w="${w}" data-z="m" data-i="${i}"`,hid?'裏側のモンスター':`${nm(m.c)}の効果を見る`);if(me&&idleTag(m))cls+=' dn'}
+    const why=me&&!chip&&pk<0&&A!==m?idleTag(m):'';
     const dec=(gd.includes(m)?'<i class="wal"></i>':'')+(m.ret&&!m.dying?'<i class="hch"></i>':'');
     if(hid){h+=`<div class="card bk ${cls}" data-k="${k}" ${at}>${dec}${chip}</div>`;return}
-    if(m.down){h+=cardH(m.c,{k,cls:cls+' set',at,chip:dec+chip,v:null,kw:'裏',title:`${nm(m.c)}(裏側):表にすると【${DEF(m.c).face.name}】${DEF(m.c).face.text}`});return}
+    if(m.down){h+=cardH(m.c,{k,cls:cls+' set',at,chip:dec+chip,v:null,kw:'裏',tm:why,title:`${nm(m.c)}(裏側):表にすると【${DEF(m.c).face.name}】${DEF(m.c).face.text}`});return}
     const fin=S.cur===w&&!S.over&&S.turn>1&&(m.done||0)>0,left=maxAtk(m)-(m.done||0),tm=fin?(left>0?`攻撃 残り${left}`:'攻撃済み'):m.b?'このターンだけ':m.cb?`${m.cbT}ターン目まで`:'';
-    h+=cardH(m.c,{k,cls,at,chip:dec+chip,tm:chip?'':tm,n:m.mats?m.mats.length:0,kw:m.ret?'魅了中':m.c.ex?TS[m.mats.length]:DEF(m.c).mon.tag,v:atkv(m),title:m.c.ex?`${nm(m.c)} ${TIER[m.mats.length]} 攻撃力${atkv(m)}:【${DEF(m.c).ex.name}】${DEF(m.c).ex.text}`:`${nm(m.c)} 攻撃力${atkv(m)}:【${DEF(m.c).mon.name}】${DEF(m.c).mon.text}`});
+    h+=cardH(m.c,{k,cls,at,chip:dec+chip,tm:chip?'':why||tm,n:m.mats?m.mats.length:0,kw:m.ret?'魅了中':m.c.ex?TS[m.mats.length]:DEF(m.c).mon.tag,v:atkv(m),title:m.c.ex?`${nm(m.c)} ${TIER[m.mats.length]} 攻撃力${atkv(m)}:【${DEF(m.c).ex.name}】${DEF(m.c).ex.text}`:`${nm(m.c)} 攻撃力${atkv(m)}:【${DEF(m.c).mon.name}】${DEF(m.c).mon.text}`});
   });
   for(let i=P.mon.length;i<MAXM;i++)h+='<div class="slot"></div>';
   return `<div class="row ${me?'p':'c'} mz${S.noAtk[w]>=S.turn&&!S.over?' lk':''}" data-k="row-${w}" aria-label="${esc(NAME[w])}のモンスター"><span class="cap">場</span>${h}${domed(w)&&!S.over?'<i class="pup"></i>':''}</div>`;
@@ -3106,11 +3108,20 @@ function detH(c,z,w,m){
   const li=(k,lab,x)=>`<li class="${role===k?'on':''}"><b>${lab}</b>【${x.name}】${x.text}${role===k?'<span class="tag">いまの使い方</span>':''}</li>`;
   return `<div class="det">${cardH(c,{v:m&&alive(m)?atkv(m):undefined})}<div><h4>${nm(c)}<small>攻撃力${c.jk?'=墓地の枚数':c.n}${need?`・生贄${need}体`:''}</small></h4><p class="where">${where(w,z)}${ex.length?'。'+ex.join('。'):''}</p>${pwH(m)}<ul class="eff3">${li('m','召喚',e.mon)}${li('f','裏側',e.face)}${li('s','魔法',e.spell)}${li('r','罠',e.trap)}</ul></div></div>`;
 }
+/* 攻撃の権利はあるが、いま攻撃できる相手がいない(直接攻撃もできない) */
+const noTgt=(m,w)=>canAtk(m,w)&&!targets(w).length&&!canDirect(w,m);
+/* 自分の番に攻撃できないモンスターのカードに付ける短い理由。付いたカードは暗くする。詳しい文は whyIdle */
+function idleTag(m){
+  const ME=seat();if(!whyIdle(m))return '';
+  if(m.down)return '次のターンに<br>表にできる';
+  if(canAtk(m,ME))return live(other(ME)).length?'攻撃先なし':(m.ss===S.turn?'特殊召喚直後':m.noDir===S.turn?'移動した直後':'2回目以降')+'<br>直接攻撃不可';
+  return S.turn===1?'1ターン目<br>攻撃不可':S.noAtk[ME]>=S.turn?'効果で<br>攻撃不可':'攻撃済み';
+}
 /* 自分のモンスターを押した時に出す「いま攻撃・表にできない理由」(できる時・自分のターンでない時は空) */
 function whyIdle(m){
   const ME=seat();if(!m||m.dying||!mine()||S.cur!==ME||S.over)return '';
   if(m.down)return canFlip(m,ME)?'':'裏側で出したターンは表にできません。次の自分のターンから表にできます(裏側の間は攻撃もできません)。';
-  if(canAtk(m,ME))return '';
+  if(canAtk(m,ME))return !noTgt(m,ME)?'':live(other(ME)).length?'相手のモンスターがお互いに守り合っていて、攻撃できる相手がいません。':`相手の場は空ですが、${noDirWhy(m)}`;
   if(S.turn===1)return '先攻1ターン目は攻撃できません。';
   if(S.noAtk[ME]>=S.turn)return '相手のカードの効果で、このターンは攻撃できません。';
   const n=maxAtk(m);return n>1?`このターンはもう${n}回攻撃しました(1ターンに${n}回まで)。`:'このターンはもう攻撃しました(攻撃は1ターンに1回)。';

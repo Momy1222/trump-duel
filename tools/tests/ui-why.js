@@ -45,6 +45,18 @@ const H=()=>els.board.innerHTML+els.detail.innerHTML;  // カードの詳細は�
   // 特殊召喚したターン・相手の場が空
   fr.ss=S.turn;S.c.mon=[];D.setUi({m:'atk',atk:fr});D.render();
   T('特殊召喚したターンで相手の場が空: 直接攻撃できない理由',H().includes('特殊召喚したターンは相手に直接攻撃できません'));
+  // カードに短い理由を付けて暗くする
+  const C=n=>new RegExp(`<div class="card([^"]*)" data-cid="${800+n*4}"[^>]*>[^]*?(?=<div class="card|<div class="slot|$)`).exec(els.board.innerHTML)||['',''];
+  const dim=(n,t)=>/ dn/.test(C(n)[1])&&C(n)[0].includes(t);
+  D.setUi({m:'idle'});D.render();
+  T('特殊召喚直後で相手の場が空: 暗くして理由の札',dim(8,'特殊召喚直後<br>直接攻撃不可'));
+  D.handle('info',{w:'p',z:'m',i:2});D.render();T('押すと詳しい理由が出る',H().includes('相手の場は空ですが、特殊召喚したターンは'));D.handle('vclose',{});
+  T('攻撃済みも暗くして札',dim(7,'攻撃済み'));
+  dn.setTurn=S.turn;D.render();T('出したターンの裏側も暗くして札',dim(6,'次のターンに<br>表にできる'));dn.setTurn=S.turn-2;
+  fr.ss=0;fr.noDir=S.turn;D.render();T('コントロールが移った直後の札',dim(8,'移動した直後<br>直接攻撃不可'));fr.noDir=0;
+  fr.ss=S.turn;S.c.mon=[{c:{id:990,s:1,n:3,o:'c'},done:0}];D.render();T('相手にモンスターがいれば、特殊召喚直後でも暗くしない',!/ dn/.test(C(8)[1])&&/ can/.test(C(8)[1])&&!C(8)[0].includes('直接攻撃不可'));
+  S.noAtk.p=S.turn;D.render();T('効果で攻撃できない時の札',dim(8,'効果で<br>攻撃不可'));S.noAtk.p=0;
+  S.c.mon=[];S.cur='c';D.render();T('相手のターンは暗くしない',!/ dn/.test(C(8)[1]));S.cur='p';D.setUi({m:'atk',atk:fr});
   fr.ss=0;D.render();
   T('普段は直接攻撃の案内',H().includes('相手の名札を選ぶと直接攻撃'));
   console.log(ok,'ok',ng,'ng');process.exit(0);
