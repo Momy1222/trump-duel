@@ -64,7 +64,7 @@ const cast=async()=>{await D.doSpell('p',c.id);await idle()};
   T('J 表側を奪う',S.p.mon.includes(st)&&S.c.mon.length===1);
   T('J 奪ったターンもモンスターを攻撃できる',D.canAtk(st,'p'));
   S.c.mon=[];
-  T('J 奪ったターンは直接攻撃できない(理由も出る)',!D.canDirect('p',st)&&D.noDirWhy(st).includes('支配'));
+  T('J 奪ったターンは直接攻撃できない(理由も出る)',!D.canDirect('p',st)&&D.noDirWhy(st).includes('コントロールが移った'));
   D.endTurn();await idle();D.endTurn();await idle();S.c.mon=[];
   T('J 次の自分のターンは直接攻撃でき、相手に戻らない',S.p.mon.includes(st)&&D.canDirect('p',st));
   // Q 女王の雷

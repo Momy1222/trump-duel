@@ -1,4 +1,4 @@
-// 4・6・7の裏側効果の変更と、表示の不具合4件の修正(2026-12-27)の確認。10の上限は counter10.js
+// 4・7の裏側効果の変更と、表示の不具合4件の修正(2026-12-27)の確認。10の上限は counter10.js
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code='let AUTO=true;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,render,DEF,flip,doSpell,doSummon,doAttack,atkv,directDmg,bounce,detH,setAuto(v){AUTO=v}};}');
@@ -39,23 +39,12 @@ const cast=async(w,n)=>{const c=card(n,1,w);S[w].hand.push(c);await D.doSpell(w,
   }
   await setup();g4();S.p.mon=[mon(4,'p')];await cast('p',2);
   T('4 表側で破壊された時は発動しない',S.p.hand.length===0);
-  /* ---- 6 毒牙 ---- */
-  await setup();S.p.grave=cards(3,2,'p');m=dn(6,'p');a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];await D.flip('p',m);await idle();
-  T('6 自分で表: 墓地の枚数分ずっと下がる',D.atkv(a)===6&&a.pb===-3);
-  await setup();S.p.grave=cards(9,2,'p');m=dn(6,'p');a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];await D.flip('p',m);await idle();
-  T('6 攻撃力が0になったら破壊',!S.c.mon.length);
-  await setup('c');S.p.grave=cards(3,2,'p');m=dn(6,'p');a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];await D.doAttack('c',a,m);await idle();
-  T('6 攻撃されて表: 発動しない',D.atkv(a)===9&&!S.p.mon.length);
-  await setup('c');S.p.grave=cards(3,2,'p');a=mon(13,'c');S.p.mon=[dn(6,'p')];S.c.mon=[mon(9,'c')];await cast('c',12);
-  T('6 相手の効果で裏側のまま破壊: 自身も数えて4下がる',D.atkv(S.c.mon[0])===5);
-  await setup();S.p.grave=cards(3,2,'p');S.p.mon=[dn(6,'p')];S.c.mon=[mon(13,'c')];await cast('p',2);
-  T('6 対象がいなくても止まらない(効果耐性のKだけ)',D.atkv(S.c.mon[0])===13);
   /* ---- 7 ラッキーセブン ---- */
   await setup();m=dn(7,'p');S.p.mon=[m];S.p.deck.push(card(7,0,'p'));await D.flip('p',m);await idle();
   T('7 自分で表: 1枚引くだけ(7を引いても続かない)',S.p.hand.length===1);
   await setup('c');m=dn(7,'p');a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];S.p.deck=[card(3,0,'p'),card(7,2,'p'),card(3,1,'p')];await D.doAttack('c',a,m);await idle();
   T('7 攻撃されて表: 1枚引き、攻撃は無効にならず戦闘で破壊',S.p.hand.length===1&&S.p.grave.length===1&&S.p.lp===29);
-  T('7 戦闘で破壊されても山札から7は出ない(2026-12-28に9【援軍】へ移した)',!S.p.mon.length);
+  T('7 戦闘で破壊されても山札から7は出ない',!S.p.mon.length);
   // めくる順(上から) → 手札に加わる枚数
   for(const [top,k,t] of [[[3],1,'数字は1枚で終わり'],[[10],1,'10も1枚で終わり'],[[99],1,'ジョーカーも1枚で終わり'],[[7],4,'7は+3枚'],[[11,5],2,'絵札なら続ける'],[[11,12,13],3,'絵札3枚で終わり(最大3回)'],[[11,13,7],6,'絵札・絵札・7で最大6枚']]){
     await setup('c');S.p.mon=[dn(7,'p')];S.p.deck.push(...cards(4,2,'p'),...top.slice().reverse().map(n=>n===99?joker('p'):card(n,0,'p')));await cast('c',2);
@@ -64,17 +53,17 @@ const cast=async(w,n)=>{const c=card(n,1,w);S[w].hand.push(c);await D.doSpell(w,
   await setup();S.p.mon=[dn(7,'p')];S.p.deck=[card(12,0,'p')];await cast('p',2);
   T('7 自分の効果でも発動し、山札が切れたらそこで止まる',S.p.hand.length===1&&!S.p.deck.length);
   /* ---- 共通: 発動しない場面 ---- */
-  for(const n of [4,6,7]){
+  for(const n of [4,7]){
     await setup();S.p.grave=cards(2,2,'p');S.c.grave=cards(2,2,'c');a=mon(9,'c');S.c.mon=[a];m=dn(n,'p');S.p.mon=[m];const q=card(11,0,'p');S.p.hand=[q];await D.doSummon('p',q.id,[m]);await idle();
     T(`${n} 生贄では発動しない`,!logs().includes('が破壊された')&&D.atkv(a)===9&&S.p.hand.length===1);
     await setup('c');S.p.grave=cards(2,2,'p');m=dn(n,'p');S.p.mon=[m];D.bounce(m,'x',true);await idle();
     T(`${n} 山札に戻されても発動しない`,!S.p.hand.length&&S.p.deck[0]===m.c);
   }
   /* ---- ジョーカーの【百面相】 ---- */
-  await setup('c');m={c:joker('p'),done:0,down:true,setTurn:1};a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];S.p.grave=[card(4,0,'p'),card(6,0,'p')];await D.doAttack('c',a,m);await idle();
-  T('百面相 攻撃されて表: 4・6は選べない',!S.p.ban.length&&D.atkv(a)===9);
-  await setup();m={c:joker('p'),done:0,down:true,setTurn:1};a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];S.p.grave=[card(6,0,'p'),card(3,0,'p')];await D.flip('p',m);await idle();
-  T('百面相 自分で表: 6も使える',S.p.ban.some(c=>c.n===6));
+  await setup('c');m={c:joker('p'),done:0,down:true,setTurn:1};a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];S.p.grave=[card(4,0,'p')];await D.doAttack('c',a,m);await idle();
+  T('百面相 攻撃されて表: 4は選べない',!S.p.ban.length&&D.atkv(a)===9);
+  await setup();m={c:joker('p'),done:0,down:true,setTurn:1};a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];S.p.grave=[card(4,0,'p'),card(3,0,'p')];await D.flip('p',m);await idle();
+  T('百面相 自分で表: 4も使える',S.p.ban.some(c=>c.n===4));
   /* ---- 不具合の修正 ---- */
   const hint=async down=>{await setup();D.setAuto(false);S.p.mon=[mon(9,'p')];S.c.mon=[{...mon(10,'c'),...(down?{down:true,setTurn:1}:{})},mon(3,'c')];D.handle('my',{i:0});const t=els.board.innerHTML;D.handle('cancel',{});D.setAuto(true);return t.includes('しか攻撃できません')};
   T('裏側の10は【鉄壁】の案内に出ない',!(await hint(true)));
