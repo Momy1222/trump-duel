@@ -12,7 +12,7 @@ const setup=()=>{const d=window.__d;d.ex('tutOff();gid++;busy=false;pending=null
   d.S={turn:6,cur:'p',first:'p',summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[],
     p:mk({deck:[card(1,3),card(2,3),card(4,3)],hand:[card(4,1),card(12,2),card(6,0)],mon:[mon(9,1,'p'),mon(8,0,'p')],trap:[card(5,2)],grave:Array.from({length:13},(_,i)=>card(i+1,i===8||i===4?3:i%4)).filter(c=>![17,38,6,22,8,31].includes(c.id))}),
     c:mk({deck:[card(1,3,'c'),card(2,3,'c')],hand:[card(1,1,'c')],mon:[mon(8,1,'c'),mon(3,1,'c',{down:true})]})};d.render()};
-const fit=()=>{const r=[];if(document.documentElement.scrollWidth>innerWidth)r.push('横にはみ出す');const f=document.querySelector('.field').getBoundingClientRect();
+const fit=()=>{const r=[];const oh=document.querySelectorAll('.oh .card').length;if(oh!==__d.S.c.hand.length)r.push('相手の手札の枚数が違う');if(document.documentElement.scrollWidth>innerWidth)r.push('横にはみ出す');const f=document.querySelector('.field').getBoundingClientRect();
   for(const e of document.querySelectorAll('.field .row')){const q=e.getBoundingClientRect();if(q.top<f.top-8||q.bottom>f.bottom+8)r.push('盤面の列がはみ出す')}
   for(const b of document.querySelectorAll('.ft .btns button,.ctl button')){const q=b.getBoundingClientRect();if(q.width&&(q.bottom>innerHeight+1||q.right>innerWidth+1))r.push('ボタンがはみ出す:'+b.textContent)}return r};
 async function run(b,[w,h],fx,skip){

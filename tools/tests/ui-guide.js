@@ -77,5 +77,8 @@ const card=(n,s,o='p')=>({id:(o==='c'?100:0)+s*13+n,s,n,o}),mon=(n,s,o='p',x={})
   }
   T('終わった場面を保存する',JSON.parse(A.ls['td-tut']).done.length===9);
   D.handle('tutquit',{});T('途中だった対戦に戻る',!D.TUT&&D.S.turn===turn);
+  /* 相手の手札は枚数だけを裏向きで見せ、中身の手がかりを入れない */
+  {const oh=()=>/<div class="oh[^]*?<\/div><\/div>/.exec(H())[0];D.S.c.hand=D.S.c.deck.splice(0,3);D.render();const a=oh();D.S.c.hand.reverse();D.render();
+   T('相手の手札を枚数分の裏向きで見せる',(a.match(/card bk/g)||[]).length===3&&a.includes('相手の手札3枚'));T('相手の手札の中身や並びが画面に出ない',a===oh()&&!/data-cid|title=/.test(a))}
   console.log(ok,'ok',ng,'ng');process.exit(0);
 })();
