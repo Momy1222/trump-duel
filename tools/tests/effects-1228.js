@@ -2,7 +2,7 @@
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 const rep=(a,b)=>{if(code.split(a).length!==2)throw new Error('anchor: '+a);code=code.replace(a,b)};
-rep("if(w==='c'){let b=null","if(w==='c'||AUTO){let b=null");
+rep("if(w==='c'){let b=null","if(globalThis.__W&&title.includes('転身')){const W=globalThis.__W;W.items=items.map(i=>i.c);globalThis.__CAN=cancel;return Promise.resolve(W.m?items.find(i=>i.m===W.m):null)}\n  if(w==='c'||AUTO){let b=null");
 rep("else if(o==='p'||MODE==='host'){const it=await pick(o,","else if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 rep("else t=aiTrap(o,tr,x,el);","else t=el[0];");
 rep("if(w==='c'&&MODE==='cpu')ai('c');else save();","save();");
@@ -69,8 +69,17 @@ const hit=async(A,X)=>{await D.doAttack('p',A,X);await idle()};
   await setup();S.c.mon=[mon(13,'c'),dn(9,'c')];m=await summon(6);T('6 交換: 効果耐性・裏側は選べない',D.atkv(m)===6);
   await setup();b=mon(9,'c');m=dn(6,'p');S.p.mon=[m];S.c.mon=[b];await D.flip('p',m);
   T('6 転身: コントロールを入れ替え',S.p.mon[0]===b&&S.c.mon[0]===m);T('6 転身: そのターンは直接攻撃できない',!(S.c.mon=[],D.canDirect('p',b)));
-  await setup();a=mon(9,'p');m=dn(6,'c');S.p.mon=[a];S.c.mon=[m];await hit(a,m);
-  T('6 攻撃されて表: 攻撃モンスターと入れ替わり、戦闘しない',S.c.mon[0]===a&&S.p.mon[0]===m&&S.p.lp===30&&S.c.lp===30);
+  // 攻撃されて表: 入れ替える相手(または入れ替えない)を選び、攻撃は続く。WANT=選ぶモンスター(null=入れ替えない)
+  const hit6=async(mons,k)=>{await setup();m=dn(6,'c');S.p.mon=mons;S.c.mon=[m];a=mons[0];globalThis.__W={m:k==null?null:mons[k]};await hit(a,m);const q=globalThis.__W.items;globalThis.__W=null;return q};
+  let q=await hit6([mon(9,'p'),mon(7,'p'),dn(5,'p')],0);
+  T('6 攻撃されて表: 攻撃モンスターも含む表側から選べて、入れ替えないこともできる',ns(q)==='7,9'&&globalThis.__CAN==='入れ替えない');
+  T('6 攻撃モンスターと入れ替え: 6が攻撃側になって戦闘し、差分は攻撃した人が受ける',S.c.mon[0]===a&&!S.p.mon.includes(m)&&S.p.lp===27&&S.c.lp===30);
+  await hit6([mon(10,'p'),mon(7,'p')],1);T('6 別のモンスターと入れ替え: そのモンスターが攻撃を受ける(受けるダメージは半分)',!S.c.mon.length&&ns(S.p.mon)==='6,10'&&S.c.lp===29&&S.p.lp===30);
+  await hit6([mon(9,'p'),mon(10,'p')],1);T('6 強いモンスターと入れ替えれば返り討ち',ns(S.c.mon)==='10'&&ns(S.p.mon)==='6'&&S.p.lp===29);
+  await hit6([mon(9,'p')],null);T('6 入れ替えない: そのまま戦闘',!S.c.mon.length&&S.p.mon[0]===a&&S.c.lp===29);
+  await setup();a=mon(3,'p');m={c:joker('c'),done:0,down:true,setTurn:1};S.p.mon=[a];S.c.mon=[m];S.c.grave=[card(6,0,'c')];globalThis.__W={m:a};await hit(a,m);globalThis.__W=null;
+  T('百面相で6を使っても同じ(ジョーカーが攻撃側になって戦闘)',S.c.mon[0]===a&&!S.p.mon.length&&S.p.lp===27);
+  await setup();a=mon(10,'p');b=mon(2,'p');m=dn(6,'c');S.p.mon=[a,b];S.c.mon=[m];await hit(a,m);T('6 CPUは得な相手(攻撃モンスター)を選ぶ',S.c.mon[0]===a);
   await setup();a=mon(13,'p');m=dn(6,'c');S.p.mon=[a];S.c.mon=[m];await hit(a,m);T('6 入れ替える相手がいなければ、そのまま戦闘',!S.c.mon.length&&S.p.mon[0]===a);
   await setup();a=mon(9,'p');b=mon(4,'p');S.p.mon=[a,b];S.c.trap=[card(6,1,'c')];await hit(a,null);
   T('6 身代わり: 相手同士で戦闘し、差分は相手が受ける(9の指揮で4は7)',S.p.mon.length===1&&S.p.mon[0]===a&&S.p.lp===28&&S.c.lp===30);

@@ -290,7 +290,7 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 <li>A・4・7・J・Q・Kは、裏側のまま<b>効果で破壊</b>された時にも効果がある(相手の効果でも自分の効果でも発動。Jだけは相手の効果で破壊された時だけ)。戦闘・生贄・除外・手札や山札に戻された時は発動しない。</li>
 <li>特殊召喚したモンスターは、そのターンはモンスターにしか攻撃できない(相手への直接攻撃は次のターンから)。EX召喚も特殊召喚に含む。</li>
 <li>表になったとき、数字ごとの<b>リバース効果</b>が発動する(カード一覧の「裏側」)。召喚時効果は発動しない。裏側のモンスターはEXの素材にできない。</li>
-<li>リバース効果は罠のように働く。攻撃されて表になった時は、攻撃してきたモンスターが対象になり、効果によっては攻撃も無効になる。止まらなければそのまま戦闘する。4は自分で表にした時だけで、攻撃されて表になっても発動しない。</li>
+<li>リバース効果は罠のように働く。攻撃されて表になった時は、攻撃してきたモンスターが対象になり、効果によっては攻撃も無効になる。止まらなければそのまま戦闘する。6は入れ替える相手を選べて(入れ替えないこともできる)、入れ替えた2体は戦闘での立場も入れ替わる。4は自分で表にした時だけで、攻撃されて表になっても発動しない。</li>
 </ul>
 </details>
 <details class="acc"><summary>逆境</summary>
@@ -457,9 +457,15 @@ const CARDS={
 6:{val:6,
   mon:{name:'交換',text:'召喚時、このカードと相手の表側モンスター1体の攻撃力を入れ替える(場にいる間ずっと)',
     on:async(w,me)=>{if(!alive(me)){log('交換:このカードが場にいないので入れ替えられない');return}const it=await pick(w,'交換:攻撃力を入れ替える相手モンスターを選んでください',foeG(w).filter(m=>!m.down).map(m=>({c:m.c,m})),i=>atkv(i.m));if(!it){log('交換:対象がいない');return}const a=atkv(me),b=atkv(it.m),k=SWAP_TURN?'b':'pb';me[k]=(me[k]||0)+b-a;it.m[k]=(it.m[k]||0)+a-b;log(`交換:${nm(me.c)}と${nm(it.c)}の攻撃力を入れ替えた(${a}→${b}、${b}→${a})`)}},
-  face:{name:'転身',text:'このカードと相手の表側モンスター1体のコントロールを入れ替える(攻撃されて表になった時は攻撃モンスターと入れ替え、その戦闘は行わない)。入れ替えたモンスターは、このターン直接攻撃できない',
-    flip:async(w,me,x)=>{if(!alive(me))return;const a=atkT(w,x),it=a?{m:a}:await pick(w,'転身:コントロールを入れ替える相手モンスターを選んでください',foeG(w).filter(m=>m!==me&&!m.down).map(m=>({c:m.c,m})),i=>atkv(i.m));if(!it||ctl(me)!==w){log('転身:対象がいない');return}
-      const o=other(w),i=S[w].mon.indexOf(me),j=S[o].mon.indexOf(it.m);S[w].mon[i]=it.m;S[o].mon[j]=me;for(const m of [me,it.m])taken(m);log(`転身:${nm(me.c)}と${nm(it.m.c)}のコントロールを入れ替えた(このターンは直接攻撃できない)`)}},
+  face:{name:'転身',text:'このカードと相手の表側モンスター1体のコントロールを入れ替える。攻撃されて表になった時は、入れ替える相手(攻撃モンスターも可)を選ぶか、入れ替えないかを選べる。攻撃は止まらず、入れ替えた2体は戦闘での立場も入れ替わる。入れ替えたモンスターは、このターン直接攻撃できない',
+    flip:async(w,me)=>{
+      const x=BT,t=alive(me)&&ctl(me)===w?foeG(w).filter(m=>m!==me&&!m.down):[];if(!t.length){log('転身:対象がいない');return}
+      const it=await pick(w,'転身:コントロールを入れ替える相手モンスターを選んでください',t.map(m=>({c:m.c,m,...(x&&x.A===m?{sub:'攻撃してきたモンスター'}:{})})),i=>x?turnV(x.A,me,i.m):atkv(i.m),x?'入れ替えない':false);
+      if(!it){log('転身:入れ替えなかった');return}
+      const o=other(w);S[w].mon[S[w].mon.indexOf(me)]=it.m;S[o].mon[S[o].mon.indexOf(it.m)]=me;for(const m of [me,it.m])taken(m);
+      log(`転身:${nm(me.c)}と${nm(it.m.c)}のコントロールを入れ替えた(このターンは直接攻撃できない)`);
+      /* 戦闘中なら、入れ替えた2体の立場も入れ替える。攻撃側に立った方は攻撃済みになる */
+      if(x){if(x.A===it.m){x.A=me;me.done=1;me.atkT=S.turn}x.D=it.m;log(`転身:攻撃は続く(${nm(x.A.c)} 対 ${nm(x.D.c)})`)}}},
   spell:{name:'魅了',text:'相手の表側のモンスター1体をこのターンの間だけ奪う',
     ok:w=>S[w].mon.length>=MAXM?'場が満杯':foeG(w).filter(m=>!m.down).length?'':'対象がいない',
     run:async w=>{const it=await pick(w,'魅了:奪う相手モンスターを選んでください',foeG(w).filter(m=>!m.down).map(m=>({c:m.c,m})),i=>atkv(i.m));if(!it||S[w].mon.length>=MAXM)return;off(it.m);it.m.ret=other(w);it.m.done=0;S[w].mon.push(it.m);fx[it.c.id]='in';log(`魅了:${nm(it.c)}をこのターンの間奪った`)}},
@@ -889,6 +895,11 @@ const banT=(z,t)=>{S[z].trap.splice(S[z].trap.indexOf(t),1);S[t.o].ban.push(t)};
 const banM=m=>{off(m);(m.c.ex?m.mats:[m.c]).forEach(c=>S[c.o].ban.push(c))};
 /* AがDを攻撃した時に、Aの側が失う量の目安(【身代わり】のCPU用) */
 const duelV=(A,D)=>{const a=pwr(A,D),b=pwr(D,A);return (a>=b&&!prot(D)?atkv(D):0)+(b>=a&&!prot(A)?atkv(A):0)+Math.abs(a-b)};
+/* 攻撃されて表になった【転身】で、mと入れ替える得の目安(CPU用。入れ替えない時との差) */
+function turnV(A,me,m){
+  const f=(a,d)=>{const p=pwr(a,d),q=pwr(d,a);return (q>p?atkv(d):0)-(p>q?atkv(a):0)+q-p};
+  return (m===A?f(me,A):f(A,m)+atkv(m)-atkv(me))-f(A,me);
+}
 /* 【運命の切札】で壊せる量の見込み(CPU用)。自分の山札の中身の割合から計算する */
 const fateV=o=>{const d=S[o].deck;return d.length?foeT(o).filter(m=>!eprot(m)).reduce((s,m)=>s+(m.down?8:atkv(m)+2)*d.filter(c=>c.n>=(m.down?7:m.c.n)).length/d.length,0):0};
 /* 【ブラックジャック】 */
@@ -996,6 +1007,8 @@ async function doSpell(w,id){
 
 /* ---------- 戦闘 ---------- */
 function thief(o,tag){const h=S[o].hand;if(!h.length)return;const c=h.splice(Math.floor(Math.random()*h.length),1)[0];S[c.o].grave.push(c);log(`${tag}:${NAME[o]}の手札の${nm(c)}が捨てられた`)}
+/* BT=裏側のモンスターが攻撃されて表になっている間の戦闘 {w,A,D}。【転身】がここの A・D を入れ替える */
+let BT=null;
 async function doAttack(w,A,D){
   const o=other(w);if(!alive(A))return;
   A.done=(A.done||0)+1;A.atkT=S.turn;fx[A.c.id]='atk';
@@ -1006,8 +1019,8 @@ async function doAttack(w,A,D){
   D=x.D;
   if(D&&!alive(D)){log('攻撃対象がいなくなった');render();return}
   const wasDown=!!(D&&D.down);
+  if(D&&D.down){BT=x;let fr;try{fr=await flip(ctl(D),D,x)}finally{BT=null}if(S.over)return;A=x.A;D=x.D;if(fr.stop){await sweep();render();return}if(!alive(A)){await sweep();return}if(!alive(D)){log('攻撃対象がいなくなった');render();return}}
   const oD=D?ctl(D):o;/* 守る側。【身代わり】では攻撃側と同じになる */
-  if(D&&D.down){const fr=await flip(oD,D,x);if(S.over)return;if(fr.stop){await sweep();render();return}if(!alive(A)){await sweep();return}if(!alive(D)){log('攻撃対象がいなくなった');render();return}if(ctl(A)!==w||ctl(D)!==oD){log('コントロールが入れ替わったので、戦闘は行わない');render();return}}
   if(!D){
     const d=directDmg(w,A);log(`${nm(A.c)}の直接攻撃:${NAME[o]}に${d}ダメージ`);damage(o,d);
     if(has(A,'thief')&&d>0)thief(o,tname(A,'thief'));render();await wait(300);return;
