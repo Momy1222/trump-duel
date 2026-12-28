@@ -23,6 +23,7 @@ rep("function ev(k,o={}){if(SIM)return;","function ev(k,o={}){return;");
 rep("return !sok(w,c)&&!!f&&f(ctx)})","return !sok(w,c)&&!!f&&(f(ctx)||(A.spAny&&!SIM&&c.n!==4&&!((c.n===2||c.n===13)&&mv>=fv)&&(c.n!==10||fv>0)))})");
 rep("async function doAct(w,a){","async function doAct(w,a){if(!SIM)H.act(w,a,'xavf'.includes(a[0])?0:(S[w].hand.find(c=>c.id===a[1])||{}).n);");
 rep("  const r=(await DEF(t).trap.run(o,x,tr))||{};","  if(!SIM)H.act(o,['r'],KEY(t));const r=(await DEF(t).trap.run(o,x,tr))||{};");
+rep("if(P.trap.length<MAXT)add(['t'","if(P.trap.length<MAXT&&!AIS[w].noSet)add(['t'");
 rep("async function ai(w){",`async function aiRnd(w){const ok=()=>!S.over&&!domed(w);busy=true;await wait(0);for(let i=0;i<9;i++){if(!ok()){busy=false;return}const cs=aiCands(w,5).filter(c=>c.a);if(!cs.length||Math.random()<.12)break;await doAct(w,cs[Math.floor(Math.random()*cs.length)].a)}busy=false;if(!ok())return;endTurn()}
 async function ai(w){if(MIXP&&Math.random()<MIXP)return aiRnd(w);`);
 rep("const {b,L}=EVL;","const {b,L}=SIM.A.EVX||EVL;");
