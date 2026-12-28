@@ -270,8 +270,9 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 <li>自分のターンは1枚引き、手札と場のモンスターを好きな順に使って「ターン終了」。先攻の1ターン目はドローも攻撃もなし。</li>
 <li>どのカードも<b>召喚・魔法・罠</b>のどれかとして使える。効果は数字ごとに決まっていて、同じ効果は1つもない(下の一覧)。</li>
 <li>召喚は1ターン1回、場は最大3体。J・Qは1体、Kは2体を生贄にして出す。効果による<b>特殊召喚</b>は回数制限なし・生贄不要。ただし絵札(J・Q・K)は特殊召喚できない。そのターンに攻撃したモンスターは生贄にできない。</li>
-<li>モンスターの「召喚時」効果は通常の召喚のときだけ発動。召喚に対して罠で破壊されたり場を離れたりしても、召喚時効果(EX召喚時効果も)は使える。使えないのは召喚を<b>無効</b>にされた時だけ。無効にされたモンスターは、効果耐性や「破壊されない」効果があっても破壊される。</li>
+<li>モンスターの「召喚時」効果は通常の召喚のときだけ発動。召喚に対して罠で破壊されたり場を離れたりしても、召喚時効果(EX召喚時効果も)は使える。使えないのは召喚を<b>無効</b>にされた時だけ。無効にするのは【王の裁き】と【落とし穴】。無効にされたモンスターは、効果耐性や「破壊されない」効果があっても破壊される。</li>
 <li>罠は最大2枚伏せられ、書かれたタイミング(相手の攻撃時・召喚時・魔法時)に使うか選べる。上の「罠の確認」で聞かれ方を選べる。<b>毎回確認する</b>=罠を伏せていれば、使える罠がなくても相手の攻撃・召喚・魔法のたびに聞かれる(聞かれたかどうかで罠の種類を読まれないため)。<b>発動できる時だけ</b>=使える罠がある時だけ。<b>確認しない</b>=聞かれず、罠は使わない。罠を伏せていない時は聞かれない。</li>
+<li>3・4・7・8・9の罠は、伏せたまま<b>相手の効果で破壊</b>された時にも効果がある(使うかは選べる。「罠の確認」の設定に関係なく聞かれる)。複数枚が同時に破壊されたら、それぞれ使える。自分の効果で破壊された時、除外された時、手札や山札に戻された時、使って墓地へ行った時は発動しない。【罠封じ】で罠を使えない間も発動できない。</li>
 <li>攻撃は自分のモンスターを選んでから攻撃先を選ぶ。攻撃力が高い方が勝ち、負けた側は破壊され差分のダメージ。同じなら両方破壊。相手の場が空なら直接攻撃。</li>
 <li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。攻撃先を選ぶと、相手のカードに「有利 8→11」(自分が+3)や「不利 相手9→12」(相手が+3)が出る。ログの上に相性の輪と説明がある。</li>
 <li>場のカードをタップすると効果を確認できる(相手の伏せカードは中身不明)。名札の「墓地」で両者の墓地を見られる。</li>
@@ -341,11 +342,12 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
    mon  =召喚 {name,text, tag=場で表示する短い名前, traits=場にいる間の性質(EXにも引き継ぐ), on=召喚時, dies=戦闘で破壊された時}
    face =裏側 {name,text, flip=表になった時, dead=裏側のまま効果で破壊された時, own=自分で表にした時だけ flip を使う(攻撃されて表になった時は発動しない)}
    spell=魔法 {name,text, ok=使えない理由を返す(使えるなら''), run=効果, noCounter=無効にされない}
-   trap =罠   {name,text, when=使える場面('atk'=攻撃時 / 'sum'=召喚時 / 'spl'=魔法時), ok=使える状況か, run=効果}
+   trap =罠   {name,text, when=使える場面('atk'=攻撃時 / 'sum'=召喚時 / 'spl'=魔法時), ok=使える状況か, run=効果,
+               dead=伏せたまま相手の効果で破壊された時(任意), deadOk=その効果でできることがあるか}
    ex   =EX   {name,text, traits=追加の性質, on=EX召喚時, kill=戦闘で相手モンスターを破壊した時}
    ai   =CPUの考え方 {ev=召喚の加点, fv=裏側の加点, tp=罠として伏せる優先度(5未満は伏せない),
                      spell=魔法として使うか, flip=裏側から表にするか, sum=召喚の点の補正,
-                     trap={atk,sum,spl}=罠を使う優先度(大きいほど優先・0は使わない),
+                     trap={atk,sum,spl}=罠を使う優先度(大きいほど優先・0は使わない), dead=罠の破壊時効果を使うか(省略時は使う),
                      stop=相手が使った時に罠で止めたい魔法, steal=【横取り】で奪いたい魔法}
    traits の種類:
      direct=相手の場にモンスターがいても直接攻撃 / attacks=1ターンの攻撃回数 / noDirect2=2回目以降は直接攻撃できない
@@ -395,10 +397,12 @@ const CARDS={
     flip:async(w,me,x)=>{thief(other(w),'盗人の罠');thief(other(w),'盗人の罠');if(x){log('盗人の罠:攻撃を無効にした');return{stop:true}}}},
   spell:{name:'検問',text:'相手の手札を確認し、その中から1枚を選んで捨てさせる',
     ok:w=>S[other(w)].hand.length?'':'相手の手札がない',
-    run:async w=>{const o=other(w),it=await pick(w,'検問:相手の手札から捨てさせるカードを選んでください',S[o].hand.map(c=>({c})),i=>val(i.c));if(!it)return;take(S[o].hand,it.c.id);S[it.c.o].grave.push(it.c);log(`検問:${NAME[o]}の手札の${nm(it.c)}を捨てさせた`);render()}},
-  trap:{name:'門前払い',text:'相手の攻撃時:攻撃モンスターを持ち主の手札に戻す',when:['atk'],
+    run:async w=>{await inspect(w,'検問')}},
+  trap:{name:'門前払い',text:'相手の攻撃時:攻撃モンスターを持ち主の手札に戻す。相手の効果で破壊された時:相手モンスター1体を持ち主の手札に戻す。その後、相手の手札を確認し、1枚選んで捨てさせる',when:['atk'],
     ok:(o,x)=>!immune(x.A,o)&&canT(o,x.A),
-    run:async(o,x)=>{off(x.A);if(x.A.c.ex){toGrave(x.A);log(`門前払い:${nm(x.A.c)}は場を離れ、重なっていたカードは墓地へ`)}else{S[x.A.c.o].hand.push(x.A.c);log(`門前払い:${nm(x.A.c)}を持ち主の手札に戻した`)}return{stop:true}}},
+    run:async(o,x)=>{off(x.A);if(x.A.c.ex){toGrave(x.A);log(`門前払い:${nm(x.A.c)}は場を離れ、重なっていたカードは墓地へ`)}else{S[x.A.c.o].hand.push(x.A.c);log(`門前払い:${nm(x.A.c)}を持ち主の手札に戻した`)}return{stop:true}},
+    deadOk:w=>foeG(w).length+S[other(w)].hand.length>0,
+    dead:async w=>{const it=await pick(w,'門前払い:手札に戻す相手モンスターを選んでください',foeG(w).map(m=>({c:m.c,m})),i=>atkv(i.m));if(it){bounce(it.m,'門前払い');render()}await inspect(w,'門前払い')}},
   ex:{name:'大盗賊',text:'【盗賊】に加え、EX召喚時、相手の手札をランダムに2枚捨てさせる',
     on:async w=>{thief(other(w),'大盗賊');thief(other(w),'大盗賊')}},
   ai:{ev:1,fv:4,tp:6,stop:1,steal:1,
@@ -414,21 +418,23 @@ const CARDS={
   spell:{name:'回収者',text:'自分の墓地からカードを1枚選んで手札に戻す。この効果で手札に戻したカードは、このターン魔法として使用できない',
     ok:w=>S[w].grave.length?'':'墓地にカードがない',
     run:async w=>{const g=S[w].grave;const x=await pick(w,'回収者:墓地から手札に戻すカードを選んでください',g.map(c=>({c})),i=>val(i.c));if(x){take(g,x.c.id);S[w].hand.push(x.c);if(w==='p')fx[x.c.id]='in';banSpell(x.c);log(`回収者:${NAME[w]}が墓地の${nm(x.c)}を手札に戻した(このターン魔法には使えない)`)}}},
-  trap:{name:'呼び戻し',text:'相手の攻撃時:自分の墓地から数字10以下を1枚特殊召喚し、攻撃対象をそれに変える',when:['atk'],
-    ok:o=>S[o].mon.length<MAXM&&S[o].grave.some(c=>c.n<=10),
-    run:async(o,x)=>{const it=await pick(o,'呼び戻し:墓地から特殊召喚するカードを選んでください',S[o].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n);if(!it)return;take(S[o].grave,it.c.id);const m=await ssum(o,it.c);if(m)x.D=m;else return{stop:true}}},
+  trap:{name:'呼び戻し',text:'相手の攻撃時:攻撃を無効にし、自分の墓地からカードを1枚まで選んで手札に加える。相手の効果で破壊された時:自分の墓地からカードを2枚まで選んで手札に加える',when:['atk'],
+    ok:()=>true,
+    run:async o=>{log('呼び戻し:攻撃を無効にした');await recall(o,'呼び戻し',1);return{stop:true}},
+    deadOk:w=>S[w].grave.length>0,
+    dead:async w=>{await recall(w,'呼び戻し',2)}},
   ex:{name:'死霊の司祭',text:'EX召喚時、自分の墓地から数字10以下を2枚まで特殊召喚',
     on:async w=>{for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`死霊の司祭:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
-  ai:{ev:2,fv:6,tp:3,
+  ai:{ev:2,fv:6,tp:6,
     spell:({A,ph,P,O})=>P.grave.some(c=>val(c)>=9)&&!(ph===1&&A.g4n&&O.grave.length>=A.g4n&&!S.summoned&&P.mon.length<MAXM),
     flip:({o,P})=>P.grave.length+S[o].grave.length>=2,
     sum:({o,P,A})=>(P.grave.length?0:-2)+(A.g4n&&S[o].grave.length>=A.g4n?A.g4b:0),
-    trap:{atk:({o,av})=>S[o].grave.some(c=>c.n<=10&&c.n>av)?4:0}}},
+    trap:{atk:({av})=>av>=5?4:0.5}}},
 5:{val:7,
   mon:{name:'工作兵',text:'召喚時、相手の伏せカード1枚を破壊',
-    on:async w=>{const o=other(w),t=trapG(w).length?S[o].trap.shift():null;if(t){S[t.o].grave.push(t);log(`工作兵:${NAME[o]}の伏せカード${nm(t)}を破壊`)}}},
+    on:async w=>{const o=other(w),t=trapG(w)[0];if(t){const q=dropTraps(o,[t]);log(`工作兵:${NAME[o]}の伏せカード${nm(t)}を破壊`);await trapDead(w,q)}}},
   face:{name:'工兵の罠',text:'相手の伏せカードをすべて破壊し、カードを1枚引く。攻撃されて表になった時は、その攻撃を無効にする',
-    flip:async(w,me,x)=>{const o=other(w),ts=S[o].trap;S[o].trap=[];ts.forEach(t=>S[t.o].grave.push(t));log(`工兵の罠:${NAME[o]}の伏せカード${ts.length}枚を破壊`);log(`工兵の罠:${NAME[w]}が${draws(w,1)}枚引いた`);if(x){log('工兵の罠:攻撃を無効にした');return{stop:true}}}},
+    flip:async(w,me,x)=>{const o=other(w),k=S[o].trap.length,q=dropTraps(o);log(`工兵の罠:${NAME[o]}の伏せカード${k}枚を破壊`);log(`工兵の罠:${NAME[w]}が${draws(w,1)}枚引いた`);await trapDead(w,q);if(x){log('工兵の罠:攻撃を無効にした');return{stop:true}}}},
   spell:{name:'雷撃',text:'相手の表側モンスター1体を選んで破壊する。逆境なら、表側・裏側を問わず相手モンスターを2体まで選んで破壊する',
     ok:w=>foeK(w).some(m=>adv(w)||!m.down)?'':'対象がいない',
     run:async w=>{const ad=adv(w),n=ad?2:1;for(let k=0;k<n;k++){const it=await pick(w,`雷撃:破壊する相手モンスターを選んでください(${k+1}/${n})`,foeK(w).filter(m=>ad||!m.down).map(m=>({c:m.c,m})),i=>atkv(i.m),k>0);if(!it)break;ek(it.m);log(`雷撃${n>1?'(逆境)':''}:${nm(it.c)}を破壊`);await boom()}}},
@@ -436,7 +442,7 @@ const CARDS={
     ok:()=>true,
     run:async(o,x)=>{log(`反射鏡:${NAME[x.w]}に${atkv(x.A)}ダメージ`);damage(x.w,atkv(x.A));return{stop:true}}},
   ex:{name:'破壊工兵団',text:'EX召喚時、相手の伏せカードをすべて破壊し、相手モンスター1体を破壊',
-    on:async w=>{const o=other(w),ts=S[o].trap;S[o].trap=[];ts.forEach(t=>S[t.o].grave.push(t));if(ts.length)log(`破壊工兵団:${NAME[o]}の伏せカード(${ts.map(nm).join('、')})を破壊`);const it=await pick(w,'破壊工兵団:破壊する相手モンスターを選んでください',foeK(w).map(m=>({c:m.c,m})),i=>atkv(i.m));if(it){ek(it.m);log(`破壊工兵団:${nm(it.c)}を破壊`);await boom()}}},
+    on:async w=>{const o=other(w),ts=S[o].trap.slice(),q=dropTraps(o);if(ts.length)log(`破壊工兵団:${NAME[o]}の伏せカード(${ts.map(nm).join('、')})を破壊`);await trapDead(w,q);const it=await pick(w,'破壊工兵団:破壊する相手モンスターを選んでください',foeK(w).map(m=>({c:m.c,m})),i=>atkv(i.m));if(it){ek(it.m);log(`破壊工兵団:${nm(it.c)}を破壊`);await boom()}}},
   ai:{ev:2,fv:7,tp:9,stop:1,steal:1,
     spell:({A,ft,beat})=>ft.some(m=>!beat(m)&&atkv(m)>=A.sp5),
     flip:({o})=>S[o].trap.length>=2,
@@ -461,54 +467,62 @@ const CARDS={
     flip:({w,P})=>foeT(w).length>0&&P.grave.length>=3,
     trap:{sum:({x})=>x.m.c.n>=9?3:0}}},
 7:{val:6,
-  mon:{name:'七転八起',text:'戦闘で破壊された時、山札から数字7を1枚特殊召喚',
-    dies:async x=>{if(S.over||S[x].mon.length>=MAXM)return;const it=await pick(x,'七転八起:山札から特殊召喚する7を選んでください',S[x].deck.filter(c=>c.n===7).map(c=>({c})),()=>0);if(!it){log(`七転八起:${NAME[x]}の山札に7がない`);return}take(S[x].deck,it.c.id);log(`七転八起:${NAME[x]}が山札から${nm(it.c)}を特殊召喚`);await ssum(x,it.c)}},
+  mon:{name:'運試し',text:'召喚時、山札の一番上のカードを特殊召喚する(絵札・ジョーカーか、場が満杯なら手札に加える)',
+    on:async w=>{const P=S[w],c=P.deck.pop();if(!c){log(`運試し:${NAME[w]}の山札がない`);return}if(DEF(c).pic||c.jk||P.mon.length>=MAXM){P.hand.push(c);if(w==='p')fx[c.id]='in';log(`運試し:山札の一番上は${nm(c)}。${DEF(c).pic?'絵札':c.jk?'ジョーカー':'場が満杯'}なので手札に加えた`);render();return}log(`運試し:山札の一番上は${nm(c)}`);await ssum(w,c)}},
   face:{name:'ラッキーセブン',text:'表になった時、カードを1枚引く。裏側のまま効果で破壊された時、山札の一番上をめくって手札に加える。絵札ならもう一度繰り返す(最大3回)。7ならさらにカードを3枚引いて終了する',
     flip:async w=>{log(`ラッキーセブン:${NAME[w]}が${draws(w,1)}枚引いた`)},
-    dead:async w=>{const P=S[w];for(let k=0;k<3;k++){const c=P.deck.pop();if(!c)break;P.hand.push(c);if(w==='p')fx[c.id]='in';const s7=c.n===7,go=!!DEF(c).pic&&k<2;log(`ラッキーセブン:${nm(c)}${s7?'!':'。'}手札に加え${go?'てもう一度めくる':s7?'た':'て終わり'}`);if(s7)log(`ラッキーセブン:7をめくったので${NAME[w]}がさらに${draws(w,3)}枚引いた`);if(!go)break}}},
+    dead:async w=>{await lucky(w,'ラッキーセブン')}},
   spell:{name:'三択',text:'山札の上3枚から1枚を手札に加え、残りを墓地へ。逆境なら2枚手札に加え、ライフを7回復',
     ok:w=>S[w].deck.length?'':'山札がない',
     run:async w=>{const P=S[w],top=P.deck.splice(-3),ad=adv(w),n=ad?2:1,got=[];for(let k=0;k<n&&got.length<top.length;k++){const it=await pick(w,`三択:手札に加えるカードを選んでください(${k+1}/${n}。残りは墓地へ)`,top.filter(c=>!got.includes(c)).map(c=>({c})),i=>val(i.c));if(!it)break;got.push(it.c)}top.forEach(c=>{if(got.includes(c)){P.hand.push(c);if(w==='p')fx[c.id]='in'}else S[c.o].grave.push(c)});log(`三択${ad?'(逆境)':''}:${NAME[w]}が${got.map(nm).join('と')||'なし'}を手札に加え、${top.length-got.length}枚を墓地へ`);if(ad)log(`三択(逆境):${NAME[w]}のライフが${heal(w,7)}回復`)}},
-  trap:{name:'大津波',text:'相手の召喚時:場のモンスターをすべて破壊',when:['sum'],
+  trap:{name:'大津波',text:'相手の召喚時:場のモンスターをすべて破壊。相手の効果で破壊された時:山札の一番上をめくって手札に加える。絵札ならもう一度繰り返す(最大3回)。7ならさらにカードを3枚引いて終了する',when:['sum'],
     ok:()=>true,
-    run:async o=>{for(const w of ['p','c'])S[w].mon.forEach(m=>{if(!immune(m,o))ek(m)});log('大津波:場のモンスターをすべて破壊');await boom()}},
+    run:async o=>{for(const w of ['p','c'])S[w].mon.forEach(m=>{if(!immune(m,o))ek(m)});log('大津波:場のモンスターをすべて破壊');await boom()},
+    deadOk:w=>S[w].deck.length>0,
+    dead:async w=>{await lucky(w,'大津波')}},
   ex:{name:'英雄',text:'戦闘で相手モンスターを破壊するたび、カードを1枚引き、相手に3ダメージ',
     kill:(w,o)=>{draws(w,1);log(`英雄:${NAME[w]}が1枚引き、${NAME[o]}に3ダメージ`);damage(o,3)}},
-  ai:{ev:2,fv:10,tp:4,
+  ai:{ev:3,fv:10,tp:4,
     spell:({H})=>H.length<=4,
     flip:()=>true,
-    trap:{sum:({w,o})=>{const th=live(w).reduce((s,m)=>s+(immune(m,o)?0:atkv(m)),0),mv=live(o).reduce((s,m)=>s+atkv(m),0);return th>=mv+6?1:0}}}},
+    trap:{sum:({w,o})=>{const th=live(w).reduce((s,m)=>s+(immune(m,o)?0:atkv(m)),0),mv=live(o).reduce((s,m)=>s+atkv(m),0);return th>=mv+6?1:0},dead:({P})=>P.deck.length>=6}}},
 8:{val:7,
   mon:{name:'奇襲',text:'相手の場にモンスターがいても直接攻撃できる',tag:'奇襲',traits:{direct:1}},
   face:{name:'一斉帰還',text:'相手モンスターを2体まで持ち主の山札の一番下に戻す(攻撃されて表になった時は、1体目は攻撃モンスター)',
     flip:async(w,me,x)=>{let k=0;const a=atkT(w,x);if(a){bounce(a,'一斉帰還',true);k=1;render()}for(;k<2;k++){const it=await pick(w,`一斉帰還:山札の一番下に戻す相手モンスターを選んでください(${k+1}/2)`,foeG(w).map(m=>({c:m.c,m})),i=>atkv(i.m),true);if(!it)break;bounce(it.m,'一斉帰還',true);render()}}},
   spell:{name:'一掃の風',text:'相手の伏せカードをすべて破壊',
     ok:w=>S[other(w)].trap.length?'':'相手の伏せカードがない',
-    run:async w=>{const o=other(w),ts=S[o].trap;S[o].trap=[];ts.forEach(t=>S[t.o].grave.push(t));log(`一掃の風:${NAME[o]}の伏せカード(${ts.map(nm).join('、')})を破壊`)}},
-  trap:{name:'迎撃装甲',text:'相手の攻撃時:攻撃モンスターを破壊',when:['atk'],
+    run:async w=>{const o=other(w),ts=S[o].trap.slice(),q=dropTraps(o);log(`一掃の風:${NAME[o]}の伏せカード(${ts.map(nm).join('、')})を破壊`);await trapDead(w,q)}},
+  trap:{name:'迎撃装甲',text:'相手の攻撃時:攻撃モンスターを破壊。相手の効果で破壊された時:相手の場のカードを2枚まで選び、持ち主の山札の一番下に戻す',when:['atk'],
     ok:(o,x)=>!immune(x.A,o)&&canT(o,x.A),
-    run:async(o,x)=>{ek(x.A);log(`迎撃装甲:${nm(x.A.c)}を破壊`);await boom();return{stop:true}}},
+    run:async(o,x)=>{ek(x.A);log(`迎撃装甲:${nm(x.A.c)}を破壊`);await boom();return{stop:true}},
+    deadOk:w=>foeG(w).length+trapG(w).length>0,
+    dead:async w=>{const o=other(w);for(let k=0;k<2;k++){
+      const it=await pick(w,`迎撃装甲:山札の一番下に戻す相手の場のカードを選んでください(${k+1}/2)`,[...foeG(w).map(m=>({c:m.c,m})),...trapG(w).map(t=>({c:t,trap:true,hide:'伏せカード'}))],i=>i.trap?5:atkv(i.m),'選ばない');if(!it)break;
+      if(it.trap){S[o].trap.splice(S[o].trap.indexOf(it.c),1);S[it.c.o].deck.unshift(it.c);log(`迎撃装甲:${NAME[o]}の伏せカード1枚を持ち主の山札の一番下に戻した`)}else bounce(it.m,'迎撃装甲',true);render()}}},
   ex:{name:'影の暗殺者',text:'【奇襲】に加え、相手の効果の対象にならず、このカードの攻撃には相手は罠を使えない',traits:{untargetable:1,noTrapOnAtk:1}},
   ai:{ev:2,fv:6,tp:8,stop:1,steal:1,
     spell:({A,w,O})=>O.trap.length>=2||(A.sp8<2&&O.trap.length>=1&&live(w).length>=1),
     flip:({w})=>foeT(w).length>0,
     trap:{atk:()=>8}}},
 9:{val:7,
-  mon:{name:'運試し',text:'召喚時、山札の一番上のカードを特殊召喚する(絵札か場が満杯なら手札に加える)',
-    on:async w=>{const P=S[w],c=P.deck.pop();if(!c){log(`運試し:${NAME[w]}の山札がない`);return}if(c.n>=11||P.mon.length>=MAXM){P.hand.push(c);if(w==='p')fx[c.id]='in';log(`運試し:山札の一番上は${nm(c)}。${c.n>=11?'絵札':'場が満杯'}なので手札に加えた`);render();return}log(`運試し:山札の一番上は${nm(c)}`);await ssum(w,c)}},
+  mon:{name:'援軍',text:'戦闘で破壊された時、山札から数字9を1枚特殊召喚',
+    dies:async x=>{if(S.over||S[x].mon.length>=MAXM)return;const it=await pick(x,'援軍:山札から特殊召喚する9を選んでください',S[x].deck.filter(c=>c.n===9).map(c=>({c})),()=>0);if(!it){log(`援軍:${NAME[x]}の山札に9がない`);return}take(S[x].deck,it.c.id);log(`援軍:${NAME[x]}が山札から${nm(it.c)}を特殊召喚`);await ssum(x,it.c)}},
   face:{name:'噛みつき',text:'相手の場のカード1枚を選んで破壊(攻撃されて表になった時は攻撃モンスターを破壊)',
     flip:async(w,me,x)=>{const a=atkT(w,x);if(a){ek(a);log(`噛みつき:${nm(a.c)}を破壊`);await boom();return}await smash(w,'噛みつき',1)}},
   spell:{name:'出撃',text:'手札から数字6以下を2枚まで特殊召喚する。その後、カードを1枚引く',
     ok:w=>S[w].mon.length>=MAXM?'場が満杯':S[w].hand.some(c=>c.n<=6)?'':'手札に数字6以下がない',
     run:async w=>{for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`出撃:手札から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].hand.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(live(w).some(m=>!m.c.ex&&m.c.n===i.c.n)?5:0),k>0);if(!it)break;take(S[w].hand,it.c.id);await ssum(w,it.c)}if(!S.over)log(`出撃:${NAME[w]}が${draws(w,1)}枚引いた`)}},
-  trap:{name:'落とし穴',text:'相手の召喚時:数字6以上なら、そのモンスターを破壊',when:['sum'],
-    ok:(o,x)=>x.m.c.n>=6&&!immune(x.m,o)&&canT(o,x.m),
-    run:async(o,x)=>{ek(x.m);log(`落とし穴:${nm(x.m.c)}を破壊`);await boom()}},
+  trap:{name:'落とし穴',text:'相手の召喚時:数字6以上なら、その召喚を無効にして破壊。相手の効果で破壊された時:相手モンスターを1体まで選んで破壊し、カードを1枚引く',when:['sum'],
+    ok:(o,x)=>x.m.c.n>=6&&canT(o,x.m),
+    run:async(o,x)=>{x.m.dying=true;log(`落とし穴:${nm(x.m.c)}の召喚を無効にして破壊`);await boom();return{stop:true}},
+    deadOk:w=>foeK(w).length+S[w].deck.length>0,
+    dead:async w=>{const it=await pick(w,'落とし穴:破壊する相手モンスターを選んでください',foeK(w).map(m=>({c:m.c,m})),i=>atkv(i.m),'破壊しない');if(it){ek(it.m);log(`落とし穴:${nm(it.c)}を破壊`);await boom()}if(!S.over)log(`落とし穴:${NAME[w]}が${draws(w,1)}枚引いた`)}},
   ex:{name:'不壊の双璧',text:'戦闘でも効果でも破壊されない',traits:{unbreakable:1}},
-  ai:{ev:3,fv:4,tp:6,
+  ai:{ev:2,fv:4,tp:8,
     spell:({A,w,P,H})=>A.sortie?sortieOK(w):P.mon.length<=1&&H.filter(c=>c.n<=6).length>=2&&(S.summoned||H.filter(c=>c.n<=6).length>=3),
     flip:({w,o})=>foeT(w).length+S[o].trap.length>0,
-    trap:{sum:({x})=>x.m.c.n>=8?2:0}}},
+    trap:{sum:({x})=>x.m.c.n>=8?5:0,dead:({w,P})=>foeK(w).length>0||P.deck.length>=4}}},
 10:{val:7,
   mon:{name:'鉄壁',text:'場にいる限り、相手はこのカード以外を攻撃できない',tag:'鉄壁',traits:{taunt:1}},
   face:{name:'反撃の構え',text:'表になった時、このカードの攻撃力が自分の墓地の枚数だけ上がる(最大+5)。この効果は次の自分のターンの終了時まで持続する',
@@ -516,11 +530,11 @@ const CARDS={
   spell:{name:'封鎖結界',text:'相手は次の1回の相手ターン中、攻撃できない。逆境なら、次の2回の相手ターン中、攻撃できない',
     ok:()=>'',
     run:async w=>{const o=other(w),ad=adv(w);S.noAtk[o]=Math.max(S.noAtk[o],S.turn+(S.cur===o?0:1)+(ad?2:0));log(`封鎖結界${ad?'(逆境)':''}:${NAME[o]}は次の${ad?2:1}回のターン攻撃できない`)}},
-  trap:{name:'威圧',text:'相手の攻撃時:攻撃を無効にし、このターン相手はもう攻撃できない',when:['atk'],
+  trap:{name:'威圧',text:'相手の攻撃時:攻撃を無効にし、このターン相手はもう攻撃できない。その後、カードを1枚引く',when:['atk'],
     ok:()=>true,
-    run:async(o,x)=>{S.noAtk[x.w]=Math.max(S.noAtk[x.w],S.turn);log(`威圧:このターン${NAME[x.w]}はもう攻撃できない`);return{stop:true}}},
+    run:async(o,x)=>{S.noAtk[x.w]=Math.max(S.noAtk[x.w],S.turn);log(`威圧:このターン${NAME[x.w]}はもう攻撃できない`);log(`威圧:${NAME[o]}が${draws(o,1)}枚引いた`);return{stop:true}}},
   ex:{name:'城塞',text:'【鉄壁】に加え、自分が受ける戦闘ダメージは0になる。効果では破壊されず、相手は自分の他のカードを効果の対象にできない',traits:{noBattleDmg:1,effProof:1,guard:1}},
-  ai:{ev:2,fv:8,tp:4,steal:1,
+  ai:{ev:2,fv:8,tp:6,steal:1,
     spell:({A,P,O,fv,mv})=>fv>=(A.sp10f??10)&&fv>mv&&(P.lp<=O.lp||P.lp<=(A.sp10lp??25)),
     flip:({P})=>P.grave.length>=3,
     trap:{atk:({av})=>av>=6?1:0}}},
@@ -549,23 +563,23 @@ const CARDS={
   spell:{name:'女王の雷',text:'相手のモンスターをすべて破壊する。逆境で、この効果によって1体以上破壊した場合、カードを1枚引く',
     ok:w=>foeT(w).length?'':'対象がいない',
     run:async w=>{const ad=adv(w),ts=foeT(w).filter(m=>!eprot(m));ts.forEach(ek);log(`女王の雷:相手モンスター${ts.length}体を破壊`);await boom();if(S.over||!ad||!ts.length)return;const k=draws(w,1);if(k)log(`女王の雷(逆境):${NAME[w]}が${k}枚引いた`)}},
-  trap:{name:'女王の逆鱗',text:'相手の攻撃時:相手の場のモンスターをすべて破壊',when:['atk'],
+  trap:{name:'女王の逆鱗',text:'相手の攻撃時:攻撃を無効にし、相手の場のモンスターをすべて破壊',when:['atk'],
     ok:()=>true,
-    run:async(o,x)=>{S[x.w].mon.forEach(m=>{if(!immune(m,o))ek(m)});log(`女王の逆鱗:${NAME[x.w]}のモンスターをすべて破壊`);await boom();return{stop:!alive(x.A)}}},
+    run:async(o,x)=>{S[x.w].mon.forEach(m=>{if(!immune(m,o))ek(m)});log(`女王の逆鱗:攻撃を無効にし、${NAME[x.w]}のモンスターをすべて破壊`);await boom();return{stop:true}}},
   ex:{name:'女帝',text:'効果耐性。EX召喚時、相手の場のカードをすべて破壊',traits:{immune:1},
-    on:async w=>{const o=other(w);foeT(w).forEach(ek);const ts=S[o].trap;S[o].trap=[];ts.forEach(t=>S[t.o].grave.push(t));log(`女帝:${NAME[o]}の場のカードを破壊`);await boom()}},
+    on:async w=>{const o=other(w);foeT(w).forEach(ek);const q=dropTraps(o);log(`女帝:${NAME[o]}の場のカードを破壊`);await boom();await trapDead(w,q)}},
   ai:{ev:8,fv:11,tp:3,stop:1,steal:1,
     spell:({A,ft,canFace})=>ft.length>=(A.q12??2)||(ft.length>=1&&!canFace),
     flip:()=>true,
-    trap:{atk:({o,w,A})=>live(w).filter(m=>!immune(m,o)).length>=2?9:!immune(A,o)?7:0}}},
+    trap:{atk:({o,w,A})=>live(w).filter(m=>!immune(m,o)).length>=2?9:!immune(A,o)?7:1}}},
 13:{label:'K',need:2,pic:1,val:10,
   mon:{name:'王の威光',text:'相性無視・効果耐性。1ターンに2回攻撃できる(2回目は相手への直接攻撃はできない)',tag:'王',traits:{noAff:1,immune:1,attacks:2,noDirect2:1}},
   face:{name:'王の号令',text:'相手の場のカードをすべて持ち主の山札の一番下に戻す。裏側のまま破壊された時:このカードを自分の場に特殊召喚し、相手の場のカードをすべて破壊',
     flip:async w=>{const o=other(w);for(const m of foeT(w)){off(m);if(m.c.ex)toGrave(m);else S[m.c.o].deck.unshift(m.c)}const ts=S[o].trap;S[o].trap=[];ts.forEach(t=>S[t.o].deck.unshift(t));log(`王の号令:${NAME[o]}の場のカードをすべて山札の一番下に戻した`)},
-    dead:async(w,c)=>{const o=other(w);if(S[c.o].grave.includes(c)&&S[w].mon.length<MAXM){take(S[c.o].grave,c.id);await ssum(w,c)}if(S.over)return;foeT(w).forEach(ek);const ts=S[o].trap;S[o].trap=[];ts.forEach(t=>S[t.o].grave.push(t));log(`王の号令:${NAME[o]}の場のカードをすべて破壊`);await boom()}},
+    dead:async(w,c)=>{const o=other(w);if(S[c.o].grave.includes(c)&&S[w].mon.length<MAXM){take(S[c.o].grave,c.id);await ssum(w,c)}if(S.over)return;foeT(w).forEach(ek);const q=dropTraps(o);log(`王の号令:${NAME[o]}の場のカードをすべて破壊`);await boom();await trapDead(w,q)}},
   spell:{name:'王の鉄槌',text:'お互いの場のカードをすべて破壊し、破壊した相手のカード1枚につき3ダメージを与える。逆境なら、その後、カードを1枚引く',
     ok:()=>S.p.mon.length+S.c.mon.length+S.p.trap.length+S.c.trap.length?'':'対象がない',
-    run:async w=>{const o=other(w),ad=adv(w);let n=0;for(const x of ['p','c']){S[x].mon.forEach(m=>{if(!immune(m,w)&&!eprot(m)){m.dying=true;if(x===o)n++}});if(x===o)n+=S[x].trap.length;S[x].trap.forEach(t=>S[t.o].grave.push(t));S[x].trap=[]}log(`王の鉄槌:場のカードを破壊し、${NAME[o]}に${n*3}ダメージ`);damage(o,n*3);await boom();if(!S.over&&ad){const k=draws(w,1);log(`王の鉄槌(逆境):${NAME[w]}が${k}枚引いた`)}}},
+    run:async w=>{const o=other(w),ad=adv(w);let n=0;const q=[];for(const x of ['p','c']){S[x].mon.forEach(m=>{if(!immune(m,w)&&!eprot(m)){m.dying=true;if(x===o)n++}});if(x===o)n+=S[x].trap.length;q.push(...dropTraps(x))}log(`王の鉄槌:場のカードを破壊し、${NAME[o]}に${n*3}ダメージ`);damage(o,n*3);await boom();await trapDead(w,q);if(!S.over&&ad){const k=draws(w,1);log(`王の鉄槌(逆境):${NAME[w]}が${k}枚引いた`)}}},
   trap:{name:'王の裁き',text:'相手の召喚時・魔法時:それを無効にして破壊',when:['sum','spl'],
     ok:(o,x)=>!x.m||canT(o,x.m),
     run:async(o,x,tr)=>{if(tr==='sum'){x.m.dying=true;log(`王の裁き:${nm(x.m.c)}を無効にして破壊`);await boom()}else log(`王の裁き:${nm(x.c)}を無効にして破壊`);return{stop:true}}},
@@ -802,6 +816,21 @@ async function tgt(w,x,me,title){
   return it?it.m:null;
 }
 function bounce(m,tag,bottom){const name=nmv(m);off(m);if(m.c.ex){toGrave(m);log(`${tag}:${name}は場を離れ、重なっていたカードは墓地へ`)}else if(bottom){S[m.c.o].deck.unshift(m.c);log(`${tag}:${name}を持ち主の山札の一番下に戻した`)}else{S[m.c.o].hand.push(m.c);log(`${tag}:${name}を持ち主の手札に戻した`)}}
+/* 相手の手札を確認し、1枚選んで捨てさせる */
+async function inspect(w,tag){
+  const o=other(w),it=await pick(w,`${tag}:相手の手札から捨てさせるカードを選んでください`,S[o].hand.map(c=>({c})),i=>val(i.c));if(!it)return;
+  take(S[o].hand,it.c.id);S[it.c.o].grave.push(it.c);log(`${tag}:${NAME[o]}の手札の${nm(it.c)}を捨てさせた`);render();
+}
+/* 自分の墓地からk枚まで選んで手札に加える */
+async function recall(w,tag,k){
+  const got=[];
+  for(let i=0;i<k;i++){const it=await pick(w,`${tag}:墓地から手札に加えるカードを選んでください(${i+1}/${k})`,S[w].grave.map(c=>({c})),x=>val(x.c),'加えない');if(!it)break;take(S[w].grave,it.c.id);S[w].hand.push(it.c);if(w==='p')fx[it.c.id]='in';got.push(it.c);render()}
+  log(`${tag}:${NAME[w]}が${got.length?'墓地の'+got.map(nm).join('と')+'を手札に加えた':'墓地のカードを手札に加えなかった'}`);
+}
+/* 山札の一番上をめくって手札に加える。絵札なら続ける(最大3回)、7なら3枚引いて終わり */
+async function lucky(w,tag){
+  const P=S[w];for(let k=0;k<3;k++){const c=P.deck.pop();if(!c)break;P.hand.push(c);if(w==='p')fx[c.id]='in';const s7=c.n===7,go=!!DEF(c).pic&&k<2;log(`${tag}:${nm(c)}${s7?'!':'。'}手札に加え${go?'てもう一度めくる':s7?'た':'て終わり'}`);if(s7)log(`${tag}:7をめくったので${NAME[w]}がさらに${draws(w,3)}枚引いた`);if(!go)break}
+}
 /* お互いの墓地から1枚ずつ選んで手札に加える */
 async function salvage(w,tag){
   const got=[];
@@ -823,7 +852,7 @@ async function smash(w,tag,k0,mx=2){
   for(let k=k0;k<mx;k++){
     const it=await pick(w,`${tag}:破壊する相手の場のカードを選んでください`,[...foeK(w).map(m=>({c:m.c,m})),...trapG(w).map(t=>({c:t,trap:true,hide:'伏せカード'}))],i=>i.trap?5:atkv(i.m),k>0);
     if(!it)break;
-    if(it.trap){S[o].trap.splice(S[o].trap.indexOf(it.c),1);S[it.c.o].grave.push(it.c);log(`${tag}:${NAME[o]}の伏せカード${nm(it.c)}を破壊`);render()}
+    if(it.trap){const q=dropTraps(o,[it.c]);log(`${tag}:${NAME[o]}の伏せカード${nm(it.c)}を破壊`);render();await trapDead(w,q)}
     else{ek(it.m);log(`${tag}:${nm(it.c)}を破壊`);await boom()}
   }
 }
@@ -863,6 +892,23 @@ async function trapWin(o,tr,x){
   const r=(await DEF(t).trap.run(o,x,tr))||{};
   S[t.o].grave.push(t);render();
   return r;
+}
+
+/* 場の持ち主zの伏せカードtsを破壊して墓地へ送り(省略時はすべて)、破壊時効果を持つものを [z,カード] で返す。
+   返した分は、同時に破壊したモンスターの処理(boom)の後に trapDead へ渡す */
+function dropTraps(z,ts=S[z].trap.slice()){ts.forEach(t=>{S[z].trap.splice(S[z].trap.indexOf(t),1);S[t.o].grave.push(t)});return ts.filter(t=>DEF(t).trap.dead).map(t=>[z,t])}
+/* 破壊時効果。w=破壊した効果を使った側。相手の効果で破壊された時だけ・任意。罠を使えない間(【罠封じ】)は発動できない */
+async function trapDead(w,list){
+  for(const [z,c] of list){
+    const e=DEF(c).trap;
+    if(S.over)return;if(z===w||locked(z)||(e.deadOk&&!e.deadOk(z)))continue;
+    const f=DEF(c).ai.trap&&DEF(c).ai.trap.dead;
+    const it=await pick(z,`伏せていた${nm(c)}【${e.name}】が破壊された。破壊時の効果を使いますか?`,[{c,sub:e.name}],()=>!f||f({w:z,P:S[z]})?1:-1,'使わない');
+    if(!it||S.over)continue;
+    cast={c,t:`${NAME[z]}の罠(破壊時):${nm(c)}【${e.name}】`};render();await wait(700);cast=null;
+    log(`${NAME[z]}の罠${nm(c)}【${e.name}】の破壊時の効果`);
+    await e.dead(z,c);render();
+  }
 }
 
 /* ---------- 魔法 ---------- */
@@ -953,7 +999,7 @@ const AIC={
   TP:aiTab('tp'),
   holdA:true,spl2:true,sortie:true,
   stuckTP:7,  /* 生贄が足りず出せない絵札を罠として伏せる優先度(0=しない) */
-  sp5:7,sp8:1,sp2:5,  /* 【雷撃】を撃つ相手の攻撃力 / 【一掃の風】を撃つ相手の伏せ枚数 / 【虚無】を撃つ戦力差 */
+  sp5:7,sp8:2,sp2:5,  /* 【雷撃】を撃つ相手の攻撃力 / 【一掃の風】を撃つ相手の伏せ枚数 / 【虚無】を撃つ戦力差 */
   q12:1,  /* 【女王の雷】を撃つ相手モンスターの数 */
   g4n:5,g4b:10,  /* 相手の墓地がg4n枚以上なら、4の召喚の点にg4bを足し、魔法(回収者)には使わず取っておく */
   exPost:true,exPre:[],  /* EXを攻撃の後に作る(exPreの数字は攻撃の前) */
@@ -1619,7 +1665,7 @@ function dpH(){
   if(view&&['card','hidden','hiddenMon'].includes(view.k)){
     let h;
     if(view.k==='hiddenMon')h='<p class="where">相手が裏側で出したモンスターです。中身は表になるまでわかりません。攻撃すると表になり、そのとき数字ごとのリバース効果が発動します。</p>';
-    else if(view.k==='hidden')h='<p class="where">相手の伏せカード(罠)です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。</p>';
+    else if(view.k==='hidden')h='<p class="where">相手の伏せカード(罠)です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。効果で破壊すると、破壊時の効果を使われることもあります。</p>';
     else{const why=!pending&&view.z==='m'&&view.w==='p'?whyIdle(view.m):'';h=(why?`<p class="hint warn why">${why}</p>`:'')+detH(view.c,view.z,view.w,view.m)}
     return {h,show:true,t:'カードの詳細',close:true};
   }
@@ -1635,7 +1681,7 @@ function sheetH(){
   if(!view||['card','hidden','hiddenMon'].includes(view.k))return '';
   let title,body;
   if(view.k==='hiddenMon'){title=`${esc(NAME.c)}の裏側のモンスター`;body='<p class="where">裏側で出されたモンスターです。中身は表になるまでわかりません。攻撃すると表になり、そのとき数字ごとのリバース効果が発動します。</p>'}
-  else if(view.k==='hidden'){title=`${esc(NAME.c)}の伏せカード`;body='<p class="where">相手の罠です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。</p>'}
+  else if(view.k==='hidden'){title=`${esc(NAME.c)}の伏せカード`;body='<p class="where">相手の罠です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。効果で破壊すると、破壊時の効果を使われることもあります。</p>'}
   else if(view.k==='card'){title='カードの詳細';body=detH(view.c,view.z,view.w,view.m)}
   else if(view.k==='exlist'){title='EXモンスター';body=`<p class="where">自分の場に同じ数字が2体そろうと出せます。攻撃力はペア/スリーカード/フォーカードの順。</p><ul class="exl">${EXK.map(n=>{const x=DEF(n).ex,on=!exAvail('p',n);return `<li><b>EX${LAB(n)}</b>${x.name}${on?'<span class="tag">場に出ている</span>':''}<small>攻撃力 ${n+5} / ${n+10} / ${n+15}。${x.text}</small></li>`}).join('')}</ul>`}
   else{

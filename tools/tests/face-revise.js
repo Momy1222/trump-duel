@@ -55,7 +55,7 @@ const cast=async(w,n)=>{const c=card(n,1,w);S[w].hand.push(c);await D.doSpell(w,
   T('7 自分で表: 1枚引くだけ(7を引いても続かない)',S.p.hand.length===1);
   await setup('c');m=dn(7,'p');a=mon(9,'c');S.p.mon=[m];S.c.mon=[a];S.p.deck=[card(3,0,'p'),card(7,2,'p'),card(3,1,'p')];await D.doAttack('c',a,m);await idle();
   T('7 攻撃されて表: 1枚引き、攻撃は無効にならず戦闘で破壊',S.p.hand.length===1&&S.p.grave.length===1&&S.p.lp===29);
-  T('7 【七転八起】はそのまま使える',S.p.mon.length===1&&S.p.mon[0].c.n===7&&!S.p.mon[0].down);
+  T('7 戦闘で破壊されても山札から7は出ない(2026-12-28に9【援軍】へ移した)',!S.p.mon.length);
   // めくる順(上から) → 手札に加わる枚数
   for(const [top,k,t] of [[[3],1,'数字は1枚で終わり'],[[10],1,'10も1枚で終わり'],[[99],1,'ジョーカーも1枚で終わり'],[[7],4,'7は+3枚'],[[11,5],2,'絵札なら続ける'],[[11,12,13],3,'絵札3枚で終わり(最大3回)'],[[11,13,7],6,'絵札・絵札・7で最大6枚']]){
     await setup('c');S.p.mon=[dn(7,'p')];S.p.deck.push(...cards(4,2,'p'),...top.slice().reverse().map(n=>n===99?joker('p'):card(n,0,'p')));await cast('c',2);
