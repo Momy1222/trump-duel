@@ -309,6 +309,9 @@ details.acc>ul,details.acc>div{margin-bottom:12px}
 .pathfx{width:4px;background:linear-gradient(transparent,var(--tone) 75%,#fff);transform-origin:top center;box-shadow:0 0 14px var(--tone);border-radius:6px}
 .orb{width:9px;height:9px;background:#fff;border-radius:50%;box-shadow:0 0 12px 3px var(--tone)}
 .popup{z-index:20;background:#102e30f5;font:700 14px/1.35 system-ui,sans-serif;white-space:nowrap;border-radius:8px;color:var(--tone);border:1px solid var(--tone);box-shadow:0 4px 10px #0009;padding:3px 9px}
+.ovk{left:0!important;right:0;z-index:21;text-align:center;line-height:1.15;color:#fff3cf;text-shadow:0 0 14px #ff7a2e,0 2px 0 #7a1f08,0 3px 10px #000}.ovk b{display:block;font-weight:900;letter-spacing:.04em}.ovk small{display:inline-block;margin-top:5px;font:700 13px/1.4 system-ui,sans-serif;background:#1a0b06d9;border-radius:99px;padding:2px 12px;text-shadow:none}
+.qk{overflow:clip}/* 揺れている間、ページの横や下にはみ出させない */
+.kow .over{visibility:hidden}
 .popup.xl{font-size:20px;padding:4px 14px}
 .arw{inset:0;z-index:18}
 .arw svg{position:absolute;inset:0;filter:drop-shadow(0 0 5px var(--tone))}
@@ -955,7 +958,7 @@ function heal(w,d){const P=S[w],v=Math.max(0,Math.min(LPMAX-P.lp,d));P.lp+=v;if(
 const LPB=[30,20,10];
 function damage(w,d){
   if(d<=0||S.over)return;const P=S[w],before=P.lp;P.lp=Math.max(0,P.lp-d);pop[w]=d;
-  if(!P.lp){finish(other(w),`${NAME[w]}のライフが0になった`);return}
+  if(!P.lp){ev('ko',{w,a:d-before});finish(other(w),`${NAME[w]}のライフが0になった`);return}
   if(CFG.cb.includes('B')){const n=(CFG.lpb||LPB).filter(t=>before>t&&P.lp<=t).length;if(n){const k=draws(w,n);if(k)log(`ライフボーナス:${NAME[w]}が${k}枚引いた`)}}
 }
 function draws(w,k){let got=0;const P=S[w];for(;got<k&&P.deck.length;got++){const c=P.deck.pop();P.hand.push(c);if(w==='p')fx[c.id]='in'}return got}
@@ -1839,6 +1842,28 @@ const CV={
   /* カードの上に広がる亀裂 */
   crack(r,t,{ms=900,delay=0,tag=''}={}){const c={cx:r.cx+(this.rnd()-.5)*r.w*.3,cy:r.cy+(this.rnd()-.5)*r.h*.3},n=7,l=[];for(let i=0;i<n;i++){const g=i/n*PI2+this.rnd()*.6,p=this.zig(c,{cx:c.cx+Math.cos(g)*r.w,cy:c.cy+Math.sin(g)*r.h},r.w*.22);l.push(p);const o=p[Math.min(2,p.length-1)];l.push(this.zig({cx:o[0],cy:o[1]},{cx:o[0]+Math.cos(g+.9)*r.w*.5,cy:o[1]+Math.sin(g+.9)*r.w*.5},8))}
     this.add(ms,(x,k)=>{const e=eo(c01(k/.34)),f=k>.85?(1-k)/.15:1;x.beginPath();this.rr(x,r.x,r.y,r.w,r.h,6);x.clip();x.lineJoin='round';for(const p of l){const u=p.slice(0,Math.max(2,Math.ceil(p.length*e)));this.ln(x,u,3.4,t,f*.85);this.ln(x,u,1.3,'#2a0f08',f)}x.globalCompositeOperation='lighter';x.globalAlpha=f*.22*e;x.fillStyle=t;x.fillRect(r.x,r.y,r.w,r.h)},delay,tag)},
+  /* 画面のガラス。当たった所 o から、画面の端までのひびの網を作る。P=破片(四角)、L=ひび[点,点,o からの遠さ0〜1] */
+  glass(o,sm){
+    const N=this.low||sm?9:12,J=this.low||sm?4:5,R=Math.max(...[[0,0],[this.W,0],[0,this.H],[this.W,this.H]].map(([a,b])=>Math.hypot(a-o.cx,b-o.cy)))*1.12,V=[],P=[],L=[],g0=this.rnd()*PI2;
+    for(let i=0;i<N;i++){const g=g0+(i+(this.rnd()-.5)*.6)/N*PI2;V[i]=[[o.cx,o.cy]];for(let j=1;j<=J;j++){const r=R*(j/J)**1.7*(j<J?.82+this.rnd()*.36:1.1),a=g+(this.rnd()-.5)*.2;V[i][j]=[o.cx+Math.cos(a)*r,o.cy+Math.sin(a)*r]}}
+    for(let i=0;i<N;i++){const A=V[i],B=V[(i+1)%N];for(let j=0;j<J;j++){const q=j?[A[j],A[j+1],B[j+1],B[j]]:[A[0],A[1],B[1]],m=q.reduce((s,v)=>[s[0]+v[0]/q.length,s[1]+v[1]/q.length],[0,0]);L.push([A[j],A[j+1],j/J]);if(j+1<J&&this.rnd()<.8)L.push([A[j+1],B[j+1],(j+1)/J]);
+      if(m[0]>-60&&m[0]<this.W+60&&m[1]>-60&&m[1]<this.H+60)P.push({q,m,d:j/J,al:this.rnd(),a:(this.rnd()-.5)*3.4,v:.5+this.rnd()*.8,g:Math.atan2(m[1]-o.cy,m[0]-o.cx)})}}
+    return {o,P,L};
+  },
+  pane(x,q,dx=0,dy=0){q.forEach((v,i)=>i?x.lineTo(v[0]-dx,v[1]-dy):x.moveTo(v[0]-dx,v[1]-dy));x.closePath()},
+  /* ひびが3回に分けて、ピキピキと端まで広がる。at=広がる時刻(ms) */
+  glassCrack(G,at,ms,fl=.5,dk=.34){this.add(ms,(x,k)=>{
+    const t=k*ms;let e=0;at.forEach((a,i)=>{if(t>=a)e=(i+eo(c01((t-a)/130)))/at.length});const f=c01(1-t/200),R=e*1.05;
+    x.fillStyle=`rgba(2,12,16,${dk*e})`;x.fillRect(0,0,this.W,this.H);
+    for(const p of G.P)if(p.d<R-.1){x.beginPath();this.pane(x,p.q);x.fillStyle=`rgba(214,240,255,${.02+.13*p.al*p.al})`;x.fill()}
+    const l=G.L.filter(z=>z[2]<R).map(([a,b,d])=>{const m=c01((R-d)*5);return [a,[a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m]]}),dr=(o,w,c)=>{x.beginPath();for(const [a,b] of l){x.moveTo(a[0]+o,a[1]+o);x.lineTo(b[0]+o,b[1]+o)}x.lineWidth=w;x.strokeStyle=c;x.stroke()};
+    x.lineCap='round';dr(1.6,3,'rgba(0,10,14,.6)');dr(0,1.6,'rgba(236,250,255,.92)');
+    this.pd(x,'#dff6ff',G.o.cx,G.o.cy,20+74*f);if(f){x.fillStyle=`rgba(255,255,255,${fl*f})`;x.fillRect(0,0,this.W,this.H)}},0,'ko')},
+  /* ガラスが割れ、破片が手前へ飛び散って落ちる */
+  glassBreak(G,ms,z=0){this.add(ms,(x,k)=>{
+    const e=eo(k)*(1+z*.3),f=1-ei(c01((k-.25)/.75));x.lineWidth=1.4;x.lineJoin='round';
+    for(const p of G.P){const r=(70+p.d*150)*p.v*e;x.save();x.globalAlpha=f;x.translate(p.m[0]+Math.cos(p.g)*r,p.m[1]+Math.sin(p.g)*r*.7+this.H*.75*k*k*(.6+p.v*.5));x.rotate(p.a*k);const z=1+.35*e*p.v-.5*k;x.scale(z*Math.max(.15,Math.abs(Math.cos(p.a*k*1.6))),z);x.beginPath();this.pane(x,p.q,p.m[0],p.m[1]);x.fillStyle=`rgba(196,232,250,${.12+.3*p.al})`;x.fill();x.strokeStyle='rgba(244,252,255,.9)';x.stroke();x.restore()}},-30,'kob')/* 少し早めに始めて、ひびと入れ替わるコマを空けない */;
+    this.burst(G.o,'#dff6ff',{n:44,r:Math.max(this.W,320)*.6,ms:760,sz:7})},
   /* カードが砕け、破片が to へ集まる。hold=破片が止まって見える時間の割合 rev=逆再生(集まってカードに戻る) */
   shatter(c,r,to,t,{ms=640,delay=0,hold=0,rev=false,many=false}={}){
     if(!this.ok())return false;const im=this.card(c,r.w,r.h),C=many||this.low?3:4,R=many||this.low?3:5,cw=r.w/C,ch=r.h/R,P=[];
@@ -1895,6 +1920,8 @@ const CV={
 };
 /* 効果音。音の素材は使わず、その場で合成する。最初に画面を触った時から鳴る(ブラウザの決まり) */
 const SNDS={on:['標準',.5],low:['小さめ',.2],off:['なし',0]};
+/* とどめの派手さ。残りライフを超えた分 5・10・15 で1段ずつ上がる */
+const koLv=o=>o>=15?3:o>=10?2:o>=5?1:0;
 const SND={
   x:null,g:null,nb:null,at:{},
   /* 1音=[種類,始まりの高さ,終わりの高さ,長さ,大きさ,遅れ]。種類 n=ザーッという音(高さは通す高さ) s=正弦 t=三角 q=矩形 w=のこぎり */
@@ -1914,6 +1941,7 @@ const SND={
     warp:[['s',620,48,.6,.42,0],['n',3200,240,.6,.3,0],['t',300,70,.5,.16,.08]],warpout:[['s',60,300,.28,.36,0],['n',300,3600,.3,.28,.05],['w',420,1500,.2,.08,.26],['s',150,44,.24,.5,.56]],
     block:[['n',1800,500,.14,.36,0],['s',520,260,.2,.26,0]],resist:[['s',1500,2100,.16,.16,0],['n',5200,2600,.1,.14,0]],hit:[['s',160,44,.22,.6,0],['n',1300,260,.16,.4,0]],dmg:[['s',220,70,.26,.4,0]],heal:[['s',523,784,.3,.16,0],['s',784,1047,.3,.1,.1]],
     up:[['t',440,880,.18,.13,0]],down:[['t',520,240,.2,.13,0]],card:[['n',2600,1600,.07,.16,0]],summon:[['t',294,440,.2,.18,0],['n',900,300,.12,.2,.04]],ex:[['t',392,392,.2,.2,0],['t',523,523,.2,.2,.14],['t',659,659,.24,.2,.28],['s',1319,1319,.6,.12,.42],['s',98,65,.6,.34,0]],
+    ko:[['s',130,28,.7,.8,0],['n',900,90,.5,.6,0],['n',4200,1800,.12,.4,.02]],glass1:[['n',5200,2200,.09,.36,0],['q',2400,900,.04,.08,0],['n',4600,2600,.07,.26,.07],['t',3100,2300,.06,.08,.1]],glass2:[['s',110,30,.5,.6,0],['n',5600,1500,.5,.56,0],['t',2600,2100,.3,.12,.04],['t',3500,2900,.34,.1,.12],['t',4300,3300,.3,.07,.22],['n',6200,3600,.4,.2,.2]],
     crush:[['s',330,80,.4,.34,0],['n',400,120,.3,.24,.05]],win:[['t',523,523,.18,.2,0],['t',659,659,.18,.2,.15],['t',784,784,.18,.2,.3],['t',1047,1047,.6,.24,.45]],lose:[['t',392,370,.3,.18,0],['t',311,294,.3,.18,.26],['t',247,196,.7,.2,.52]]
   },
   /* 画面を触った時に呼ぶ。止められていた音も戻す */
@@ -2054,7 +2082,7 @@ const FX={
   /* 入力が必要になるまで(罠の確認・選択・自分の番)を飛ばす */
   skipAll(){if(!this.run)return;this.skip=true;this.skT=Date.now();SND.cut();this.clear(true);this.wake()},
   /* 最後のコマの動きだけが残っている時に、結果の画面で操作を受け付ける */
-  settle(){if(!this.run)return true;const f=this.cur;if(this.q.length||!f||!f.up)return false;const s=this.shown;this.tk++;this.run=false;this.cur=null;this.clear();this.cueOff();this.wake();this.free();if(s.h!==this.dom)this.put(s);return true},
+  settle(){if(!this.run)return true;const f=this.cur;if(this.q.length||!f||!f.up)return false;const s=this.shown;this.tk++;this.run=false;this.cur=null;this.clear();this.koOff();this.cueOff();this.wake();this.free();if(s.h!==this.dom)this.put(s);return true},
   push(h){
     const key=gid+'|'+MODE+'|'+(NET?NET.game:0),evs=EVQ;EVQ=[];
     if(key!==this.key||!this.shown&&!this.run){this.reset();this.key=key;const f={h,snap:snapOf(),evs:[],logs:[]};this.logs();this.put(f);this.shown=f;return}
@@ -2084,7 +2112,7 @@ const FX={
       if(tk!==this.tk)return;
       f.up=true;this.put(f);this.shown=f;this.clear();if(f.it)this.skip=false;
     }
-    this.run=false;const f=this.cur;this.cur=null;
+    this.run=false;if(this.ko)setTimeout(()=>{if(!this.run)this.koOff()},1500);/* 続きのコマが来なくても、勝敗の欄は必ず出す */const f=this.cur;this.cur=null;
     if(f&&f.it){this.cueOff();this.drop()}else this.hideT=setTimeout(()=>{if(!this.run)this.cueOff()},900);
     this.free();if(TUT)tutBar();
   },
@@ -2094,7 +2122,7 @@ const FX={
   rc(e){const a=e.getBoundingClientRect(),b=this.el.getBoundingClientRect();return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height,cx:a.left-b.left+a.width/2,cy:a.top-b.top+a.height/2}},
   add(cls,x,y,tone){const e=document.createElement('div');e.className='fx '+cls;e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--tone',tone||'#ffda85');this.el.append(e);return e},
   mv(e,k,ms,o={}){if(this.fast())return null;const a=e.animate(k,{duration:Math.max(1,ms/this.rate()),easing:'cubic-bezier(.22,.74,.26,1)',...o});if(e.classList.contains('fx')&&!o.fill)a.onfinish=()=>e.remove();return a},
-  clear(all){this.el.querySelectorAll('.fx').forEach(e=>{if(all||e!==(this.stg&&this.stg.e)&&e!==(this.sp&&this.sp.e)&&e!==this.ae)e.remove()});this.rv=null;this.unhide();B.querySelectorAll('.bright').forEach(e=>e.classList.remove('bright'));if(all){this.stg=null;this.sp=null;this.ae=null;CV.clear()}},
+  clear(all){this.el.querySelectorAll('.fx').forEach(e=>{if(all||e!==(this.stg&&this.stg.e)&&e!==(this.sp&&this.sp.e)&&e!==this.ae)e.remove()});this.rv=null;this.unhide();B.querySelectorAll('.bright').forEach(e=>e.classList.remove('bright'));if(all){this.koOff();this.stg=null;this.sp=null;this.ae=null;CV.clear()}},
   /* 順番に見せるため、まだ出番でないものを隠しておく */
   hide(e,f){if(e)this.und.push([e,f||(()=>{e.style.opacity=''})]);if(e&&!f)e.style.opacity='0'},
   unhide(e){const a=this.und;this.und=e?a.filter(x=>!e.includes(x[0])):[];a.forEach(x=>{if(!e||e.includes(x[0]))x[1]()})},
@@ -2223,7 +2251,7 @@ const FX={
   /* --- 1コマ --- */
   async frame(f){
     const A=this.shown.snap,N=f.snap;
-    if(this.fast()){if(this.stg||this.sp)this.clear(true);for(const e of f.evs){this.track(e);if(e.k==='end')this.src.pop()}this.put(f);return}
+    if(this.fast()){this.koOff();if(this.stg||this.sp)this.clear(true);for(const e of f.evs){this.track(e);if(e.k==='end')this.src.pop()}this.put(f);return}
     /* 操り糸が切れる(盤面を入れ替える前に、いまの糸を落とす) */
     if(['p','c'].some(w=>A.dm[w]&&!N.dm[w])){const e=B.querySelector('.pup');if(e){const q=this.rc(e);SND.play('unstab');this.mv(e,RM?[{opacity:.85},{opacity:0}]:[{transform:'none',opacity:.85},{transform:'translateY(-6px)',opacity:1,offset:.2},{transform:'translateY(46px) scaleY(.5)',opacity:0}],420,{fill:'forwards'});CV.burst({cx:q.cx,cy:q.y+10},'#ef6bb4',{n:18,r:q.w*.45,ms:420});this.bub(e,'操り糸が切れた','#ff9dc4');await this.nap(440)}}
     /* 【傀儡支配】で手前に出す側が入れ替わる時: 前の盤面で糸を見せてから入れ替える */
@@ -2425,12 +2453,32 @@ const FX={
     for(const w of ['p','c'])if(!A.na[w]&&N.na[w]&&!N.over){const l=N.m.filter(m=>m.w===w).map(m=>el(m.k)).filter(Boolean);if(l.length)ph([],()=>{SND.play('chain');for(const e of l){this.mv(e,RM?[{opacity:0},{opacity:1}]:[{transform:'scale(1.9) rotate(-10deg)',opacity:0},{transform:'scale(.94)',opacity:1,offset:.7},{transform:'none',opacity:1}],380,{pseudoElement:'::before'});CV.wave(this.rc(e),'#a9c4ea',{r:40,delay:250})}return 400})}
     /* 攻撃できない制限が終わった */
     for(const w of ['p','c'])if(A.na[w]&&!N.na[w]&&!N.over){const l=N.m.filter(m=>m.w===w).map(m=>el(m.k)).filter(Boolean),gs=l.map(e=>{const q=this.rc(e),g=this.add('chn',0,0);g.style.cssText=`inset:auto;left:${q.x-2}px;top:${q.y-2}px;width:${q.w+4}px;height:${q.h+4}px`;return g});ph([],()=>{SND.play('unlock');for(const [i,e] of l.entries()){const q=this.rc(e),g=gs[i];this.mv(g,RM?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:'scale(1.12)',opacity:1,offset:.3},{transform:'translateY(26px) scale(1.5) rotate(9deg)',opacity:0}],560);CV.burst(q,'#dbe8ff',{n:18,r:q.w,ms:460,delay:140});CV.ico('unlock',q,40,'#dbe8ff',{ms:620});CV.wave(q,'#a9c4ea',{r:44})}this.bub(el(`row-${w}`),'攻撃の制限が解けた','#dbe8ff');return 420})}
-    if(N.over&&!A.over)ph([],()=>{SND.play(N.over==='p'?'win':'lose');if(N.over==='p')for(const i of [0,1,2,3])CV.burst({cx:this.el.clientWidth*(.2+.2*i),cy:this.el.clientHeight*(.3+.12*(i%2))},['#ffda85','#7af7bc','#85edff','#f4699f'][i],{n:26,r:110,ms:900,delay:i*110});this.bub(el('band'),N.over==='p'?'勝利!':'敗北…',N.over==='p'?G:DN,true);return 700});
+    /* 相手のライフを0にした: 強い揺れ → 画面にひび → 割れて「勝利!」。残りライフを超えた分(o)が多いほど、段(z=0〜3)が上がって派手になる。
+       勝敗の欄は割れるまで隠す(.kow)。まだ続きのコマ(負けたモンスターの破壊など)があれば、それを見せ終わってから出す */
+    const fin=N.over&&!A.over;if(fin&&N.over==='p'&&A.lp.c>0&&!N.lp.c&&!this.fast()){this.ko={o:(f.evs.find(e=>e.k==='ko')||{}).a||0};B.classList.add('kow')}
+    const ko=this.ko,kgo=ko&&!this.q.length&&!N.m.some(m=>m.dy);
+    if(kgo){
+      const W=RM?0:1,o=ko.o,z=koLv(o),H=280,c1=z*H+300,c2=c1+260,end=c2+340,g=[];
+      if(W)for(let i=0;i<=z;i++)ph([],()=>{SND.play('ko');this.quake(16+i*5,460);
+        if(CV.ok()){const a=this.rc(num('c','lp')),b=this.rc(el('band')),up=(a.cy+b.cy)/2,p={cx:CV.W*[.54,.22,.8,.45][i],cy:[up,up+(b.cy-up)*1.7,b.cy+(b.cy-up)*.45,up*.8][i]},q=CV.glass(p,i>0);g.push(q);CV.glassCrack(q,[0,c1-i*H,c2-i*H],end-i*H+600,i?.16:.5,i?.08:.34);
+          if(i){CV.burst(p,FIRE,{n:34,r:130+i*30,ms:760,sz:9});CV.wave(p,G,{r:120+i*30,w:9,ms:560})}if(i>1)for(const k of [.15,.85])CV.bolt({cx:CV.W*k,cy:0},p,G,{w:3.4,br:3,ms:420})}return i<z?H:300});
+      if(W)ph([],()=>{SND.play('glass1');this.quake(5+z*3,200);if(z)this.overKill(o,z);return 260});else if(z)ph([],()=>{this.overKill(o,z);return 700});
+      if(W){ph([],()=>{SND.play('glass1');this.quake(8+z*4,300);return 340});
+        for(let i=0;i<=(z>2?1:0);i++)ph([],()=>{this.koOff();SND.play('glass2');this.quake(13+z*6,520+z*140);const l=z>2?(i?g.slice(0,1):g.slice(1)):g;if(!i)CV.kill('ko');if(z>2&&!i&&g[0])CV.glassCrack(g[0],[-900],900,0,.2);l.forEach(q=>CV.glassBreak(q,1000+z*120,z));
+          if(z)for(let k=0;k<z*2;k++)CV.burst({cx:CV.W*(.12+.76*CV.rnd()),cy:CV.H*(.1+.6*CV.rnd())},k%2?FIRE:G,{n:26,r:110,ms:800,sz:8,delay:k*70});return z>2&&!i?300:420+z*60})}
+    }
+    if(kgo||fin&&!ko)ph([],()=>{this.koOff();SND.play(N.over==='p'?'win':'lose');if(N.over==='p')for(const i of [0,1,2,3])CV.burst({cx:this.el.clientWidth*(.2+.2*i),cy:this.el.clientHeight*(.3+.12*(i%2))},['#ffda85','#7af7bc','#85edff','#f4699f'][i],{n:26,r:110,ms:900,delay:i*110});this.bub(el('band'),N.over==='p'?'勝利!':'敗北…',N.over==='p'?G:DN,true);return 700});
     if(!Q.length){if(f.logs.length)await this.nap(300);return}
     Q.slice(1).forEach(([h])=>h.forEach(e=>{if(!this.und.some(u=>u[0]===e))this.hide(e)}));
     for(const [h,run] of Q){this.unhide(h);const t=run();if(t)await this.nap(t)}
     if(!this.stg&&this.sp){this.stg=this.sp;this.sp=null}
   },
+  /* 画面全体の強い揺れ(だんだん弱まる)。p=幅 */
+  quake(p,ms){if(RM||this.fast())return;const k=[[0,0],[-1,.5],[.9,-.6],[-.7,-.4],[.55,.45],[-.35,.2],[.2,-.15],[0,0]].map(([x,y])=>({transform:`translate(${x*p}px,${y*p}px) rotate(${x*p*.045}deg)`}));for(const e of [B,this.el])this.mv(e,k,ms,{easing:'linear'});const o=B.parentElement;o.classList.add('qk');clearTimeout(this.qT);this.qT=setTimeout(()=>o.classList.remove('qk'),ms/this.rate()+60)},
+  koOff(){this.ko=null;B.classList.remove('kow')},
+  /* 「オーバーキル」の大きな文字。超えた分も出す */
+  overKill(o,z){const b=this.add('ovk',0,0);b.innerHTML=`<b>オーバーキル${'!'.repeat(z)}</b><small>残りライフを ${o} 超えるダメージ</small>`;b.style.fontSize=20+z*5+'px';b.style.top=this.rc(this.$('band')).cy-b.offsetHeight/2+'px';
+    this.mv(b,RM?[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0}]:[{opacity:0,transform:'scale(3)'},{opacity:1,transform:'scale(.92)',offset:.12},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'scale(1.04)',offset:.82},{opacity:0,transform:'scale(1.5)'}],1100+z*200)},
   shake(){if(!RM&&!this.fast())this.mv(B,[{transform:'none'},{transform:'translate(-5px,2px)'},{transform:'translate(4px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'none'}],320)},
   /* EX召喚: 名前・攻撃力・いま有効な効果を短く出す */
   exCard(e,n){
