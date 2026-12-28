@@ -132,21 +132,21 @@ const hit=async(A,X)=>{await D.doAttack('p',A,X);await idle()};
     b=S.p.mon.find(m=>m.c.n===7);T(`Q ${v?'裏側':'表側'}で蘇生`,!!b&&!!b.down===!!v);
     if(v){T('Q 裏側で出したターンは表にできない',!D.canFlip(b,'p'));S.turn+=2;T('Q 次の自分のターンは表にできる',D.canFlip(b,'p'))}
   }
+  const foeQ=async f=>{await setup();S.c.mon=[ex(12,'c')];await f()};
+  await foeQ(async()=>{S.p.hand=[];h=S.p.deck.length;await summon(1)});T('EXQ 召雷結界: 0になったら破壊、召喚時効果は使える',!S.p.mon.length&&S.p.hand.length===2);
+  await foeQ(async()=>{m=await summon(11,[(S.p.mon=[mon(3,'p')])[0]])});T('EXQ 召雷結界: Jは1残る',D.atkv(m)===1);
+  await foeQ(async()=>{m=await summon(13,(S.p.mon=[mon(3,'p'),mon(3,'p')]).slice())});T('EXQ 召雷結界: 効果耐性のKには効かない',D.atkv(m)===13);
+  await foeQ(async()=>{S.p.hand=[card(6,0,'p')];await cast('p',9)});T('EXQ 召雷結界: 特殊召喚にも効く',!S.p.mon.length);
+  await foeQ(async()=>{m=dn(3,'p');S.p.mon=[m];S.c.hand=cards(3,2,'c');await D.flip('p',m);await idle()});T('EXQ 召雷結界: 反転召喚にも効き、リバース効果は使える',!S.p.mon.length&&S.c.hand.length===1);
+  await foeQ(async()=>{m=await make(9)});T('EXQ 召雷結界: EX召喚にも効く',D.atkv(m)===4);
   /* ---- K ---- */
   await setup();a=mon(9,'c');m=ex(13,'p');S.p.mon=[m];S.c.mon=[a];
-  T('EXKの攻撃力 18/23/28',[2,3,4].map(k=>D.atkv(ex(13,'p',k))).join()==='18,23,28');T('EXK 既に場にいるモンスターには影響しない',D.atkv(a)===9);
-  const foeK=async f=>{await setup();S.c.mon=[ex(13,'c')];await f()};
-  await foeK(async()=>{S.p.hand=[];h=S.p.deck.length;await summon(1)});T('EXK 威圧: 0になったら破壊、召喚時効果は使える',!S.p.mon.length&&S.p.hand.length===2);
-  await foeK(async()=>{m=await summon(11,[(S.p.mon=[mon(3,'p')])[0]])});T('EXK 威圧: Jは1残る',D.atkv(m)===1);
-  await foeK(async()=>{m=await summon(13,(S.p.mon=[mon(3,'p'),mon(3,'p')]).slice())});T('EXK 威圧: 効果耐性のKには効かない',D.atkv(m)===13);
-  await foeK(async()=>{S.p.hand=[card(6,0,'p')];await cast('p',9)});T('EXK 威圧: 特殊召喚にも効く',!S.p.mon.length);
-  await foeK(async()=>{m=dn(3,'p');S.p.mon=[m];S.c.hand=cards(3,2,'c');await D.flip('p',m);await idle()});T('EXK 威圧: 反転召喚にも効き、リバース効果は使える',!S.p.mon.length&&S.c.hand.length===1);
-  await foeK(async()=>{m=await make(9)});T('EXK 威圧: EX召喚にも効く',D.atkv(m)===4);
-  await setup();m=ex(13,'p');S.p.mon=[m];S.c.mon=[mon(5,'c')];T('EXK 覚悟は自分のターンに使える',D.canVow(m,'p')&&!D.canVow(S.c.mon[0],'c'));
-  await D.doVow('p',m);T('EXK 覚悟: ライフ1、攻撃力+29',S.p.lp===1&&D.atkv(m)===47&&!D.canVow(m,'p'));
-  D.endTurn();await idle();T('EXK 覚悟はターン終了で戻る',D.atkv(m)===18&&S.p.lp===1);
+  T('EXKの攻撃力 18/23/28',[2,3,4].map(k=>D.atkv(ex(13,'p',k))).join()==='18,23,28');T('EXK 召喚しても相手の攻撃力は下がらない',D.atkv(a)===9);
+  await setup();m=ex(13,'p');S.p.mon=[m];S.c.mon=[mon(5,'c')];T('EXK 神炎砲は自分のターンに使える',D.canVow(m,'p')&&!D.canVow(S.c.mon[0],'c'));
+  await D.doVow('p',m);T('EXK 神炎砲: ライフ1、攻撃力+29',S.p.lp===1&&D.atkv(m)===47&&!D.canVow(m,'p'));
+  D.endTurn();await idle();T('EXK 神炎砲はターン終了で戻る',D.atkv(m)===18&&S.p.lp===1);
   /* ---- 表示 ---- */
-  await setup();S.p.mon=[ex(13,'p'),mon(9,'p')];D.render();T('覚悟のボタンが出る',els.board.innerHTML.includes('data-a="vowsel"'));
+  await setup();S.p.mon=[ex(13,'p'),mon(9,'p')];D.render();T('神炎砲のボタンが出る',els.board.innerHTML.includes('data-a="vowsel"'));
   D.handle('vowsel',{i:0});T('押すと確認が出る',els.board.innerHTML.includes('ライフを29払って1に'));D.handle('vow',{});await idle();T('払うと攻撃力が上がる',S.p.lp===1&&D.atkv(S.p.mon[0])===50);
   await setup();S.p.mon=[mon(9,'p')];S.c.mon=[mon(10,'c'),mon(10,'c')];D.handle('my',{i:0});T('鉄壁2体の時に、攻撃できない理由が出る',els.board.innerHTML.includes('お互いに守り合っている'));
   console.log(`${ok} ok ${ng} ng`);process.exit(ng?1:0);
