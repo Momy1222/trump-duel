@@ -31,7 +31,7 @@ function board(D,cur){
   T('相手のモンスターで攻撃させると、自分の罠を使うか聞かれる',await until(()=>D.pending&&D.pending.items.some(i=>i.c.n===10)));
   D.handle('pick',{i:0});D.handle('pok',{});await until(()=>D.mine());
   T('自分の罠【威圧】が発動した',S.p.lp===30&&S.noAtk.c===6);
-  const t0=S.turn;D.handle('end',{});await until(()=>D.mine()&&S.turn===t0+1);
+  const t0=S.turn;D.handle('end',{ok:1});await until(()=>D.mine()&&S.turn===t0+1);
   T('ターンを終えると自分のターンに戻る',S.turn===t0+1&&S.cur==='p'&&D.seat()==='p'&&!D.sees('c'));
   /* ---- CPU戦: 自分の効果でCPUの裏側のJを壊すと、残りをCPUが動かしてターンが終わる ---- */
   S=board(D,'p');S.c.mon=[dn(11,1,'c'),mon(13,1,'c')];S.p.hand=[card(5,0,'p')];S.p.mon=[mon(9,0,'p')];S.p.lp=10;S.c.lp=30;
@@ -68,7 +68,7 @@ function board(D,cur){
   T('選び終えると操作に戻る',await until(()=>G.D.mine()));
   G.D.handle('my',{i:0});G.D.handle('plate',{});
   T('ホストのモンスターで攻撃させる',await until(()=>S.c.lp===21));
-  await until(()=>G.D.mine());G.D.handle('end',{});
+  await until(()=>G.D.mine());G.D.handle('end',{ok:1});
   T('ゲストがホストのターンを終え、ゲストのターンになる',await until(()=>S.cur==='c'&&S.turn===7&&G.D.mine()&&G.D.seat()==='p'));
   T('支配が解けると、また隠れる',G.D.S.c.hand.every(c=>c.mask));
   // ホストがゲストを操る
@@ -76,7 +76,7 @@ function board(D,cur){
   await until(()=>G.D.mine()&&G.D.S.p.hand.length===2&&G.D.S.turn===6);
   G.D.handle('hand',{id:G.D.S.p.hand.find(c=>c.n===12).id});G.D.handle('act',{k:'spl'});
   T('ホストに操作が移る',await until(()=>H.D.mine()&&H.D.seat()==='c')&&await until(()=>!G.D.mine()));
-  H.D.handle('end',{});T('ホストがゲストのターンを終える',await until(()=>S.cur==='p'&&H.D.mine()&&H.D.seat()==='p'));
+  H.D.handle('end',{ok:1});T('ホストがゲストのターンを終える',await until(()=>S.cur==='p'&&H.D.mine()&&H.D.seat()==='p'));
   // EX7の選択肢がゲストに届く
   S=board(H.D,'c');S.c.mon=[mon(7,1,'c'),mon(7,3,'c')];H.D.render();await until(()=>G.D.mine()&&G.D.S.p.mon.length===2);
   G.D.handle('ex',{i:0});T('EX7の「続ける/終了」がゲストに届く',await until(()=>G.D.pending&&G.D.pending.items.length===2&&G.D.pending.items[0].opt==='もう1枚めくる'));
