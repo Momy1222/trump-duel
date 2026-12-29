@@ -1,7 +1,7 @@
 // Jの裏側【傀儡支配】の完全支配: 操作権が移り、ターン終了で戻るか(CPU戦で人が操る/CPUが人を操る/対人戦で両側)
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
-code=code.replace('lv:CFG.lv??7','lv:0'); // CPUに決まった手を使わせるため、定石どおりの V0 で動かす
+code=code.replace('return CFG.lv??CLS[CFG.cpu][1]','return 0'); // CPUに決まった手を使わせるため、定石どおりの V0 で動かす
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},get MODE(){return MODE},get NET(){return NET},get pending(){return pending},get busy(){return busy},handle,render,doSpell,atkv,mine,seat,pilot,sees,ai,act,trapWin,setTq(v){CFG.tq=v}};}');
 const {player}=require('../fake-peer.js')(code,50);
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};

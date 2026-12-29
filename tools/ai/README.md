@@ -1,6 +1,6 @@
 # tools/ai — CPUの強さを測る・盤面評価を作る
 
-CPUの段階(`AIC.lv`)は `index.html` の「CPUの先読み」の説明を参照。0 が最初のCPU、7 が普段のCPU。
+CPUの段階(`AIC.lv`)は `index.html` の「CPUの先読み」の説明を参照。0 が最初のCPU、1・3・7 が画面の「弱い・普通・強い」(`CLS`)。
 
 ## 強さを比べる
 ```
