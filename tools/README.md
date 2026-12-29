@@ -14,13 +14,14 @@
 | CPUの強さを比べる・盤面評価を作り直す | `A='{lv:6}' B='{lv:0}' node tools/ai/arena.js index.html 400 color`(詳しくは `tools/ai/README.md`) | V6 どうしは1試合1秒前後 |
 | バランスのレポート用データ | `bash tools/report/run-sims.sh index.html color A`(B も、two37 も)→ `python3 tools/report/analyze.py color` → `python3 tools/report/burst.py color` | 数時間(試しは `QUICK=1`) |
 
-- 山札: `color` = 1山(54枚)、`two37` = 2山(74枚)。`CHECK` にはその枚数を入れる(カードの増減・重複を毎試合チェック)
+- 山札: `two37` = スタンダード(2山、74枚。初期設定)、`color` = クラシック(1山、54枚)。`CHECK` にはその枚数を入れる(カードの増減・重複を毎試合チェック)
 - 結果は `out/` に出る(コミットしない)
 
 ## 中身
 - `run-tests.sh` — 下の tests をすべて実行し、さらにCPU同士を 1山・2山 各300試合(速い V2 のCPU)、普段の V6 どうしを各6試合対戦させて異常(カード枚数のずれ・止まり)がないか見る。失敗があれば終了コード1
 - `tests/` — ルールと画面の個別テスト。`node tools/tests/○○.js index.html` で単体でも動く
   - `rules.js` v2.9 のルール(Kの直接攻撃・生贄の制限・Qの裏側など)
+  - `default-deck.js` 山札のルールの初期設定(2山)と、保存した設定の維持
   - `sweeper.js` 4の掃除屋 / `ui-sweeper.js` その画面操作
   - `ui-attack.js` 生贄選択とKの攻撃ボタン
   - `trap-ask.js` 罠の確認の設定(毎回/使える時だけ/確認しない)
