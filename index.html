@@ -486,7 +486,7 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
 <li>裏側の間は攻撃できず、常時効果も働かない。出した次のターン以降、自分のターンに表にできる。</li>
 <li>裏側のモンスターが攻撃されて表になった戦闘では、自分が受ける戦闘ダメージは半分(端数切り捨て)。</li>
 <li>A・4・7・J・Q・Kは、裏側のまま<b>効果で破壊</b>された時にも効果がある(相手の効果でも自分の効果でも発動。Jだけは相手の効果で破壊された時だけ)。戦闘・生贄・除外・手札や山札に戻された時は発動しない。</li>
-<li>特殊召喚したモンスターは、そのターンはモンスターにしか攻撃できない(相手への直接攻撃は次のターンから)。EX召喚も特殊召喚に含む。</li>
+<li>特殊召喚したモンスターは、そのターンはモンスターにしか攻撃できない(相手への直接攻撃は次のターンから)。EX召喚も特殊召喚に含む。ただし絵札のEX(EXJ・EXQ・EXK)は【速攻】を持ち、EX召喚したターンから直接攻撃できる。</li>
 <li>表になったとき、数字ごとの<b>リバース効果</b>が発動する(カード一覧の「裏側」)。召喚時効果は発動しない。裏側のモンスターはEXの素材にできない。</li>
 <li>リバース効果は罠のように働く。攻撃されて表になった時は、攻撃してきたモンスターが対象になり、効果によっては攻撃も無効になる。止まらなければそのまま戦闘する。6は入れ替える相手を選べて(入れ替えないこともできる)、入れ替えた2体は戦闘での立場も入れ替わる。4は自分で表にした時だけで、攻撃されて表になっても発動しない。</li>
 </ul>
@@ -553,8 +553,10 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
                      spell=魔法として使うか, set=罠として伏せる優先度を状況で決める(省略時は tp), flip=裏側から表にするか, sum=召喚の点の補正,
                      trap={atk,sum,spl}=罠を使う優先度(大きいほど優先・0は使わない), dead=罠の破壊時効果を使うか(省略時は使う), dom=【傀儡支配】で相手に使わせると得な魔法か,
                      stop=相手が使った時に罠で止めたい魔法, steal=【横取り】で奪いたい魔法}
+   ex.wipe=1: EX召喚時に相手の場を空にする(CPUが、出した後に直接攻撃できるかを見る目印)
    traits の種類:
      direct=相手の場にモンスターがいても直接攻撃 / attacks=1ターンの攻撃回数 / noDirect2=2回目以降は直接攻撃できない
+     haste=速攻。特殊召喚(EX召喚を含む)したターンでも、相手に直接攻撃できる
      immune=効果耐性 / noAff=相性無視 / taunt=相手はこのカード以外を攻撃できない / lockTrap=相手は罠を使えない
      lockSpell=相手は魔法を使えない / thief=戦闘ダメージを与えると手札を捨てさせる / doom=戦闘した相手を必ず破壊
      lead=自分の他のモンスターの攻撃力に足す値 / crush=相手が召喚・特殊召喚・反転召喚したモンスターの攻撃力を下げる値(0になれば破壊)
@@ -770,7 +772,7 @@ const CARDS={
   trap:{name:'横取り',fx:'snatch',text:'相手の魔法時:それを無効にする。数字10以下の魔法なら、その効果を自分が代わりに使う',when:['spl'],
     ok:()=>true,
     run:async(o,x)=>{const n=x.c.n,sp=DEF(x.c).spell;if(n>=11){log(`横取り:${nm(x.c)}を無効にした`);return{stop:true}}const why=sp.ok(o);if(why){log(`横取り:${nm(x.c)}を無効にした(効果は使えない:${why})`);return{stop:true}}log(`横取り:${nm(x.c)}を無効にし、${NAME[o]}が【${sp.name}】を使う`);ev('use',{w:o,c:x.c,nm:sp.name});render();await sp.run(o,x.c);return{stop:true}}},
-  ex:{name:'近衛騎士団',text:'【罠封じ・相性無視】に加え、場にいる限り相手は魔法も使えない。【神の鉄槌】自分のターンに、自分の場の他のモンスター2体を生贄にして発動できる。このカードの攻撃力をこのターンの終了時まで99にする',tn:{smite:'神の鉄槌'},traits:{lockSpell:1,smite:99}},
+  ex:{name:'近衛騎士団',text:'【速攻】EX召喚したターンに直接攻撃できる。【罠封じ・相性無視】に加え、場にいる限り相手は魔法も使えない。【神の鉄槌】自分のターンに、自分の場の他のモンスター2体を生贄にして発動できる。このカードの攻撃力をこのターンの終了時まで99にする',tn:{smite:'神の鉄槌'},traits:{haste:1,lockSpell:1,smite:99}},
   ai:{ev:4,fv:9,tp:9,stop:1,steal:1,
     spell:({ft,canFace})=>ft.some(m=>atkv(m)>=10)&&!canFace,
     flip:({o})=>S[o].hand.length>0,
@@ -787,7 +789,7 @@ const CARDS={
   trap:{name:'女王の逆鱗',fx:'wrath',blk:'storm',text:'相手の攻撃時:攻撃を無効にし、相手の場のモンスターをすべて破壊',when:['atk'],
     ok:()=>true,
     run:async(o,x)=>{S[x.w].mon.forEach(m=>{if(!immune(m,o))ek(m,o)});log(`女王の逆鱗:攻撃を無効にし、${NAME[x.w]}のモンスターをすべて破壊`);await boom();return{stop:true}}},
-  ex:{name:'女帝',fx:'empress',brief:'相手の場をすべて破壊',text:'効果耐性。EX召喚時、相手の場のカードをすべて破壊する。【召雷結界】場にいる限り、相手が召喚・特殊召喚・反転召喚したモンスターの攻撃力を10下げ、0になったら破壊する(召喚時の効果は使える)',tn:{crush:'召雷結界'},ult:'crush',traits:{immune:1,crush:10},
+  ex:{name:'女帝',fx:'empress',brief:'相手の場をすべて破壊',text:'【速攻】EX召喚したターンに直接攻撃できる。効果耐性。EX召喚時、相手の場のカードをすべて破壊する。【召雷結界】場にいる限り、相手が召喚・特殊召喚・反転召喚したモンスターの攻撃力を10下げ、0になったら破壊する(召喚時の効果は使える)',tn:{crush:'召雷結界'},ult:'crush',wipe:1,traits:{haste:1,immune:1,crush:10},
     on:async w=>{const o=other(w);foeT(w).forEach(m=>ek(m,w));const q=dropTraps(o);log(`女帝:${NAME[o]}の場のカードを破壊`);await boom();await trapDead(w,q)}},
   ai:{ev:8,fv:11,tp:3,stop:1,steal:1,
     sum:aiQsum,
@@ -805,7 +807,7 @@ const CARDS={
   trap:{name:'王の裁き',fx:'verdict',text:'相手の召喚時・魔法時:それを無効にして破壊',when:['sum','spl'],
     ok:(o,x)=>!x.m||canNeg(o,x.m),
     run:async(o,x,tr)=>{if(tr==='sum'){x.m.dying=true;log(`王の裁き:${nm(x.m.c)}を無効にして破壊`);await boom()}else log(`王の裁き:${nm(x.c)}を無効にして破壊`);return{stop:true}}},
-  ex:{name:'皇帝',text:'【相性無視・効果耐性】。1ターンに3回攻撃できる(2回目以降は相手への直接攻撃はできない)。【神炎砲】自分のターンに、自分のライフが1になるように払って発動できる。払った分だけ、このターンの終了時までこのカードの攻撃力を上げる',tn:{vow:'神炎砲'},traits:{attacks:3,vow:1}},
+  ex:{name:'皇帝',text:'【速攻】EX召喚したターンに直接攻撃できる。【相性無視・効果耐性】。1ターンに3回攻撃できる(2回目以降は相手への直接攻撃はできない)。【神炎砲】自分のターンに、自分のライフが1になるように払って発動できる。払った分だけ、このターンの終了時までこのカードの攻撃力を上げる',tn:{vow:'神炎砲'},traits:{haste:1,attacks:3,vow:1}},
   ai:{ev:12,fv:8,tp:6,stop:1,steal:1,
     spell:({w,o,O})=>(live(o).length+O.trap.length)*3>=O.lp||((live(o).length+O.trap.length)>=3&&live(w).length<=1),
     flip:({w,o})=>foeT(w).length+S[o].trap.length>0,
@@ -931,7 +933,9 @@ const rel=w=>S[w].mon.filter(relOK);
 const canFlip=(m,w)=>!!m&&m.down&&!m.dying&&S.cur===w&&S.turn>(m.setTurn??-1);
 /* 【鉄壁】が2体以上いると、お互いに「このカード以外を攻撃できない」ので、モンスターへの攻撃はできない */
 const targets=w=>{const o=other(w),t=live(o).filter(m=>has(m,'taunt')&&!m.down);return t.length>1?[]:t.length?t:live(o)};
-const canDirect=(w,A)=>(!live(other(w)).length||!!has(A,'direct'))&&A.ss!==S.turn&&A.noDir!==S.turn&&!(has(A,'noDirect2')&&(A.done||0)>=1);
+/* 特殊召喚したターンで、まだ直接攻撃できない(【速攻】があればできる) */
+const sick=A=>A.ss===S.turn&&!has(A,'haste');
+const canDirect=(w,A)=>(!live(other(w)).length||!!has(A,'direct'))&&!sick(A)&&A.noDir!==S.turn&&!(has(A,'noDirect2')&&(A.done||0)>=1);
 const directDmg=(w,A)=>S[other(w)].mon.some(m=>has(m,'noBattleDmg'))?0:atkv(A);
 const foeT=w=>live(other(w)).filter(m=>!immune(m,w));
 const guard=o=>S?S[o].mon.find(m=>has(m,'guard')&&!m.dying):null;
@@ -1404,11 +1408,18 @@ function smiteWin(w,m){
   const v=has(m,'smite');if(!live(other(w)).length)return canDirect(w,m)&&atkv(m)<O.lp&&live(w).filter(q=>canAtk(q,w)&&canDirect(w,q)).reduce((s,q)=>s+atkv(q),0)<O.lp;
   const ts=targets(w);return ts.some(q=>q.down?(v-13)/2>=O.lp:v-pwr(q,m)>=O.lp);
 }
-/* EXを攻撃の前に作る(重ねる)と、必殺技で決着がつくか */
+/* 【速攻】のEXを出すと、このターンの直接攻撃で決着がつくか(mは出した後のEX)。EXを出さなくても決着がつく時は出さない */
+function hasteWin(w,m,old){
+  const o=other(w),O=S[o],om=O.mon,wipe=DEF(m.c).ex.wipe;if(!has(m,'haste')||(!wipe&&O.trap.length&&!locked(o)))return false;
+  const dir=()=>live(w).filter(q=>canAtk(q,w)&&canDirect(w,q)).reduce((s,q)=>s+atkv(q),0)>=O.lp;
+  if(wipe)O.mon=om.filter(q=>immune(q,w)||eprot(q));
+  try{if(live(o).length||!dir())return false;O.mon=om;S[w].mon=old;return !dir()}finally{O.mon=om}
+}
+/* EXを攻撃の前に作る(重ねる)と、必殺技か【速攻】の直接攻撃で決着がつくか */
 function exWin(w,x){
   const P=S[w],old=P.mon,done=Math.max(...x.mats.map(q=>q.done||0),x.ex?x.ex.done||0:0);
   const m=x.ex?{...x.ex,mats:[...x.ex.mats,x.mats[0].c],done}:{c:{id:1000+x.n+(w==='c'?100:0),s:-1,n:x.n,o:w,ex:true},mats:x.mats.map(q=>q.c),done,b:0,ss:S.turn};
-  P.mon=[...old.filter(q=>q!==x.ex&&!x.mats.includes(q)),m];try{return vowWin(w,m)||smiteWin(w,m)}finally{P.mon=old}
+  P.mon=[...old.filter(q=>q!==x.ex&&!x.mats.includes(q)),m];try{return vowWin(w,m)||smiteWin(w,m)||(!x.ex&&hasteWin(w,m,old))}finally{P.mon=old}
 }
 /* CPUのターンの途中で操作する側が変わった時(人が支配された時)に、CPUに続きを任せる */
 const kick=()=>{if(MODE==='cpu'&&S&&!S.over&&!busy&&!pending&&pilot()==='c')ai(S.cur)};
@@ -1786,7 +1797,7 @@ function aiEval(m){const {b,L}=EVL;let z=b;aiFeat(m,(i,v)=>{z+=v*L[i]});return 1
    ゲストは操作(コマンド)と選択の答えだけを送り返す。メッセージは落ちることがあるので、
    盤面は毎回まるごと送り、コマンドには通し番号を付けて二重実行を防ぐ。 */
 let MODE='cpu',NET=null;
-const NETV=3;  /* 通信の形やルールが変わったら上げる(版が違う端末どうしはつながらない) */
+const NETV=4;  /* 通信の形やルールが変わったら上げる(版が違う端末どうしはつながらない) */
 const cleanNick=(t,d)=>{const x=String(t??'').replace(/[\u0000-\u001f\u007f-\u009f<>&"'`​-‏‪-‮⁦-⁩]/g,'').trim().slice(0,10);return x||d};
 const mSide=w=>w==='c'?1:w==='p'?2:0;
 const sSide=k=>k===1?'p':k===2?'c':'';
@@ -3201,7 +3212,8 @@ function handle(a,d){
    CFG.gd(ON/OFF、端末に保存)。ONの時だけ、操作の補足・はじめて出た用語の説明・未行動でのターン終了の確認を出す。
    予測・矢印・効果の確認・使えない理由は、ONとOFFのどちらでも出す。どの手が得かは教えない */
 const TERMS=[
-  ['特殊召喚',/特殊召喚/,'効果でモンスターを場に出すこと。1ターン1回の通常召喚とは別で、回数に数えない。出したターンは直接攻撃できない。'],
+  ['特殊召喚',/特殊召喚/,'効果でモンスターを場に出すこと。1ターン1回の通常召喚とは別で、回数に数えない。出したターンは直接攻撃できない(【速攻】を持つカードを除く)。'],
+  ['速攻',/速攻/,'場に出したターンでも、相手に直接攻撃できること。'],
   ['裏側',/裏側|表にした|表になった/,'中身を隠して出すこと。次の自分のターンから表にでき、表になると裏側の効果(リバース効果)が使える。'],
   ['生贄',/生贄/,'J・Q・Kを召喚する時に、自分の場のモンスターを墓地へ送ること。'],
   ['逆境',/逆境/,'自分のライフが相手より少ない状態。魔法の効果が強くなることがある。'],
@@ -3406,7 +3418,7 @@ function tutListH(){
 
 /* ---------- 描画 ---------- */
 /* EXの主要な能力の短い名前。素材の枚数で得る能力を先に、続いて性質(traits)から作る */
-const TSH=[['smite','神の鉄槌'],['crush','召雷結界'],['vow','神炎砲'],['unbreakable','破壊されない'],['immune','効果耐性'],['lockSpell','魔法封じ'],['lockTrap','罠封じ'],['direct','直接攻撃可'],['noTrapOnAtk','攻撃に罠不可'],['taunt','鉄壁'],['noBattleDmg','戦闘ダメ0'],['attacks',v=>`${v}回攻撃`],['lead',v=>`味方+${v}`],['doom','道連れ'],['battleProof','戦闘破壊なし'],['untargetable','対象不可'],['guard','味方を保護'],['effProof','効果破壊なし'],['thief','手札破壊'],['noAff','相性無視']];
+const TSH=[['smite','神の鉄槌'],['crush','召雷結界'],['vow','神炎砲'],['unbreakable','破壊されない'],['immune','効果耐性'],['lockSpell','魔法封じ'],['lockTrap','罠封じ'],['direct','直接攻撃可'],['noTrapOnAtk','攻撃に罠不可'],['taunt','鉄壁'],['noBattleDmg','戦闘ダメ0'],['attacks',v=>`${v}回攻撃`],['haste','速攻'],['lead',v=>`味方+${v}`],['doom','道連れ'],['battleProof','戦闘破壊なし'],['untargetable','対象不可'],['guard','味方を保護'],['effProof','効果破壊なし'],['thief','手札破壊'],['noAff','相性無視']];
 function exAb(n,k){
   const t=CARDS[n].exTraits,r=k===3?['対象不可']:k>=4?['効果耐性','召喚無効なし']:[];
   for(const [x,l] of TSH)if(t[x]){const v=typeof l==='function'?l(t[x]):l;if(!r.includes(v)&&!(k>=4&&x==='untargetable'))r.push(v)}
@@ -3639,7 +3651,7 @@ const noTgt=(m,w)=>canAtk(m,w)&&!targets(w).length&&!canDirect(w,m);
 function idleTag(m){
   const ME=seat();if(!whyIdle(m))return '';
   if(m.down)return '次のターンに<br>表にできる';
-  if(canAtk(m,ME))return live(other(ME)).length?'攻撃先なし':(m.ss===S.turn?'特殊召喚直後':m.noDir===S.turn?'移動した直後':'2回目以降')+'<br>直接攻撃不可';
+  if(canAtk(m,ME))return live(other(ME)).length?'攻撃先なし':(sick(m)?'特殊召喚直後':m.noDir===S.turn?'移動した直後':'2回目以降')+'<br>直接攻撃不可';
   return S.turn===1?'1ターン目<br>攻撃不可':S.noAtk[ME]>=S.turn?'効果で<br>攻撃不可':'攻撃済み';
 }
 /* 自分のモンスターを押した時に出す「いま攻撃・表にできない理由」(できる時・自分のターンでない時は空) */
@@ -3652,7 +3664,7 @@ function whyIdle(m){
   const n=maxAtk(m);return n>1?`このターンはもう${n}回攻撃しました(1ターンに${n}回まで)。`:'このターンはもう攻撃しました(攻撃は1ターンに1回)。';
 }
 /* 攻撃するモンスターを選んだ後、相手に直接攻撃できない理由(相手の場が空の時などに出す) */
-const noDirWhy=A=>A.ss===S.turn?'特殊召喚したターンは相手に直接攻撃できません(モンスターにだけ攻撃できます)。':A.noDir===S.turn?'コントロールが移ったターンは相手に直接攻撃できません(モンスターにだけ攻撃できます)。':has(A,'noDirect2')&&(A.done||0)>=1?`【${tname(A,'noDirect2')}】の2回目以降は相手に直接攻撃できません。`:'';
+const noDirWhy=A=>sick(A)?'特殊召喚したターンは相手に直接攻撃できません(モンスターにだけ攻撃できます)。':A.noDir===S.turn?'コントロールが移ったターンは相手に直接攻撃できません(モンスターにだけ攻撃できます)。':has(A,'noDirect2')&&(A.done||0)>=1?`【${tname(A,'noDirect2')}】の2回目以降は相手に直接攻撃できません。`:'';
 /* カードの詳細パネル(PCは左に常時、狭い画面は上に重ねて出す)。選んだ手札・押したカード・カーソルを合わせたカードを表示 */
 const DPW=()=>matchMedia('(min-width:1100px)').matches;
 let hov=null;
@@ -3709,7 +3721,7 @@ function sheetH(){
   else if(view.k==='log'){title='対戦履歴';body=histH()}
   else if(view.k==='tut'){title='練習';body=tutListH()}
   else if(view.k==='ex'){const ME=seat(),o=mine()&&exOpts(ME)[view.i];if(!o)return '';title='EX召喚';const x=DEF(o.n),tr=o.to===3?'相手の効果の対象にならない':o.to===4?'効果耐性を持つ':'';
-    body=`<div class="det">${cardH({id:-1,s:-1,n:o.n,o:ME,ex:true},{v:o.n+5*(o.to-1),kw:TS[o.to],n:o.to})}<div><h4>EX${LAB(o.n)} ${x.ex.name}<small>${TIER[o.to]}・攻撃力${o.n+5*(o.to-1)}</small></h4><p class="where">${o.k==='stack'?`${nm(o.ex.c)}(攻撃力${atkv(o.ex)})に${nm(o.mats[0].c)}を重ねる`:o.mats.map(m=>`${nm(m.c)}(攻撃力${atkv(m)})`).join(' + ')+' を重ねて1体にする'}。素材は墓地へ行かず、EXの下に重なる${o.mats.some(m=>m.done)?'。攻撃済みの素材があるので、EXも攻撃済みになる':''}</p><ul class="eff3"><li><b>EX</b>【${x.ex.name}】${x.ex.text}</li>${x.mon.tag?`<li><b>引き継ぎ</b>【${x.mon.name}】${x.mon.text}</li>`:''}${tr?`<li><b>${TIER[o.to]}</b>${tr}</li>`:''}<li><b>注意</b>EX召喚したターンは相手に直接攻撃できない</li></ul></div></div><div class="dp-btn"><button type="button" class="gh" data-a="vclose">やめる</button><button type="button" class="pri" data-a="ex" data-i="${view.i}">重ねて召喚する</button></div>`}
+    body=`<div class="det">${cardH({id:-1,s:-1,n:o.n,o:ME,ex:true},{v:o.n+5*(o.to-1),kw:TS[o.to],n:o.to})}<div><h4>EX${LAB(o.n)} ${x.ex.name}<small>${TIER[o.to]}・攻撃力${o.n+5*(o.to-1)}</small></h4><p class="where">${o.k==='stack'?`${nm(o.ex.c)}(攻撃力${atkv(o.ex)})に${nm(o.mats[0].c)}を重ねる`:o.mats.map(m=>`${nm(m.c)}(攻撃力${atkv(m)})`).join(' + ')+' を重ねて1体にする'}。素材は墓地へ行かず、EXの下に重なる${o.mats.some(m=>m.done)?'。攻撃済みの素材があるので、EXも攻撃済みになる':''}</p><ul class="eff3"><li><b>EX</b>【${x.ex.name}】${x.ex.text}</li>${x.mon.tag?`<li><b>引き継ぎ</b>【${x.mon.name}】${x.mon.text}</li>`:''}${tr?`<li><b>${TIER[o.to]}</b>${tr}</li>`:''}${CARDS[o.n].exTraits.haste?'':'<li><b>注意</b>EX召喚したターンは相手に直接攻撃できない</li>'}</ul></div></div><div class="dp-btn"><button type="button" class="gh" data-a="vclose">やめる</button><button type="button" class="pri" data-a="ex" data-i="${view.i}">重ねて召喚する</button></div>`}
   else{
     const w=view.w,g=S[w].grave.slice().sort((a,b)=>a.n-b.n||a.s-b.s),sel=g.find(c=>c.id===view.sel);
     title='墓地';
