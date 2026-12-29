@@ -38,8 +38,8 @@ rep(code.includes("if(w==='c'){let b=null")?"if(w==='c'){let b=null":"if(w==='c'
 rep(code.includes("await aiTrapQ(o,tr,x,el);")?"else t=await aiTrapQ(o,tr,x,el);":"else t=aiTrap(o,tr,x,el);","else t=(Math.random()<(POL[o].eps||0))?[null,...el][Math.floor(Math.random()*(el.length+1))]:"+(code.includes("await aiTrapQ(o,tr,x,el);")?"await aiTrapQ":"aiTrap")+"(o,tr,x,el);");
 const PLAN=code.includes('function* aiPlan(');// 新しい書き方(行動を1つずつ返す)かどうか
 if(PLAN){rep("  if(AIS[w].lv>=3&&MODE==='cpu')for(","  if(Math.random()<(POL[w].eps||0))return aiRand(w,ok,done);\n  if(AIS[w].lv>=3&&MODE==='cpu')for(");
-  // 先読み(V3〜)は1試合に数秒かかるので、普段は V2。LV=6 か、POLP/POLC の cfg:{"lv":6} で変える
-  rep('lv:CFG.lv??6','lv:+(process.env.LV??2)');code=code.replace('ms:900,tms:320','ms:1e9,tms:1e9')}
+  // 先読み(V3〜)は1試合に数秒かかるので、普段は V2。LV=7 か、POLP/POLC の cfg:{"lv":7} で変える
+  rep('lv:CFG.lv??7','lv:+(process.env.LV??2)');code=code.replace('ms:900,tms:320','ms:1e9,tms:1e9')}
 else rep("const A=AIS[w];\n  for(let k=0;k<3;k++){const c=aiSpell(w,1)","const A=AIS[w];\n  if(Math.random()<(POL[w].eps||0))return aiRand(w,ok,done);\n  for(let k=0;k<3;k++){const c=aiSpell(w,1)");
 if(code.includes("function aiSpell0(w,ph){\n"))rep("function aiSpell0(w,ph){\n","function aiSpell0(w,ph){if(POL[w].nos)return null;\n");else rep("function aiSpell(w,ph){\n","function aiSpell(w,ph){if(POL[w].nos)return null;\n");
 rep("for(let k=0;k<4;k++){const xs=exOpts(w)","for(let k=0;k<4&&!POL[w].nox;k++){const xs=exOpts(w).filter(o=>!POL[w].exok||POL[w].exok.includes(o.n))");

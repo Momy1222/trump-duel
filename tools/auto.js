@@ -33,6 +33,6 @@ async function aiRand(w,ok,done){
 }`);
 rep(code.includes("if(!SIM&&(o==='p'||")?"if(!SIM&&(o==='p'||MODE==='host')){const it=await pick(o,":"if(o==='p'||MODE==='host'){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 // 先読み(V3〜)は時間がかかり、考える時間で手も変わるので、道具では軽い V2 で動かす。globalThis.LV で変えられる
-if(code.includes('lv:CFG.lv??6'))rep('lv:CFG.lv??6','lv:CFG.lv??globalThis.LV??2');
+if(code.includes('lv:CFG.lv??7'))rep('lv:CFG.lv??7','lv:CFG.lv??globalThis.LV??2');
 return 'let AUTO=true;'+code;
 };

@@ -11,14 +11,14 @@
 | 固有演出の確認(要Playwright。全カードの魔法・罠・破壊時効果などを、速さ・スキップ・連打・回転など8通りで) | `NODE_PATH=$(npm root -g) node tools/fx-scenes.js index.html '^魔法'`(`'^罠'` `'^裏側'` `'^(EX\|交換\|生贄)'` `'^(神\|召雷)'` も) | 各1〜2分 |
 | 画面の確認(要Playwright。練習9場面・選択・攻撃・はみ出しを4つの画面幅で) | `NODE_PATH=$(npm root -g) node tools/ui-check.js` | 1分弱 |
 | CPU同士をたくさん対戦させる | `mkdir -p out && CFGJ='{"deck":"color"}' CHECK=54 LITE=1 node tools/sim.js index.html 3000 out/sim.jsonl` | 3000試合で数十秒 |
-| CPUの強さを比べる・盤面評価を作り直す | `A='{lv:6}' B='{lv:0}' node tools/ai/arena.js index.html 400 color`(詳しくは `tools/ai/README.md`) | V6 どうしは1試合1秒前後 |
+| CPUの強さを比べる・盤面評価を作り直す | `A='{lv:7}' B='{lv:6}' node tools/ai/arena.js index.html 400 color`(詳しくは `tools/ai/README.md`) | V7 どうしは1試合2〜3秒 |
 | バランスのレポート用データ | `bash tools/report/run-sims.sh index.html color A`(B も、two37 も)→ `python3 tools/report/analyze.py color` → `python3 tools/report/burst.py color` | 数時間(試しは `QUICK=1`) |
 
 - 山札: `two37` = スタンダード(2山、74枚。初期設定)、`color` = クラシック(1山、54枚)。`CHECK` にはその枚数を入れる(カードの増減・重複を毎試合チェック)
 - 結果は `out/` に出る(コミットしない)
 
 ## 中身
-- `run-tests.sh` — 下の tests をすべて実行し、さらにCPU同士を 1山・2山 各300試合(速い V2 のCPU)、普段の V6 どうしを各6試合対戦させて異常(カード枚数のずれ・止まり)がないか見る。失敗があれば終了コード1
+- `run-tests.sh` — 下の tests をすべて実行し、さらにCPU同士を 1山・2山 各300試合(速い V2 のCPU)、普段の V7 どうしを各6試合対戦させて異常(カード枚数のずれ・止まり)がないか見る。失敗があれば終了コード1
 - `tests/` — ルールと画面の個別テスト。`node tools/tests/○○.js index.html` で単体でも動く
   - `rules.js` v2.9 のルール(Kの直接攻撃・生贄の制限・Qの裏側など)
   - `default-deck.js` 山札のルールの初期設定(2山)と、保存した設定の維持

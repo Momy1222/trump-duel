@@ -1,58 +1,63 @@
 #!/usr/bin/env python3
-"""盤面評価(index.html の EVW)の重みを作る。numpy だけで動く。
-使い方: python3 tools/ai/train.py 出力ファイル 局面ファイル...   (局面ファイルは arena.js の FEAT= で書き出す)
-  ファイル名の後ろに :0.25 のように付けると、そのファイルの重みを下げられる(弱いCPUの対戦を混ぜる時など)
-出てきた {b:..., me:..., op:...} を、そのまま index.html の EVW に貼る"""
-import sys
+"""盤面評価の重み(index.html の NET7)を作る。numpy だけで動く。
+使い方: python3 tools/ai/train.py 出力.json 中間の数 回数 学習率 初期値.json(なければ -) 局面ファイル[:重み]...
+  局面ファイルは arena.js の FEAT= で書き出す。後ろの8%は確かめ用に使う(:0.25 のように重みを付けたファイルは確かめに使わない)
+index.html へ入れる: python3 tools/ai/train.py --put 出力.json index.html"""
+import sys, json, os, re, base64, struct
 import numpy as np
-
-F, EPOCHS, BS = 152, 6, 1024
-PARTS = (('s', 0, 20), ('fd', 20, 14), ('up', 34, 14), ('hand', 48, 14), ('trap', 62, 14))
-
-
-def load(path):
-    raw = open(path, 'rb').read()
-    b = np.frombuffer(raw, np.uint8)
-    pos, cnt, y, i = [], [], [], 0
-    while i < len(raw):
-        k = raw[i + 1]
-        y.append(raw[i]); pos.append(i + 2); cnt.append(k)
-        i += 2 + k * 5
-    x = np.zeros((len(y), F), np.float32)
-    row = np.repeat(np.arange(len(y)), cnt)
-    off = np.concatenate([np.arange(k) for k in cnt]) * 5 + np.repeat(pos, cnt)
-    x[row, b[off]] = np.stack([b[off + j] for j in (1, 2, 3, 4)], 1).copy().view(np.float32)[:, 0]
-    return x, np.array(y, np.float32)
-
-
+F=174; K=64
+def load(path,skip=1):
+    c=path+'.npz'
+    if os.path.exists(c) and os.path.getmtime(c)>os.path.getmtime(path):
+        z=np.load(c);return z['i'],z['v'],z['y']
+    raw=open(path,'rb').read();b=np.frombuffer(raw,np.uint8);pos=[];cnt=[];y=[];i=0;n=len(raw)
+    while i<n:
+        k=raw[i+1]
+        if i+2+k*5>n:break
+        y.append(raw[i]);pos.append(i+2);cnt.append(k);i+=2+k*5
+    cnt=np.array(cnt);pos=np.array(pos);N=len(y);I=np.full((N,K),F,np.uint8);V=np.zeros((N,K),np.float32)
+    row=np.repeat(np.arange(N),cnt);col=np.arange(cnt.sum())-np.repeat(np.cumsum(cnt)-cnt,cnt);off=np.repeat(pos,cnt)+col*5
+    ok=col<K;row,col,off=row[ok],col[ok],off[ok]
+    I[row,col]=b[off];V[row,col]=np.stack([b[off+j] for j in (1,2,3,4)],1).copy().view(np.float32)[:,0]
+    y=np.array(y,np.uint8);np.savez(c,i=I,v=V,y=y);return I,V,y
+def put(wj,html):
+    j=json.load(open(wj));v=[j['b']]+j['L']+j['a']+j['o']+j['W'];sc=1000
+    d=base64.b64encode(b''.join(struct.pack('<h',round(x*sc)) for x in v)).decode();s=open(html).read()
+    s,n=re.subn(r"const NET7=\{.*?\};",lambda m:"const NET7={H:%d,s:%d,d:'%s'};"%(j['H'],sc,d),s);assert n==1;open(html,'w').write(s)
 def main():
-    out, tr, te = sys.argv[1], [], []
-    for a in sys.argv[2:]:
-        path, _, w = a.partition(':')
-        x, y = load(path)
-        n = int(len(y) * .9)  # 後ろの1割は確かめ用
-        tr.append((x[:n], y[:n], np.full(n, float(w or 1), np.float32)))
-        if not w:
-            te.append((x[n:], y[n:]))
-    x, y, wt = (np.concatenate(v) for v in zip(*tr))
-    xt, yt = (np.concatenate(v) for v in zip(*(te or [t[:2] for t in tr])))
-    rng, L, c = np.random.default_rng(0), np.zeros(F, np.float32), 0.
-    m, v, mc, vc, t = np.zeros(F), np.zeros(F), 0., 0., 0
-    for e in range(EPOCHS):
-        lr, idx = .004 * .5 * (1 + np.cos(np.pi * e / EPOCHS)) + 1e-5, rng.permutation(len(y))
-        for s in range(0, len(y), BS):
-            ix = idx[s:s + BS]
-            g = (1 / (1 + np.exp(-(x[ix] @ L + c))) - y[ix]) * wt[ix] / len(ix)
-            gl, gc = x[ix].T @ g + 2e-6 * L, g.sum()
-            t += 1
-            m, v, mc, vc = .9 * m + .1 * gl, .999 * v + .001 * gl ** 2, .9 * mc + .1 * gc, .999 * vc + .001 * gc ** 2
-            f1, f2 = 1 - .9 ** t, 1 - .999 ** t
-            L -= (lr * m / f1 / (np.sqrt(v / f2) + 1e-8)).astype(np.float32)
-            c -= lr * mc / f1 / (np.sqrt(vc / f2) + 1e-8)
-        z = xt @ L + c
-        print(f'{e + 1}回目: 確かめ用の損失 {np.mean(np.logaddexp(0, z) - yt * z):.4f}、勝者の的中率 {np.mean((z > 0) == (yt > .5)):.3f}')
-    side = lambda a: ',\n'.join(f'    {k}:[' + ','.join(f'{q:.2f}' for q in L[a + o:a + o + n]) + ']' for k, o, n in PARTS)
-    open(out, 'w').write('{b:%.2f,\n  me:{\n%s},\n  op:{\n%s}}\n' % (c, side(0), side(76)))
-
-
+    if sys.argv[1]=='--put':return put(*sys.argv[2:4])
+    out,H,EP,LR,init=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]),sys.argv[5]
+    tr=[];te=[]
+    for a in sys.argv[6:]:
+        p,_,w=a.partition(':');I,V,y=load(p);n=int(len(y)*.92);w=float(w or 1)
+        tr.append((I[:n],V[:n],y[:n],np.full(n,w,np.float32)))
+        if w>=1:te.append((p,I[n:],V[n:],y[n:]))
+    I,V,y,wt=(np.concatenate(z) for z in zip(*tr));y=y.astype(np.float32);rng=np.random.default_rng(0)
+    dense=lambda i,v:(lambda X:(X.__setitem__((np.arange(len(i))[:,None],i),v),X[:,:F])[1])(np.zeros((len(i),F+1),np.float32))
+    if init!='-':
+        j=json.load(open(init));L=np.array(j['L'],np.float32);b=np.float32(j['b']);W=np.array(j['W'],np.float32).reshape(F,H);a=np.array(j['a'],np.float32);o=np.array(j['o'],np.float32)
+    else:
+        L=np.zeros(F,np.float32);b=np.float32(0);W=rng.normal(0,.15,(F,H)).astype(np.float32);a=np.full(H,.05,np.float32);o=rng.normal(0,.1,H).astype(np.float32)
+    ps=[L,np.array([b],np.float32),W,a,o];m=[np.zeros_like(p) for p in ps];v=[np.zeros_like(p) for p in ps];t=0;BS=2048;N=len(y);tot=EP*(N//BS+1)
+    def ev():
+        r=[]
+        for p,i,vv,yy in te:
+            z=[]
+            for s in range(0,len(yy),20000):
+                X=dense(i[s:s+20000],vv[s:s+20000]);h=np.maximum(X@ps[2]+ps[3],0);z.append(X@ps[0]+ps[1][0]+h@ps[4])
+            z=np.concatenate(z);r.append(f'{p}:{np.mean(np.logaddexp(0,z)-yy*z):.4f}/{np.mean((z>0)==(yy>.5)):.4f}')
+        return ' '.join(r)
+    print('N',N,'初め',ev(),flush=True)
+    for e in range(EP):
+        idx=rng.permutation(N)
+        for s in range(0,N,BS):
+            ix=idx[s:s+BS];X=dense(I[ix],V[ix]);h0=X@ps[2]+ps[3];h=np.maximum(h0,0);z=X@ps[0]+ps[1][0]+h@ps[4]
+            g=((1/(1+np.exp(-z))-y[ix])*wt[ix]/len(ix)).astype(np.float32);gh=(g[:,None]*ps[4])*(h0>0)
+            gs=[X.T@g+2e-6*ps[0],np.array([g.sum()],np.float32),X.T@gh+3e-6*ps[2],gh.sum(0),h.T@g+3e-6*ps[4]]
+            t+=1;lr=LR*(.5*(1+np.cos(np.pi*t/tot))+.02)
+            for k,p in enumerate(ps):
+                m[k]=.9*m[k]+.1*gs[k];v[k]=.999*v[k]+.001*gs[k]**2;p-=(lr*(m[k]/(1-.9**t))/(np.sqrt(v[k]/(1-.999**t))+1e-8)).astype(np.float32)
+        print(e+1,ev(),flush=True)
+    f=lambda x:[round(float(q),3) for q in np.ravel(x)]
+    json.dump({'H':H,'b':f(ps[1])[0],'L':f(ps[0]),'a':f(ps[3]),'o':f(ps[4]),'W':f(ps[2])},open(out,'w'))
 main()

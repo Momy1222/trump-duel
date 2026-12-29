@@ -994,7 +994,7 @@ function newGame(){
   const dp=sp?sp[0]:CFG.deck?own('p'):d.slice(0,26),dc=sp?sp[1]:CFG.deck?own('c'):d.slice(26);
   const mk=k=>({lp:LPMAX,deck:k,hand:[],mon:[],trap:[],grave:[],ban:[]});
   if(MODE==='host'){NET.game++;NET.ask=null}
-  S={turn:1,cur:'',first:MODE==='host'?(Math.random()<.5?'p':'c'):games++?(Math.random()<.5?'p':'c'):'c',p:mk(shf([...dp,{id:53,s:-2,n:99,o:'p',jk:true}])),c:mk(shf([...dc,{id:54,s:-2,n:99,o:'c',jk:true}])),summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[]};
+  S={dk:CFG.deck,turn:1,cur:'',first:MODE==='host'?(Math.random()<.5?'p':'c'):games++?(Math.random()<.5?'p':'c'):'c',p:mk(shf([...dp,{id:53,s:-2,n:99,o:'p',jk:true}])),c:mk(shf([...dc,{id:54,s:-2,n:99,o:'c',jk:true}])),summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[]};
   for(let i=0;i<5;i++){S.p.hand.push(S.p.deck.pop());S.c.hand.push(S.c.deck.pop())}
   ui={m:'idle'};view=null;busy=false;fx={};pop={};cast=null;pending=null;
   log(`新しいゲーム${DKS[CFG.deck]?`:${DKS[CFG.deck][0]}`:''}。先攻は${NAME[S.first]}`);
@@ -1394,11 +1394,11 @@ function aiSpell0(w,ph){
    holdA=召喚できる間はAを【蘇生】に使わない / spl2=召喚の後にもう一度魔法を検討 / sortie=【出撃】はEXか絵札の生贄につながる時だけ */
 function aiTab(k){const r={};for(const d of Object.values(CARDS))r[d.key]=d.ai[k]??0;return r}
 const AIC={
-  lv:CFG.lv??6,  /* 強さの段階(「CPUの先読み」の説明を参照) */
+  lv:CFG.lv??7,  /* 強さの段階(「CPUの先読み」の説明を参照) */
   qs:-10,qx:16,qf:4,  /* V1: Qの召喚の基本点 / EXにつながる時に足す点 / 相手が2体以上いて魔法の方がよい時に引く点 */
   jd:14,jr:.6,  /* V1: ジョーカーを罠に伏せる、お互いの墓地の合計と、相手のライフに対する割合 */
   wary:.5,probe:1,  /* V2: 罠の損の重み / 弱いモンスターから攻撃しやすさ */
-  rounds:[[5,8],[12,4],[30,2],[60,1]],trounds:[[12,4],[30,2],[60,1]],ms:900,tms:320,  /* V3〜: [ここまでの試行回数, 残す候補の数](trounds は罠を使うか) / 1回の判断にかける時間の上限(ミリ秒。tms は罠) */
+  rounds:[[5,8],[12,4],[30,2],[60,1]],trounds:[[12,4],[30,2],[60,1]],ms:900,tms:320,tset:.03,lrounds:[[6,3],[24,1]],  /* V3〜: [ここまでの試行回数, 残す候補の数](trounds は罠を使うか) / 1回の判断にかける時間の上限(ミリ秒。tms は罠) / tset・lrounds=V7: 発動の機会が限られる罠(lateT)を伏せるのに要る、伏せない手との見込み勝率の差と、その比べ方 */
   EV:aiTab('ev'),
   FV:aiTab('fv'),
   TP:aiTab('tp'),
@@ -1482,7 +1482,9 @@ function* aiPlan(w,atkOnly){
 }
 function aiFlip(w,m){VIEW=w;try{const ff=DEF(m.c).ai.flip;return ff?ff({w,o:other(w),P:S[w]}):false}finally{VIEW=null}}
 /* 罠として伏せる優先度 */
-function aiTp(w,c){const A=aiS(w),f=DEF(c).ai.set;return Math.max(f&&A.lv>=1?f({w,o:other(w),P:S[w],O:S[other(w)],A}):A.TP[KEY(c)],A.stuckTP&&NEED(c)>rel(w).length?A.stuckTP:0)}
+/* V7: 発動の機会が限られる罠か(魔法に反応しない罠=J・K以外)。手順では伏せず、aiThink で最後に見込みを比べて、得な時だけ伏せる */
+const lateT=c=>!DEF(c).trap.when.includes('spl');
+function aiTp(w,c){const A=aiS(w);if((SIM?A.own===w:A.lv>=7)&&lateT(c))return 0;const f=DEF(c).ai.set;return Math.max(f&&A.lv>=1?f({w,o:other(w),P:S[w],O:S[other(w)],A}):A.TP[KEY(c)],A.stuckTP&&NEED(c)>rel(w).length?A.stuckTP:0)}
 function* aiEx(w,pre){
   const A=aiS(w);
   for(let k=0;k<4;k++){const xs=exOpts(w).filter(x=>!A.exPost||!pre||(A.exPre||[]).includes(x.n)||exWin(w,x)).sort((a,b)=>(b.n+5*b.to)-(a.n+5*a.to));if(!xs.length)break;yield ['x',xs[0].k+xs[0].n+'-'+xs[0].to]}
@@ -1557,9 +1559,10 @@ async function ai(w){
 }
 
 /* ---------- CPUの先読み ----------
-   CPUの強さ AIC.lv(段階ごとの比較用。普段は6)
+   CPUの強さ AIC.lv(段階ごとの比較用。普段は7)
      0=以前のCPU / 1=Q召喚・罠ジョーカーを条件付きに / 2=伏せカードを警戒して攻撃 / 3=行動を1つずつ仮に進めて、自分のターンの終わりの形で比べる
      4=相手の次のターンまで進めて比べる / 5=EX召喚・効果の対象・罠を使うかも比べる / 6=公開情報から相手の手札・伏せカードを絞り込む
+     7=盤面の評価を、伏せカードと相手の攻撃力・手札などの組み合わせも見る形(NET7)に替える。J・K以外の罠は、ほかの手を決め終えてから、伏せる得があるかを最後に比べる
    先読みは、人から見える情報だけで作った盤面の写しの上で行う。相手の手札・裏側・伏せカードと、お互いの山札の順番は
    deal() が毎回でたらめに配り直すので、本物の中身は判断に使われない */
 /* V1: Qを召喚するか。墓地に良い蘇生先があり、勝ち・EX・全体強化につながる時だけ点を足す */
@@ -1604,7 +1607,9 @@ function trapPass(o,tr,x){
   for(const t of S[o].trap){const q=S.pub.ps[t.id]||(S.pub.ps[t.id]={});q[tr]=(q[tr]||0)+1}
 }
 /* 相手の山札に入っているカードの枚数(ルールで決まっている分) */
-const copies=n=>n===99?1:CFG.deck==='two37'?(n<=10?3:2):2;
+/* この試合の山札の種類(対戦中にルールの設定を変えても、次のゲームまでは今のまま) */
+const deckOf=()=>S.dk??CFG.deck;
+const copies=n=>n===99?1:deckOf()==='two37'?(n<=10?3:2):2;
 /* 罠として伏せられやすさの目安(見送った回数が多いほど、その場面で使う罠の見込みを下げる) */
 const SETW={1:.5,2:1.2,3:1,4:1,5:2,6:1,7:1.2,8:1.8,9:1.6,10:1,11:2,12:.7,13:1,99:.4};
 function setW(n,ps){
@@ -1650,7 +1655,7 @@ function aiWary(w,L){
 /* ---- 見えないカードを配り直した盤面の写しを作る。w=考える側 */
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cpS=(P)=>({lp:P.lp,deck:P.deck.slice(),hand:P.hand.slice(),trap:P.trap.slice(),grave:P.grave.slice(),ban:P.ban.slice(),mon:P.mon.map(m=>m.mats?{...m,mats:m.mats.slice()}:{...m})});
-const cpB=R=>({turn:R.turn,cur:R.cur,first:R.first,summoned:R.summoned,noAtk:{...R.noAtk},noSpl:R.noSpl,noMag:R.noMag&&{t:R.noMag.t,ids:R.noMag.ids.slice()},dom:R.dom&&{...R.dom},over:R.over,log:[],p:cpS(R.p),c:cpS(R.c),pub:R.pub});
+const cpB=R=>({dk:R.dk,turn:R.turn,cur:R.cur,first:R.first,summoned:R.summoned,noAtk:{...R.noAtk},noSpl:R.noSpl,noMag:R.noMag&&{t:R.noMag.t,ids:R.noMag.ids.slice()},dom:R.dom&&{...R.dom},over:R.over,log:[],p:cpS(R.p),c:cpS(R.c),pub:R.pub});
 let FID=5000;
 /* 重みwt(カード)に比例して1枚抜く */
 function drawW(U,wt){let s=0;const W=U.map(c=>s+=wt(c)),r=Math.random()*s,i=W.findIndex(v=>v>r);return U.splice(i<0?U.length-1:i,1)[0]}
@@ -1665,7 +1670,7 @@ function deal(w,lv){
     /* 残りのカード: 相手の山札の構成から、見えたカードを除いたもの */
     const pool=[...hid,...dk.map(i=>O.deck[i])].sort((a,b)=>a.n-b.n||a.id-b.id),kn=c=>U0.kn[c.id]||(c.o===w?1:0);
     K=pool.filter(kn).map(c=>[c,kn(c)]);U=pool.filter(c=>!kn(c));
-    if(CFG.deck==='two37'){/* 2山では、相手のマークまではわからない */
+    if(deckOf()==='two37'){/* 2山では、相手のマークまではわからない */
       const used={},vis=c=>{if(c.o===o&&!c.jk)(used[c.n]=used[c.n]||[]).push(c.s)};
       for(const z of [R.p,R.c]){z.grave.forEach(vis);z.ban.forEach(vis);z.mon.forEach(m=>m.c.ex?m.mats.forEach(vis):m.down&&ctl(m)===o?0:vis(m.c))}R[w].hand.forEach(vis);R[w].trap.forEach(vis);K.forEach(k=>vis(k[0]));
       O.deck.forEach(c=>{if(U0.kb[c.id]===1)vis(c)});
@@ -1673,7 +1678,7 @@ function deal(w,lv){
     }
   }else{
     /* 絞り込みなし: 相手の山札にあったはずのカード全部から選ぶ(伏せカードだけは、公開されたカードの分だけ見込みを下げる) */
-    U=[];const mine=R[w].deck.concat(R[w].hand).find(c=>c.o===w&&!c.jk),ss=CFG.deck==='color'&&mine?[(mine.s+1)%2,(mine.s+1)%2+2]:null;
+    U=[];const mine=R[w].deck.concat(R[w].hand).find(c=>c.o===w&&!c.jk),ss=deckOf()==='color'&&mine?[(mine.s+1)%2,(mine.s+1)%2+2]:null;
     for(const d of Object.values(CARDS)){if(d.jk){U.push({id:++FID,s:-2,n:99,o,jk:true});continue}const l=ss?ss.slice():shuf([0,1,2,3]);for(let k=0;k<copies(d.key);k++)U.push({id:++FID,s:l[k%l.length],n:d.key,o})}
   }
   const seen=lv>=6?null:seenOf(o),h=O.hand.length;
@@ -1701,6 +1706,8 @@ async function simTurn(w,mode){
 }
 /* 見込みの勝率(w側)。盤面は、次に動く側のターンの最初 */
 const simVal=w=>S.over?(S.over===w?1:0):S.cur===w?aiEval(w):1-aiEval(other(w));
+/* 先読みの中で使う設定(手順は V2、盤面の評価は段階に合わせる) */
+const simOf=(X,w)=>({...X,lv:2,net:X.lv>=7,own:X.lv>=7?w:''});
 /* 1つの手を試す */
 const simTry=(w,B,c,A,rec)=>simRun(w,B,{A:A.sim,sc:c.sc,rec},async()=>{
   if(c.a)await doAct(w,c.a);
@@ -1740,8 +1747,8 @@ function aiForks(w,c,rec,max){
 }
 /* 画面を固めないように一息つく。その間に対戦が変わっていたら、wait と同じくそこで止まる */
 const think=(ms=0)=>{const g=gid;return new Promise(r=>setTimeout(()=>{if(g===gid)r()},ms))};
-/* 候補を少ない回数で比べ、見込みの低いものを外しながら回数を増やす。同じ配り方どうしで比べて運の差を小さくする */
-async function aiRace(w,cs,X,tryIt,fork){
+/* 候補を少ない回数で比べ、見込みの低いものを外しながら回数を増やす。同じ配り方どうしで比べて運の差を小さくする。must に合う手の中の最良は、見込みが低くても残して比べる */
+async function aiRace(w,cs,X,tryIt,fork,must){
   const t0=Date.now(),Bs=[];let t=0;
   cs.forEach(c=>{c.s=0;c.k=0});
   for(let q=0;q<X.rounds.length;q++){
@@ -1753,18 +1760,22 @@ async function aiRace(w,cs,X,tryIt,fork){
     }
     cs.sort((a,b)=>b.s/b.k-a.s/a.k);
     if(cs.length<2||q===X.rounds.length-1)break;
-    cs=cs.slice(0,Math.max(2,keep));
+    const m=must&&cs.find(must);cs=cs.slice(0,Math.max(2,keep));if(m&&!cs.includes(m))cs.push(m);
     if(fork&&!q)for(const c of cs.slice())if(c.a&&c.rec)cs.push(...fork(c,c.rec).map(c=>({...c,s:0,k:0,rec:null})));
     if(Date.now()-t0>X.ms)break;
   }
   return cs;
 }
 async function aiThink(w){
-  const X=AIS[w],A={...X,sim:X.sim||(X.sim={...X,lv:2})};
-  let cs=aiCands(w,X.lv);if(cs.length<=3)return null;
-  cs=await aiRace(w,cs,X,(B,c,rec)=>simTry(w,B,c,A,rec),X.lv>=5?(c,rec)=>aiForks(w,c,rec,3):null);
-  const c=cs[0];if(c.a)return c;if(c.mode===2)return null;
-  const a=aiPlan(w,c.mode===1).next().value;return a?{a}:null;
+  const P=S[w],X=AIS[w],A={...X,sim:simOf(X,w)};
+  const cs0=aiCands(w,X.lv);if(cs0.length<=3)return null;
+  const T=X.lv>=7,late=c=>c.a&&c.a[0]==='t'&&lateT(P.hand.find(h=>h.id===c.a[1])),run=(B,c,rec)=>simTry(w,B,c,A,rec);
+  const cs=await aiRace(w,cs0.filter(c=>!T||!late(c)),X,run,X.lv>=5?(c,rec)=>aiForks(w,c,rec,3):null),c1=cs[0];
+  const go=c=>{if(c.a)return c;if(c.mode===2)return null;const a=aiPlan(w,c.mode===1).next().value;return a?{a}:null},r=go(c1);
+  /* V7: 発動の機会が限られる罠は、ほかの手をやり終えてから、伏せる得があるかを最後に比べる。最初から全部の手に混ぜて比べると、少ない試行でたまたま良く見えた罠を伏せすぎる(測定で確認) */
+  const ls=T&&!r?cs0.filter(late):[];if(!ls.length)return r;
+  const v=c=>c.s/c.k,q=await aiRace(w,[{...c1,rec:null},...ls],{...X,rounds:X.lrounds},run,null,c=>!late(c)),b=q[0];
+  return late(b)&&v(b)>=v(q.find(c=>!late(c)))+X.tset?b:r;
 }
 /* 罠を使うか(V5〜は、使った時と使わない時を先まで進めて比べる) */
 async function aiTrapQ(o,tr,x,el){
@@ -1780,7 +1791,7 @@ async function aiTrapT(o,tr,x,el){
   if(TUT||X.lv<5||MODE!=='cpu'||BT||tr==='trp'||S.cur!==w||domed(w))return aiTrap(o,tr,x,el);
   const at=m=>m?[ctl(m),S[ctl(m)].mon.indexOf(m)]:null,iA=at(x.A),iD=at(x.D),iM=at(x.m),up=x.m&&x.m.ss!==S.turn;
   if((iA&&iA[1]<0)||(iD&&iD[1]<0)||(iM&&iM[1]<0))return aiTrap(o,tr,x,el);
-  const A={...X,sim:X.sim||(X.sim={...X,lv:2})},get=i=>i&&S[i[0]].mon[i[1]];
+  const A={...X,sim:simOf(X,o)},get=i=>i&&S[i[0]].mon[i[1]];
   const run=(B,c,rec)=>simRun(o,B,{A:A.sim,sc:c.sc,rec,trap:{o,id:c.id}},async()=>{
     if(tr==='atk'){const a=get(iA);a.done--;await doAttack(w,a,get(iD))}
     else if(tr==='spl'){S[w].hand.push(x.c);await doSpell(w,x.c.id)}
@@ -1795,7 +1806,7 @@ async function aiTrapT(o,tr,x,el){
   return c.id?el.find(t=>t.id===c.id):null;
 }
 /* ---- 盤面の評価。次に動く側 m が勝つ見込み(0〜1)。m の側と相手の側の点を足し合わせる
-   重みは、CPU同士の対戦で「その形から実際に勝ったか」に合うように決めた(作り方は tools/ai/README.md)。1点の差がおよそ勝率20〜25ポイント(五分の時)
+   重みは、CPU同士の対戦で「その形から実際に勝ったか」に合うように決めた(V3〜V6 で使う)。1点の差がおよそ勝率20〜25ポイント(五分の時)
    s=[ライフ/40, ライフ8までの分, ライフ18までの分, 手札/5, 伏せ/2, 山札/20, 山札が残り3枚以下, 墓地/12, モンスターの数/3, 攻撃力の合計/20, 裏側の数/3, EX(1ペア・1.5スリー・2フォー), 効果耐性,
       最大の攻撃力/13, 次に攻撃できない, 攻撃力の合計が相手のライフ以上, 攻撃力の合計/相手のライフ, 手札×山札の減り, 手札×ライフの減り, 伏せ×ライフの減り]
      ライフの点は少ないほど1点が重く、手札と伏せの点も残りの山札とライフで変わるので、序盤と終盤で価値が変わる
@@ -1826,7 +1837,44 @@ function aiFeat(m,put){
     b+=76;
   }
 }
-function aiEval(m){const {b,L}=EVL;let z=b;aiFeat(m,(i,v)=>{z+=v*L[i]});return 1/(1+Math.exp(-z))}
+function aiEval(m){
+  if(SIM.A.net)return aiNet(m);
+  const {b,L}=EVL;let z=b;aiFeat(m,(i,v)=>{z+=v*L[i]});return 1/(1+Math.exp(-z));
+}
+/* V7: 組み合わせの形。aiFeat の152個に続けて、両者それぞれ11個
+   [攻撃に反応する罠(枚数)×相手に表のモンスターがいる, ×相手の攻撃力の合計/20, ×相手の手札/5, 攻撃に反応する罠が2枚, ほかの罠×相手の手札/5, 攻撃に反応する罠×相手の攻撃力の合計が自分のライフ以上,
+    次の攻撃で与えられそうなダメージ/相手のライフ, EXにできる組の数/2, 手札の6以下/3, 出せる絵札/2, 自分のモンスターが0] */
+const trapAtk=c=>{const h=DEF(c).trap.when;return h.length===1&&h[0]==='atk'};
+function aiFeat2(m,put){
+  let b=152;
+  for(const w of [m,other(m)]){
+    const P=S[w],O=S[other(w)],oh=O.hand.length/5,ol=[],df=[],cn={};
+    let na=0,no=0,osum=0,dn=0,d=0,pr=0,low=0,face=0;
+    for(const c of P.trap)trapAtk(c)?na++:no++;
+    for(const x of O.mon)if(!x.dying){if(x.down){dn++;df.push(7)}else{const a=atkv(x);osum+=a;df.push(a)}}
+    for(const x of P.mon)if(!x.dying&&!x.down)ol.push(atkv(x));
+    if(na){if(df.length>dn)put(b,na);put(b+1,na*Math.min(1.5,osum/20));put(b+2,na*oh);if(na>1)put(b+3,1);if(osum>=P.lp)put(b+5,na)}
+    if(no)put(b+4,no*oh);
+    ol.sort((x,y)=>y-x);df.sort((x,y)=>x-y);
+    for(const a of ol){if(!df.length){d+=a;continue}let i=df.length-1;while(i>=0&&df[i]>=a)i--;if(i>=0){d+=df[i]===7&&dn?0:a-df[i];df.splice(i,1)}}
+    if(d)put(b+6,Math.min(1.5,d/O.lp));
+    for(const x of P.mon)if(!x.c.ex&&!x.down)cn[x.c.n]=1;
+    for(const c of P.hand){if(cn[c.n]&&c.n!==99)pr++;cn[c.n]=1;if(c.n<=6)low++;const q=NEED(c);if(q&&q<=P.mon.length)face++}
+    if(pr)put(b+7,pr/2);if(low)put(b+8,low/3);if(face)put(b+9,face/2);if(!P.mon.length)put(b+10,1);
+    b+=11;
+  }
+}
+/* 1層の小さなネットワーク。重みは tools/ai/train.py で作る(CPU同士の対戦で「その形から勝ったか」に合わせた)。d=重みを1/s単位の整数(2バイト)にして並べたもの: 切片, 直接の重み[NF], 中間の切片[H], 中間から出力[H], 入力から中間[NF×H] */
+const NF=174;
+const NET7={H:32,s:1000,d:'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'};
+const NETL=(q=>{const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',u=[];let a=0,n=0;for(const c of q.d){if(c==='=')break;a=(a<<6|B.indexOf(c))&0xffffff;n+=6;if(n>=8){n-=8;u.push(a>>n&255)}}const v=new Float64Array(u.length/2);for(let i=0;i<v.length;i++)v[i]=((u[i*2]|u[i*2+1]<<8)<<16>>16)/q.s;const H=q.H;return {H,b:v[0],L:v.slice(1,1+NF),a:v.slice(1+NF,1+NF+H),o:v.slice(1+NF+H,1+NF+2*H),W:v.slice(1+NF+2*H)}})(NET7);
+function aiNet(m){
+  const {H,b,L,a,o,W}=NETL,h=a.slice();let z=b;
+  const put=(i,v)=>{z+=v*L[i];for(let k=0,p=i*H;k<H;k++)h[k]+=v*W[p+k]};
+  aiFeat(m,put);aiFeat2(m,put);
+  for(let k=0;k<H;k++)if(h[k]>0)z+=h[k]*o[k];
+  return 1/(1+Math.exp(-z));
+}
 
 /* ---------- 対人戦(オンライン) ----------
    部屋を作った人(ホスト)のブラウザがゲームを動かす。ホストは自分を'p'、相手(ゲスト)を'c'として扱う。
