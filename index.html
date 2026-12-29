@@ -182,6 +182,7 @@ main{position:relative}
 .pc .pwb{font-size:11px;line-height:15px;bottom:-4px}
 .pc .card.sel{translate:none}
 .pc .card.sel::before{content:"✓";position:absolute;right:-6px;top:-7px;z-index:3;width:18px;height:18px;border-radius:50%;background:var(--gold);color:var(--blk);font:700 12px/18px system-ui,sans-serif;text-align:center}
+.pc .card.sel[data-o]::before{content:attr(data-o)}
 .pk .hint.warn{flex:none;font-size:12.5px;line-height:1.35;max-height:2.7em}
 .pk .inf{flex:1;min-height:0;display:flex;align-items:flex-start;gap:8px;border-radius:9px;background:#17393b;padding:4px 8px;overflow:hidden}
 .inf .cb{flex:1;align-self:stretch;overflow:auto;font-size:12px;line-height:1.45}
@@ -605,9 +606,9 @@ const CARDS={
     run:async w=>{const it=await pick(w,'蘇生:特殊召喚するカードを選んでください',[...S[w].grave.map(c=>({c,sub:'自分の墓地'})),...S[other(w)].grave.map(c=>({c,sub:'相手の墓地'}))].filter(i=>i.c.n<=10),i=>i.c.n);if(!it)return;take(S[it.c.o].grave,it.c.id);await ssum(w,it.c)}},
   trap:{name:'起死回生',fx:'revive',blk:'light',text:'相手の攻撃時:攻撃を無効にし、自分の墓地から数字5以下を2枚まで特殊召喚',when:['atk'],
     ok:o=>S[o].mon.length<MAXM&&S[o].grave.some(c=>c.n<=5),
-    run:async(o,x)=>{log('起死回生:攻撃を無効にした');for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const it=await pick(o,`起死回生:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[o].grave.filter(c=>c.n<=5).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[o].grave,it.c.id);await ssum(o,it.c)}return{stop:true}}},
+    run:async(o,x)=>{log('起死回生:攻撃を無効にした');const q=multi(o,2,{min:1,room:1});for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const it=await q('起死回生:墓地から特殊召喚するカードを選んでください',S[o].grave.filter(c=>c.n<=5).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[o].grave,it.c.id);await ssum(o,it.c)}return{stop:true}}},
   ex:{name:'双星の導き手',brief:'山札から2枚まで手札へ',text:'EX召喚時、山札から好きなカードを2枚まで手札に加える',
-    on:async w=>{for(let k=0;k<2;k++){const it=await pick(w,`双星の導き手:山札から手札に加えるカードを選んでください(${k+1}/2)`,S[w].deck.map(c=>({c})),i=>val(i.c),k>0);if(!it)break;take(S[w].deck,it.c.id);S[w].hand.push(it.c);know(it.c);if(w==='p')fx[it.c.id]='in';log(`双星の導き手:${NAME[w]}が山札から${nm(it.c)}を手札に加えた`)}}},
+    on:async w=>{const q=multi(w,2,{min:1});for(let k=0;k<2;k++){const it=await q('双星の導き手:山札から手札に加えるカードを選んでください',S[w].deck.map(c=>({c})),i=>val(i.c),k>0);if(!it)break;take(S[w].deck,it.c.id);S[w].hand.push(it.c);know(it.c);if(w==='p')fx[it.c.id]='in';log(`双星の導き手:${NAME[w]}が山札から${nm(it.c)}を手札に加えた`)}}},
   ai:{ev:12,fv:5,tp:4,stop:1,steal:1,
     spell:({A,ph,P,O})=>{if(A.holdA&&ph===1&&!S.summoned&&P.mon.length<MAXM)return false;const g=[...P.grave,...O.grave].filter(c=>c.n<=10).sort((a,b)=>b.n-a.n)[0];return !!g&&g.n>=8},
     flip:()=>true,
@@ -615,13 +616,13 @@ const CARDS={
 2:{th:{i:'blades',t:'#ff9a6b',f:'whirl'},val:7,
   mon:{name:'道連れ',text:'戦闘した相手モンスターを、勝ち負けに関係なく破壊する',tag:'道連',traits:{doom:1}},
   face:{name:'一斉帰還',text:'相手モンスターを2体まで持ち主の山札の一番下に戻す(攻撃されて表になった時は、1体目は攻撃モンスター)',
-    flip:async(w,me,x)=>{let k=0;const a=atkT(w,x);if(a){bounce(a,'一斉帰還',true);k=1;render()}for(;k<2;k++){const it=await pick(w,`一斉帰還:山札の一番下に戻す相手モンスターを選んでください(${k+1}/2)`,foeG(w).map(m=>({c:m.c,m})),i=>atkv(i.m),true);if(!it)break;bounce(it.m,'一斉帰還',true);render()}}},
+    flip:async(w,me,x)=>{let k=0;const a=atkT(w,x);if(a){bounce(a,'一斉帰還',true);k=1;render()}const q=multi(w,2-k);for(;k<2;k++){const it=await q('一斉帰還:山札の一番下に戻す相手モンスターを選んでください',foeG(w).map(m=>({c:m.c,m})),i=>atkv(i.m),true);if(!it)break;bounce(it.m,'一斉帰還',true);render()}}},
   spell:{name:'虚無',fx:'void',text:'場のモンスターをすべて破壊する。逆境なら、その後、自分の墓地から数字5以下のモンスターを2体まで特殊召喚できる',
     ok:()=>live('p').length+live('c').length?'':'対象がいない',
-    run:async w=>{const ad=adv(w);for(const x of ['p','c'])S[x].mon.forEach(m=>{if(!immune(m,w))ek(m,w)});log('虚無:場のモンスターをすべて破壊');await boom();if(S.over||!ad)return;for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`虚無(逆境):墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].grave.filter(c=>c.n<=5).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
+    run:async w=>{const ad=adv(w);for(const x of ['p','c'])S[x].mon.forEach(m=>{if(!immune(m,w))ek(m,w)});log('虚無:場のモンスターをすべて破壊');await boom();if(S.over||!ad)return;const q=multi(w,2,{room:1});for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await q('虚無(逆境):墓地から特殊召喚するカードを選んでください',S[w].grave.filter(c=>c.n<=5).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
   trap:{name:'伏兵',fx:'ambush',text:'相手の攻撃時:自分の墓地から数字10以下を2体まで特殊召喚し、攻撃対象をそのうち1体に変える。その戦闘中、その1体の攻撃力+5',when:['atk'],
     ok:o=>S[o].mon.length<MAXM&&S[o].grave.some(c=>c.n<=10),
-    run:async(o,x)=>{const got=[];for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const it=await pick(o,`伏兵:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[o].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[o].grave,it.c.id);const m=await ssum(o,it.c);if(m)got.push(m)}if(!got.length||S.over)return;let d=got[0];if(got.length>1){const it=await pick(o,'伏兵:攻撃対象にするモンスターを選んでください',got.map(m=>({c:m.c,m})),i=>atkv(i.m));if(it)d=it.m}x.D=d;d.b=(d.b||0)+5;log(`伏兵:${nm(d.c)}が攻撃を受け止める(この戦闘中 攻撃力+5)`)}},
+    run:async(o,x)=>{const got=[];const q=multi(o,2,{min:1,room:1});for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const it=await q('伏兵:墓地から特殊召喚するカードを選んでください',S[o].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[o].grave,it.c.id);const m=await ssum(o,it.c);if(m)got.push(m)}if(!got.length||S.over)return;let d=got[0];if(got.length>1){const it=await pick(o,'伏兵:攻撃対象にするモンスターを選んでください',got.map(m=>({c:m.c,m})),i=>atkv(i.m));if(it)d=it.m}x.D=d;d.b=(d.b||0)+5;log(`伏兵:${nm(d.c)}が攻撃を受け止める(この戦闘中 攻撃力+5)`)}},
   ex:{name:'断罪者',text:'【道連れ】に加え、戦闘では破壊されない。1ターンに2回攻撃できる',traits:{battleProof:1,attacks:2}},
   ai:{ev:2,fv:6,tp:7,stop:1,
     spell:({A,fv,mv})=>fv>=mv+A.sp2,
@@ -649,7 +650,7 @@ const CARDS={
     trap:{atk:({av})=>av>=7?6:0}}},
 4:{th:{i:'wisp',t:'#6fe8a4',f:'spirit'},val:6,
   mon:{name:'掃除屋',text:'召喚時、相手の墓地のカードを好きな枚数(5枚まで)選んで除外し、その後、自分の墓地のカード1枚を手札に加える',
-    on:async w=>{const o=other(w),gx=[];for(let i=0;i<5&&S[o].grave.length;i++){const it=await pick(w,`掃除屋:除外する相手の墓地のカードを選んでください(${i+1}/5・好きな枚数でやめられます)`,S[o].grave.map(c=>({c})),x=>val(x.c)+(x.c.jk?6:0)+(x.c.n<=10?2:0),'除外をやめる');if(!it)break;take(S[o].grave,it.c.id);S[o].ban.push(it.c);gx.push(it.c)}log(gx.length?`掃除屋:${NAME[o]}の墓地の${gx.map(nm).join('・')}を除外`:'掃除屋:除外しなかった');const g=S[w].grave;const x=await pick(w,'掃除屋:自分の墓地から手札に加えるカードを選んでください',g.map(c=>({c})),i=>val(i.c));if(x){take(g,x.c.id);S[w].hand.push(x.c);if(w==='p')fx[x.c.id]='in';log(`掃除屋:${NAME[w]}が墓地の${nm(x.c)}を手札に加えた`)}}},
+    on:async w=>{const o=other(w),gx=[];const q=multi(w,5);for(let i=0;i<5&&S[o].grave.length;i++){const it=await q('掃除屋:除外する相手の墓地のカードを選んでください',S[o].grave.map(c=>({c})),x=>val(x.c)+(x.c.jk?6:0)+(x.c.n<=10?2:0),'除外しない');if(!it)break;take(S[o].grave,it.c.id);S[o].ban.push(it.c);gx.push(it.c)}log(gx.length?`掃除屋:${NAME[o]}の墓地の${gx.map(nm).join('・')}を除外`:'掃除屋:除外しなかった');const g=S[w].grave;const x=await pick(w,'掃除屋:自分の墓地から手札に加えるカードを選んでください',g.map(c=>({c})),i=>val(i.c));if(x){take(g,x.c.id);S[w].hand.push(x.c);if(w==='p')fx[x.c.id]='in';log(`掃除屋:${NAME[w]}が墓地の${nm(x.c)}を手札に加えた`)}}},
   face:{name:'手繰り寄せ',dfx:'spirit',own:1,text:'自分で表にした時、自分と相手の墓地からカードを1枚ずつ選んで手札に加える。裏側のまま効果で破壊された時、自分と相手の墓地からカードを1枚ずつ選んで手札に加え、さらにカードを1枚引く',
     flip:async w=>{await salvage(w,'手繰り寄せ')},
     dead:async w=>{await salvage(w,'手繰り寄せ');if(!S.over)log(`手繰り寄せ:${NAME[w]}が${draws(w,1)}枚引いた`)}},
@@ -662,7 +663,7 @@ const CARDS={
     deadOk:w=>S[w].grave.length>0,
     dead:async w=>{await recall(w,'呼び戻し',2)}},
   ex:{name:'死霊の司祭',fx:'revive',brief:'墓地から2体まで蘇生',text:'EX召喚時、自分の墓地から数字10以下を2枚まで特殊召喚',
-    on:async w=>{for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`死霊の司祭:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
+    on:async w=>{const q=multi(w,2,{room:1});for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await q('死霊の司祭:墓地から特殊召喚するカードを選んでください',S[w].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,true);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
   ai:{ev:2,fv:6,tp:6,
     spell:({A,ph,P,O})=>P.grave.some(c=>val(c)>=9)&&!(ph===1&&A.g4n&&O.grave.length>=A.g4n&&!S.summoned&&P.mon.length<MAXM),
     flip:({o,P})=>P.grave.length+S[o].grave.length>=2,
@@ -675,7 +676,7 @@ const CARDS={
     flip:async(w,me,x)=>{const o=other(w),k=S[o].trap.length,q=dropTraps(o);log(`工兵の罠:${NAME[o]}の伏せカード${k}枚を破壊`);log(`工兵の罠:${NAME[w]}が${draws(w,1)}枚引いた`);await trapDead(w,q);if(x){log('工兵の罠:攻撃を無効にした');return{stop:true}}}},
   spell:{name:'雷撃',fx:'bolt',text:'相手の表側モンスター1体を選んで破壊する。逆境なら、表側・裏側を問わず相手モンスターを2体まで選んで破壊する',
     ok:w=>foeK(w).some(m=>adv(w)||!m.down)?'':'対象がいない',
-    run:async w=>{const ad=adv(w),n=ad?2:1;for(let k=0;k<n;k++){const it=await pick(w,`雷撃:破壊する相手モンスターを選んでください(${k+1}/${n})`,foeK(w).filter(m=>ad||!m.down).map(m=>({c:m.c,m})),i=>atkv(i.m),k>0);if(!it)break;ek(it.m,w);log(`雷撃${n>1?'(逆境)':''}:${nm(it.c)}を破壊`);await boom()}}},
+    run:async w=>{const ad=adv(w),n=ad?2:1;const q=multi(w,n,{min:1});for(let k=0;k<n;k++){const it=await q('雷撃:破壊する相手モンスターを選んでください',foeK(w).filter(m=>ad||!m.down).map(m=>({c:m.c,m})),i=>atkv(i.m),k>0);if(!it)break;ek(it.m,w);log(`雷撃${n>1?'(逆境)':''}:${nm(it.c)}を破壊`);await boom()}}},
   trap:{name:'迎撃装甲',fx:'armor',text:'相手の攻撃時:攻撃モンスターを破壊',when:['atk'],
     ok:(o,x)=>!immune(x.A,o)&&canT(o,x.A),
     run:async(o,x)=>{ek(x.A,o);log(`迎撃装甲:${nm(x.A.c)}を破壊`);await boom();return{stop:true}}},
@@ -719,7 +720,7 @@ const CARDS={
     dead:async w=>{await lucky(w,'ラッキーセブン')}},
   spell:{name:'三択',fx:'triad',text:'山札の上3枚から1枚を手札に加え、残りを墓地へ。逆境なら2枚手札に加え、ライフを7回復',
     ok:w=>S[w].deck.length?'':'山札がない',
-    run:async w=>{const P=S[w],top=P.deck.splice(-3),ad=adv(w),n=ad?2:1,got=[];for(let k=0;k<n&&got.length<top.length;k++){const it=await pick(w,`三択:手札に加えるカードを選んでください(${k+1}/${n}。残りは墓地へ)`,top.filter(c=>!got.includes(c)).map(c=>({c})),i=>val(i.c));if(!it)break;got.push(it.c)}top.forEach(c=>{if(got.includes(c)){P.hand.push(c);know(c);if(w==='p')fx[c.id]='in'}else S[c.o].grave.push(c)});log(`三択${ad?'(逆境)':''}:${NAME[w]}が${got.map(nm).join('と')||'なし'}を手札に加え、${top.length-got.length}枚を墓地へ`);if(ad)log(`三択(逆境):${NAME[w]}のライフが${heal(w,7)}回復`)}},
+    run:async w=>{const P=S[w],top=P.deck.splice(-3),ad=adv(w),n=ad?2:1,got=[];const q=multi(w,n,{min:n});for(let k=0;k<n&&got.length<top.length;k++){const it=await q('三択:手札に加えるカードを選んでください。残りは墓地へ送ります',top.filter(c=>!got.includes(c)).map(c=>({c})),i=>val(i.c));if(!it)break;got.push(it.c)}top.forEach(c=>{if(got.includes(c)){P.hand.push(c);know(c);if(w==='p')fx[c.id]='in'}else S[c.o].grave.push(c)});log(`三択${ad?'(逆境)':''}:${NAME[w]}が${got.map(nm).join('と')||'なし'}を手札に加え、${top.length-got.length}枚を墓地へ`);if(ad)log(`三択(逆境):${NAME[w]}のライフが${heal(w,7)}回復`)}},
   trap:{name:'運命の切札',fx:'luck',dfx:'luck',text:'相手の召喚時・攻撃時:山札の一番上をめくって手札に加え、その数字以下の相手モンスターをすべて破壊(ジョーカーならすべて破壊)。相手の効果で破壊された時:山札の一番上をめくって手札に加える。絵札ならもう一度繰り返す(最大3回)。7ならさらにカードを3枚引いて終了する',when:['sum','atk'],
     ok:o=>S[o].deck.length>0,
     run:async o=>{const P=S[o],c=P.deck.pop();P.hand.push(c);know(c);if(o==='p')fx[c.id]='in';ev('rev',{w:o,c,i:1,nm:'運命の切札',s:c.jk?'すべて破壊':`${LAB(c)}以下を破壊`});const ts=foeT(o).filter(m=>m.c.n<=c.n&&!eprot(m));log(`運命の切札:山札の一番上は${nm(c)}。手札に加え、${c.jk?'':`数字${LAB(c)}以下の`}相手モンスター${ts.length}体を破壊`);ts.forEach(m=>ek(m,o));await boom()},
@@ -744,8 +745,8 @@ const CARDS={
     ok:()=>true,
     run:async(o,x)=>{log(`反射鏡:${NAME[x.w]}に${atkv(x.A)}ダメージ`);damage(x.w,atkv(x.A));return{stop:true}},
     deadOk:w=>foeG(w).length+trapG(w).length>0,
-    dead:async w=>{const o=other(w);for(let k=0;k<2;k++){
-      const it=await pick(w,`反射鏡:山札の一番下に戻す相手の場のカードを選んでください(${k+1}/2)`,[...foeG(w).map(m=>({c:m.c,m})),...trapG(w).map(t=>({c:t,trap:true,hide:'伏せカード'}))],i=>i.trap?5:atkv(i.m),'選ばない');if(!it)break;
+    dead:async w=>{const o=other(w);const q=multi(w,2);for(let k=0;k<2;k++){
+      const it=await q('反射鏡:山札の一番下に戻す相手の場のカードを選んでください',[...foeG(w).map(m=>({c:m.c,m})),...trapG(w).map(t=>({c:t,trap:true,hide:'伏せカード'}))],i=>i.trap?5:atkv(i.m),'選ばない');if(!it)break;
       if(it.trap){S[o].trap.splice(S[o].trap.indexOf(it.c),1);S[it.c.o].deck.unshift(it.c);log(`反射鏡:${NAME[o]}の伏せカード1枚を持ち主の山札の一番下に戻した`)}else bounce(it.m,'反射鏡',true);render()}}},
   ex:{name:'影の暗殺者',text:'【奇襲】に加え、相手の効果の対象にならず、このカードの攻撃には相手は罠を使えない',traits:{untargetable:1,noTrapOnAtk:1}},
   ai:{ev:2,fv:6,tp:8,stop:1,steal:1,
@@ -758,11 +759,11 @@ const CARDS={
     flip:async w=>{if(S[w].mon.length>=MAXM){log('援軍:場が満杯');return}const it=await pick(w,'援軍:特殊召喚する9を選んでください',[...S[w].deck.map(c=>({c,sub:'山札'})),...S[w].hand.map(c=>({c,sub:'手札'}))].filter(i=>i.c.n===9),i=>i.sub==='山札'?1:0);if(!it){log(`援軍:${NAME[w]}の山札にも手札にも9がない`);return}take(it.sub==='山札'?S[w].deck:S[w].hand,it.c.id);log(`援軍:${NAME[w]}が${it.sub}から${nm(it.c)}を特殊召喚`);await ssum(w,it.c)}},
   spell:{name:'出撃',fx:'sortie',text:'手札から数字6以下を2枚まで特殊召喚する。その後、カードを1枚引く',
     ok:w=>S[w].mon.length>=MAXM?'場が満杯':S[w].hand.some(c=>c.n<=6)?'':'手札に数字6以下がない',
-    run:async w=>{for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`出撃:手札から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].hand.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(live(w).some(m=>!m.c.ex&&m.c.n===i.c.n)?5:0),k>0);if(!it)break;take(S[w].hand,it.c.id);await ssum(w,it.c)}if(!S.over)log(`出撃:${NAME[w]}が${draws(w,1)}枚引いた`)}},
+    run:async w=>{const q=multi(w,2,{min:1,room:1});for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await q('出撃:手札から特殊召喚するカードを選んでください',S[w].hand.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(live(w).some(m=>!m.c.ex&&m.c.n===i.c.n)?5:0),k>0);if(!it)break;take(S[w].hand,it.c.id);await ssum(w,it.c)}if(!S.over)log(`出撃:${NAME[w]}が${draws(w,1)}枚引いた`)}},
   trap:{name:'緊急招集',fx:'muster',dfx:'volley',text:'相手の召喚時:自分の山札から数字6以下のモンスターを2体まで特殊召喚(同じ数字でもよい)。相手の効果で破壊された時:相手モンスターを1体まで選んで破壊し、カードを1枚引く',when:['sum'],
     ok:o=>S[o].mon.length<MAXM&&S[o].deck.some(c=>c.n<=6),
-    run:async o=>{let f=null;for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const D=S[o].deck,two=n=>D.filter(c=>c.n===n).length>=2&&S[o].mon.length<=MAXM-2,ex=n=>exAvail(o,n)&&live(o).some(m=>!m.c.ex&&!m.down&&m.c.n===n);
-      const it=await pick(o,`緊急招集:山札から特殊召喚するカードを選んでください(${k+1}/2)`,D.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(ex(i.c.n)?20:0)+(!k&&exAvail(o,i.c.n)&&two(i.c.n)?10:0),k>0?'出さない':false);if(!it)break;take(D,it.c.id);await ssum(o,it.c)}},
+    run:async o=>{let f=null;const q=multi(o,2,{min:1,room:1});for(let k=0;k<2;k++){if(S.over||S[o].mon.length>=MAXM)break;const D=S[o].deck,two=n=>D.filter(c=>c.n===n).length>=2&&S[o].mon.length<=MAXM-2,ex=n=>exAvail(o,n)&&live(o).some(m=>!m.c.ex&&!m.down&&m.c.n===n);
+      const it=await q('緊急招集:山札から特殊召喚するカードを選んでください',D.filter(c=>c.n<=6).map(c=>({c})),i=>i.c.n+(ex(i.c.n)?20:0)+(!k&&exAvail(o,i.c.n)&&two(i.c.n)?10:0),k>0?'出さない':false);if(!it)break;take(D,it.c.id);await ssum(o,it.c)}},
     deadOk:w=>foeK(w).length+S[w].deck.length>0,
     dead:async w=>{const it=await pick(w,'緊急招集:破壊する相手モンスターを選んでください',foeK(w).map(m=>({c:m.c,m})),i=>atkv(i.m),'破壊しない');if(it){ek(it.m,w);log(`緊急招集:${nm(it.c)}を破壊`);await boom()}if(!S.over)log(`緊急招集:${NAME[w]}が${draws(w,1)}枚引いた`)}},
   ex:{name:'不壊の双璧',text:'【指揮官】(自分の他のモンスターの攻撃力+3)に加え、戦闘でも効果でも破壊されない',traits:{unbreakable:1}},
@@ -809,7 +810,7 @@ const CARDS={
     on:async w=>{if(S[w].mon.length>=MAXM)return;const it=await pick(w,'女王の加護:墓地から特殊召喚するカードを選んでください',S[w].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n);if(!it)return;const n=KEY(it.c),A=aiS(w),q=await choose(w,`女王の加護:${nm(it.c)}をどちらで特殊召喚しますか?`,[{v:0,l:'表側で出す'},{v:1,l:'裏側で出す(次の自分のターンから表にできる)'}],i=>i.v?A.FV[n]+n*.5:n+3+(live(w).some(m=>!m.down&&KEY(m.c)===n)?9:0));take(S[w].grave,it.c.id);await ssum(w,it.c,!!(q&&q.v))}},
   face:{name:'女王の慈悲',dfx:'revive',text:'自分の墓地の枚数だけライフを回復し、カードを2枚引く。その後、自分の墓地から数字10以下を1枚特殊召喚できる。裏側のまま破壊された時:カードを2枚引き、自分の墓地から数字12(Q)以下を2枚まで特殊召喚',
     flip:async w=>{const v=heal(w,S[w].grave.length),k=draws(w,2);log(`女王の慈悲:${NAME[w]}のライフが${v}回復し、${k}枚引いた`);if(!S.over&&S[w].mon.length<MAXM){const it=await pick(w,'女王の慈悲:墓地から特殊召喚するカードを選んでください',S[w].grave.filter(c=>c.n<=10).map(c=>({c})),i=>i.c.n,true);if(it){take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
-    dead:async w=>{log(`女王の慈悲:${NAME[w]}が${draws(w,2)}枚引いた`);for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await pick(w,`女王の慈悲:墓地から特殊召喚するカードを選んでください(${k+1}/2)`,S[w].grave.filter(c=>!c.jk&&c.n<=12).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
+    dead:async w=>{log(`女王の慈悲:${NAME[w]}が${draws(w,2)}枚引いた`);const q=multi(w,2,{min:1,room:1});for(let k=0;k<2;k++){if(S.over||S[w].mon.length>=MAXM)break;const it=await q('女王の慈悲:墓地から特殊召喚するカードを選んでください',S[w].grave.filter(c=>!c.jk&&c.n<=12).map(c=>({c})),i=>i.c.n,k>0);if(!it)break;take(S[w].grave,it.c.id);await ssum(w,it.c)}}},
   spell:{name:'女王の雷',fx:'storm',text:'相手のモンスターをすべて破壊する。逆境で、この効果によって1体以上破壊した場合、カードを1枚引く',
     ok:w=>foeT(w).length?'':'対象がいない',
     run:async w=>{const ad=adv(w),ts=foeT(w).filter(m=>!eprot(m));ts.forEach(m=>ek(m,w));log(`女王の雷:相手モンスター${ts.length}体を破壊`);await boom();if(S.over||!ad||!ts.length)return;const k=draws(w,1);if(k)log(`女王の雷(逆境):${NAME[w]}が${k}枚引いた`)}},
@@ -843,10 +844,10 @@ const CARDS={
 99:{th:{i:'mask',t:'#e59bff',f:'feast'},label:'Jo',title:'ジョーカー',jk:1,val:9,
   mon:{name:'道化',text:'攻撃力は自分の墓地の枚数と同じ。生贄不要だが特殊召喚できない。EXの素材にするとき、どの数字の代わりにもなる'},
   face:{name:'百面相',text:'自分の墓地のカードを3枚まで1枚ずつ除外し、そのカードのリバース効果を順に使う(攻撃されて表になった時は、1枚目だけ攻撃モンスターが対象。4は「自分で表にした時」の効果なので選べない)',
-    flip:async(w,me,x)=>{let r={},n=0;for(let k=0;k<3&&!S.over;k++){const it=await pick(w,`百面相:除外して効果を使うカードを選んでください(${k+1}/3)`,S[w].grave.filter(c=>!c.jk&&!(x&&DEF(c).face.own)).map(c=>({c,sub:`裏側【${DEF(c).face.name}】`})),i=>aiS(w).FV[KEY(i.c)],k>0);if(!it)break;take(S[w].grave,it.c.id);S[w].ban.push(it.c);n++;log(`百面相:墓地の${nm(it.c)}を除外し、【${DEF(it.c).face.name}】を使う`);const q=(await DEF(it.c).face.flip(w,me,k===0?x:null))||{};if(q.stop)r.stop=true}if(!n)log('百面相:墓地に使えるカードがない');return r}},
+    flip:async(w,me,x)=>{let r={},n=0;const next=multi(w,3,{min:1});for(let k=0;k<3&&!S.over;k++){const it=await next('百面相:除外して効果を使うカードを、使う順に選んでください',S[w].grave.filter(c=>!c.jk&&!(x&&DEF(c).face.own)).map(c=>({c,sub:`裏側【${DEF(c).face.name}】`})),i=>aiS(w).FV[KEY(i.c)],k>0);if(!it)break;take(S[w].grave,it.c.id);S[w].ban.push(it.c);n++;log(`百面相:墓地の${nm(it.c)}を除外し、【${DEF(it.c).face.name}】を使う`);const q=(await DEF(it.c).face.flip(w,me,k===0?x:null))||{};if(q.stop)r.stop=true}if(!n)log('百面相:墓地に使えるカードがない');return r}},
   spell:{name:'墓場の宴',fx:'feast',text:'自分の墓地のカードを選んで好きな枚数除外し、同じ枚数まで相手の場のカードを選んで除外する。効果耐性を無視し、この魔法は無効にされない',noCounter:1,
     ok:w=>!S[w].grave.length?'墓地が空':live(other(w)).length+S[other(w)].trap.length?'':'相手の場にカードがない',
-    run:async w=>{const o=other(w),max=live(o).filter(m=>canT(w,m)).length+trapG(w).length;const cs=await payCost(w,Math.min(max,S[w].grave.length),'墓場の宴',true);if(!cs||!cs.length){log('墓場の宴:除外しなかった');return}log(`墓場の宴:墓地のカード${cs.length}枚を除外`);for(let k=0;k<cs.length;k++){const items=[...live(o).filter(m=>canT(w,m)).map(m=>({c:m.c,m})),...trapG(w).map(t=>({c:t,trap:true,hide:'伏せカード'}))];if(!items.length)break;const it=await pick(w,`墓場の宴:除外する相手の場のカードを選んでください(${k+1}/${cs.length})`,items,i=>i.trap?5:atkv(i.m)+(immune(i.m,w)?6:0));if(!it)break;if(it.trap){S[o].trap.splice(S[o].trap.indexOf(it.c),1);S[it.c.o].ban.push(it.c);log(`墓場の宴:${NAME[o]}の伏せカード${nm(it.c)}を除外`)}else{const m=it.m,name=nmv(m);off(m);if(m.c.ex)m.mats.forEach(c=>S[c.o].ban.push(c));else S[m.c.o].ban.push(m.c);log(`墓場の宴:${name}を除外`)}render()}}},
+    run:async w=>{const o=other(w),max=live(o).filter(m=>canT(w,m)).length+trapG(w).length;const cs=await payCost(w,Math.min(max,S[w].grave.length),'墓場の宴',true);if(!cs||!cs.length){log('墓場の宴:除外しなかった');return}log(`墓場の宴:墓地のカード${cs.length}枚を除外`);const q=multi(w,cs.length,{min:cs.length});for(let k=0;k<cs.length;k++){const items=[...live(o).filter(m=>canT(w,m)).map(m=>({c:m.c,m})),...trapG(w).map(t=>({c:t,trap:true,hide:'伏せカード'}))];if(!items.length)break;const it=await q('墓場の宴:除外する相手の場のカードを選んでください',items,i=>i.trap?5:atkv(i.m)+(immune(i.m,w)?6:0));if(!it)break;if(it.trap){S[o].trap.splice(S[o].trap.indexOf(it.c),1);S[it.c.o].ban.push(it.c);log(`墓場の宴:${NAME[o]}の伏せカード${nm(it.c)}を除外`)}else{const m=it.m,name=nmv(m);off(m);if(m.c.ex)m.mats.forEach(c=>S[c.o].ban.push(c));else S[m.c.o].ban.push(m.c);log(`墓場の宴:${name}を除外`)}render()}}},
   trap:{name:'道化の鏡',fx:'jest',blk:'jest',refl:1,text:'相手の攻撃時:攻撃を無効にし、お互いの墓地の枚数の合計分のダメージを相手に与える',when:['atk'],
     ok:()=>true,
     run:async(o,x)=>{const d=S.p.grave.length+S.c.grave.length;log(`道化の鏡:攻撃を無効にし、${NAME[x.w]}に${d}ダメージ`);damage(x.w,d);return{stop:true}}},
@@ -876,6 +877,8 @@ function efx(t){if(!EFN){EFN={};const add=(k,l)=>{if(!k)return;EFN[k]=EFN[k]&&EF
 /* 効果で選ぶとき: 選んだカードの効果を見せて「これにする」で決定する。psel=いま選んでいる候補(pending.idごと) */
 let psel={k:null,i:-1},pseq=0;
 const selI=()=>pending&&psel.k===pending.id?psel.i:-1;
+/* いま仮選択している候補の番号(まとめて選ぶ時は、選んだ順) */
+const selS=()=>pending&&pending.mx?psel.k===pending.id&&psel.s||[]:selI()>=0?[selI()]:[];
 const nm=c=>{if(c.ex)return `EX${LAB(c)}`;const d=DEF(c);return d.title||SU[c.s]+LAB(c)};
 const red=c=>c.s===1||c.s===3;
 const NAME={p:'あなた',c:'CPU'};
@@ -1044,13 +1047,32 @@ function off(m){for(const w of ['p','c']){const i=S[w].mon.indexOf(m);if(i>=0){S
 /* 【鉄壁】のために攻撃の対象にならないモンスター(表示用) */
 const guarded=w=>{const l=live(w);if(!l.some(m=>has(m,'taunt')&&!m.down))return [];const t=targets(other(w));return l.filter(m=>!t.includes(m))};
 /* 選択。選ぶのは普段はw本人。【傀儡支配】中は相手が決める(CPUが決める時は、点の低い=本人が損をするものを選ぶ) */
-function pick(w,title,items,score,cancel,force){
+/* mx={max,min,one,all,t}: 人が選ぶ時だけ、まとめて選ぶ画面にして、選んだ順の配列を返す(CPUは今までどおり1つずつ選ぶ)。普段は multi から使う
+   one=同じ sub(「自分の墓地」など)からは1枚だけ / all・t=人に見せる候補と文(省略時は items・title) */
+function pick(w,title,items,score,cancel,force,mx){
   if((!items.length&&!force)||S.over)return Promise.resolve(null);
-  if(domed(w)){title=`【傀儡支配】${NAME[w]}の選択 ― ${title}`;const f=score;score=i=>-f(i);w=other(w)}
-  if(w==='c'&&MODE==='host')return rpick(title,items,cancel);
+  let hi=items,hc=cancel,ht=title;
+  if(mx){hi=mx.all||items;ht=mx.t||title;hc=mx.min?false:typeof cancel==='string'?cancel:'選ばない';if(mx.max<2)mx=null}
+  if(domed(w)){ht=`【傀儡支配】${NAME[w]}の選択 ― ${ht}`;const f=score;score=i=>-f(i);w=other(w)}
+  if(w==='c'&&MODE==='host')return rpick(ht,hi,hc,mx);
   if(SIM)return aiPick(w,items,score,cancel);
   if(w==='c')return Promise.resolve(aiPick(w,items,score,cancel));
-  return new Promise(r=>{pending={id:'h'+(++pseq),title,items,cancel,r};render()});
+  return new Promise(r=>{pending={id:'h'+(++pseq),title:ht,items:hi,cancel:hc,mx,r:mx?v=>r(v||[]):r};render()});
+}
+/* 「n枚まで選ぶ」効果。const q=multi(w,n,{min,room}) を作り、1枚処理するごとに await q(文,候補,点,やめる) を呼ぶ。
+   人には最初の1回だけ聞いてまとめて選んでもらい、選んだ順に1枚ずつ返す。処理の途中で選べなくなったカードは飛ばす。
+   選べる数まで選んだのに、途中で飛ばした・新しく選べるカードが出た時だけ、残りの分をもう一度聞く
+   min=必ず選ぶ枚数(省略時0) / room=場の空きの数までにする */
+function multi(w,n,{min=0,room}={}){
+  let q=[],k=0,full=true;
+  return async(title,items,score,cancel)=>{
+    while(q.length){const g=q.shift(),it=items.find(i=>g.m?i.m===g.m:!i.m&&i.c.id===g.c.id);if(it){k++;return it}}
+    if(!full)return null;
+    const max=Math.min(n-k,items.length,room?MAXM-S[w].mon.length:n),nd=Math.min(max,Math.max(0,min-k));
+    const r=await pick(w,title+(max>1?`(${k?'あと':''}${max}${items.every(i=>i.m)?'体':'枚'}${nd<max?'まで':''})`:''),items,score,cancel,false,{max,min:nd});
+    if(!Array.isArray(r)){if(r)k++;return r}
+    full=r.length>=max;q=r;if(!q.length)return null;k++;return q.shift();
+  };
 }
 
 /* CPUの選び方: 点の最も高いもの。先読みで「最初の選択はこれ」と決めた時(sc)は、それに従う */
@@ -1144,8 +1166,8 @@ const adv=w=>S[w].lp<S[other(w)].lp;
 async function payCost(w,k,tag,upTo){
   const g=S[w].grave,got=[];
   if(!upTo&&g.length<k)return null;
-  for(let i=0;i<k&&got.length<g.length;i++){
-    const it=await pick(w,`${tag}:除外する墓地のカードを選んでください(${i+1}/${k}${upTo?'まで':''})`,g.filter(c=>!got.includes(c)).map(c=>({c})),x=>20-val(x.c)-(x.c.jk?50:0),upTo);
+  const q=multi(w,k,{min:upTo?0:k});for(let i=0;i<k&&got.length<g.length;i++){
+    const it=await q(`${tag}:除外する自分の墓地のカードを選んでください`,g.filter(c=>!got.includes(c)).map(c=>({c})),x=>20-val(x.c)-(x.c.jk?50:0),upTo&&'除外しない');
     if(!it)break;got.push(it.c);
   }
   got.forEach(c=>{take(g,c.id);S[w].ban.push(c)});render();
@@ -1163,7 +1185,7 @@ async function inspect(w,tag){
 /* 自分の墓地からk枚まで選んで手札に加える */
 async function recall(w,tag,k){
   const got=[];
-  for(let i=0;i<k;i++){const it=await pick(w,`${tag}:墓地から手札に加えるカードを選んでください(${i+1}/${k})`,S[w].grave.map(c=>({c})),x=>val(x.c),'加えない');if(!it)break;take(S[w].grave,it.c.id);S[w].hand.push(it.c);if(w==='p')fx[it.c.id]='in';got.push(it.c);render()}
+  const q=multi(w,k);for(let i=0;i<k;i++){const it=await q(`${tag}:墓地から手札に加えるカードを選んでください`,S[w].grave.map(c=>({c})),x=>val(x.c),'加えない');if(!it)break;take(S[w].grave,it.c.id);S[w].hand.push(it.c);if(w==='p')fx[it.c.id]='in';got.push(it.c);render()}
   log(`${tag}:${NAME[w]}が${got.length?'墓地の'+got.map(nm).join('と')+'を手札に加えた':'墓地のカードを手札に加えなかった'}`);
 }
 /* 山札の一番上をめくって手札に加える。絵札なら続ける(最大3回)、7なら3枚引いて終わり */
@@ -1172,9 +1194,12 @@ async function lucky(w,tag){
 }
 /* お互いの墓地から1枚ずつ選んで手札に加える */
 async function salvage(w,tag){
-  const got=[];
-  for(const [z,lab] of [[w,'自分'],[other(w),'相手']]){
-    const it=await pick(w,`${tag}:${lab}の墓地から手札に加えるカードを選んでください`,S[z].grave.map(c=>({c})),i=>val(i.c));
+  const got=[],G=[[w,'自分'],[other(w),'相手']];let a=null;
+  /* 人が選ぶ時は、両方の墓地を1つの画面に並べて1枚ずつ選ぶ */
+  const mx=G.every(([z])=>S[z].grave.length)?{max:2,min:2,one:1,t:`${tag}:手札に加えるカードを、自分と相手の墓地から1枚ずつ選んでください`,all:G.flatMap(([z,lab])=>S[z].grave.map(c=>({c,sub:lab+'の墓地'})))}:null;
+  for(const [z,lab] of G){
+    let it=a?null:await pick(w,`${tag}:${lab}の墓地から手札に加えるカードを選んでください`,S[z].grave.map(c=>({c})),i=>val(i.c),false,false,mx);
+    if(Array.isArray(it))a=it;if(a)it=a.find(i=>S[z].grave.includes(i.c));
     if(it){take(S[z].grave,it.c.id);S[w].hand.push(it.c);if(w==='p')fx[it.c.id]='in';got.push(it.c)}
   }
   log(`${tag}:${NAME[w]}が${got.length?got.map(nm).join('と')+'を手札に加えた':'何も手札に加えなかった'}`);render();
@@ -1888,7 +1913,7 @@ function aiNet(m){
    ゲストは操作(コマンド)と選択の答えだけを送り返す。メッセージは落ちることがあるので、
    盤面は毎回まるごと送り、コマンドには通し番号を付けて二重実行を防ぐ。 */
 let MODE='cpu',NET=null;
-const NETV=5;  /* 通信の形やルールが変わったら上げる(版が違う端末どうしはつながらない) */
+const NETV=6;  /* 通信の形やルールが変わったら上げる(版が違う端末どうしはつながらない) */
 const cleanNick=(t,d)=>{const x=String(t??'').replace(/[\u0000-\u001f\u007f-\u009f<>&"'`​-‏‪-‮⁦-⁩]/g,'').trim().slice(0,10);return x||d};
 const mSide=w=>w==='c'?1:w==='p'?2:0;
 const sSide=k=>k===1?'p':k===2?'c':'';
@@ -2018,11 +2043,17 @@ async function onCmd(q){
 }
 function onAns(d){
   if(TQS[d.tq])NET.gtq=d.tq;
-  const a=NET.ask;if(!a||d.id!==a.id){sendView();return}const i=+d.i;
+  const a=NET.ask;if(!a||d.id!==a.id){sendView();return}
+  if(a.mx&&d.i!==-1){
+    const mx=a.mx,l=Array.isArray(d.i)?d.i:[],v=l.map(i=>a.items[i]);
+    if(!l.length||l.length<mx.min||l.length>mx.max||new Set(l).size<l.length||v.some(x=>!x)||mx.one&&new Set(v.map(x=>x.sub)).size<v.length)return;
+    NET.ask=null;a.r(v);render();return;
+  }
+  const i=+d.i;
   if(i<0&&!a.cancel)return;const it=i<0?null:a.items[i];if(i>=0&&!it)return;
   NET.ask=null;a.r(it);render();
 }
-function rpick(title,items,cancel){return new Promise(r=>{NET.ask={id:++NET.askN,title,items,cancel,r};sendAsk();render()})}
+function rpick(title,items,cancel,mx){return new Promise(r=>{NET.ask={id:++NET.askN,title,items,cancel,mx,r:mx?v=>r(v||[]):r};sendAsk();render()})}
 function askItem(it){
   if(it.opt)return {p:it.opt};
   const open=domed('p')||(!it.m&&S.c.trap.includes(it.c)),hid=!open&&(it.hide||(it.m&&it.m.down&&ctl(it.m)==='p'));  /* open=ゲストに中身が見えているカード */
@@ -2035,7 +2066,7 @@ function askItem(it){
   if(it.m){const w=ctl(it.m),i=S[w].mon.indexOf(it.m);if(i>=0){o.mw=mSide(w);o.mi=i}}
   return o;
 }
-function sendAsk(){const a=NET&&NET.ask;if(!a||!NET.gp)return;NET.r.emit('ask',{to:NET.gp,id:a.id,g:NET.game,t:a.title,c:typeof a.cancel==='string'?a.cancel:a.cancel?1:0,it:a.items.map(askItem)}).catch(()=>{})}
+function sendAsk(){const a=NET&&NET.ask;if(!a||!NET.gp)return;NET.r.emit('ask',{to:NET.gp,id:a.id,g:NET.game,t:a.title,c:typeof a.cancel==='string'?a.cancel:a.cancel?1:0,...(a.mx?{mx:[a.mx.max,a.mx.min,a.mx.one?1:0]}:{}),it:a.items.map(askItem)}).catch(()=>{})}
 function encMon(m,mine){
   if(m.down&&!mine)return m.dying?{c:0,y:1}:{c:0};
   const o={c:encC(m.c)};
@@ -2104,7 +2135,7 @@ function gPending(a){
     if(x.o){const w='c',arr=x.o==='m'?S.c.mon:x.o==='t'?S.c.trap:S.c.hand,el=arr[x.i];const c=x.o==='m'?(el&&el.c||mask(HID.m+x.i,w)):(el||mask(HID[x.o]+x.i,w));return {c,hide:x.l,...(x.o==='m'&&el?{m:el}:{})}}
     const it={c:decC(x.e)};if(x.s)it.sub=x.s;if(x.mw){const m=S[sSide(x.mw)].mon[x.mi];if(m)it.m=m}return it;
   });
-  pending={id:a.id,title:a.t,items,cancel:typeof a.c==='string'?a.c:!!a.c,r:it=>{const i=it?items.indexOf(it):-1;NET.answered[a.id]=i;NET.askRaw=null;busy=true;render();NET.r.emit('ans',{to:NET.hp,sid:NET.sid,id:a.id,i,tq:CFG.tq}).catch(e=>netErr(e))}};
+  pending={id:a.id,title:a.t,items,cancel:typeof a.c==='string'?a.c:!!a.c,mx:a.mx?{max:a.mx[0],min:a.mx[1],one:a.mx[2]}:null,r:it=>{const i=Array.isArray(it)?it.map(x=>items.indexOf(x)):it?items.indexOf(it):-1;NET.answered[a.id]=i;NET.askRaw=null;busy=true;render();NET.r.emit('ans',{to:NET.hp,sid:NET.sid,id:a.id,i,tq:CFG.tq}).catch(e=>netErr(e))}};
 }
 function gAsk(a){
   if(!S||a.g!==NET.game)return;
@@ -3308,8 +3339,12 @@ function handle(a,d){
   if(!S&&['new','grave','exlist','log','info','peek','vclose','dpclose'].includes(a))return;
   if(netHandle(a,d))return;
   if(a==='new'){if(MODE==='guest'){if(S.over)gsend({k:'new'});return}if(MODE==='host'&&!S.over)return;newGame();return}
-  if(a==='pick'){if(pending){const i=+d.i,it=pending.items[i];if(i<0||!it||it.opt){if(TUT)TUT.picked=true;const p=pending;pending=null;render();p.r(i<0||!it?null:it)}else{psel={k:pending.id,i};render()}}return}
-  if(a==='pok'){if(pending&&selI()>=0){if(TUT)TUT.picked=true;const p=pending,it=p.items[selI()];pending=null;psel={k:null,i:-1};render();p.r(it)}return}
+  if(a==='pick'){if(pending){const i=+d.i,it=pending.items[i];if(i<0||!it||it.opt){if(TUT)TUT.picked=true;const p=pending;pending=null;render();p.r(i<0||!it?null:it)}else if(pending.mx){
+    const mx=pending.mx;let s=selS().slice(),v=i;
+    if(s.includes(i)){s=s.filter(x=>x!==i);v=s.length?s[s.length-1]:-1}else{if(mx.one)s=s.filter(x=>pending.items[x].sub!==it.sub);if(s.length<mx.max)s.push(i)}
+    psel={k:pending.id,i:v,s};render();
+  }else{psel={k:pending.id,i};render()}}return}
+  if(a==='pok'){const s=selS();if(s.length&&(!pending.mx||s.length>=pending.mx.min)){if(TUT)TUT.picked=true;const p=pending,it=p.mx?s.map(i=>p.items[i]):p.items[s[0]];pending=null;psel={k:null,i:-1};render();p.r(it)}return}
   if(a==='pinfo'){const it=pending&&selI()>=0?pending.items[selI()]:null;if(it&&!itHid(it)){const m=it.m||null,w=m?ctl(m):it.c.o;view={k:'card',c:it.c,z:m?'m':['p','c'].some(z=>S[z].trap.includes(it.c))?'t':'x',w,m,i:m?S[w].mon.indexOf(m):undefined};render()}return}
   if(a==='pback'){psel={k:null,i:-1};render();return}
   if(a==='vclose'){view=null;render();return}
@@ -3697,7 +3732,7 @@ function trapsH(w){
   P.trap.forEach((t,i)=>{
     const pk=pidx(t),k=`data-k="t-${w}-${i}"`;
     const at=pk>=0?btn('pick',`data-i="${pk}"`,see?`罠${nm(t)}を使う`:'相手の伏せカードを選ぶ'):btn('info',`data-w="${w}" data-z="t" data-i="${i}"`,see?`伏せた罠${nm(t)}の効果を見る`:'相手の伏せカード');
-    h+=see?`<div class="trap my${pk>=0?' tg':''}${pk>=0&&pk===selI()?' sel':''}" ${k} data-cid="${t.id}" data-l="${t.jk?'✶':nm(t)}" ${at} title="${esc(`${nm(t)}:【${DEF(t).trap.name}】${DEF(t).trap.text}`)}">${sw}</div>`:`<div class="trap${pk>=0?' tg':''}${pk>=0&&pk===selI()?' sel':''}" ${k} ${at}>${sw}</div>`;
+    h+=see?`<div class="trap my${pk>=0?' tg':''}${selS().includes(pk)?' sel':''}" ${k} data-cid="${t.id}" data-l="${t.jk?'✶':nm(t)}" ${at} title="${esc(`${nm(t)}:【${DEF(t).trap.name}】${DEF(t).trap.text}`)}">${sw}</div>`:`<div class="trap${pk>=0?' tg':''}${selS().includes(pk)?' sel':''}" ${k} ${at}>${sw}</div>`;
   });
   for(let i=P.trap.length;i<MAXT;i++)h+='<div class="slot">◇</div>';
   const rdy=me&&mine()&&(exOpts(ME).length||S[ME].mon.some(m=>canVow(m,ME)||canSmite(m,ME)));
@@ -3709,7 +3744,7 @@ function rowH(w){
   P.mon.forEach((m,i)=>{
     const hid=m.down&&!see,k=`m-${w}-${i}`;
     let cls='',at='',chip='';const pk=pidx(m.c);
-    if(pk>=0){cls+=' tg'+(pk===selI()?' sel':'');at=btn('pick',`data-i="${pk}"`,hid?'裏側のモンスターを選ぶ':`${nm(m.c)}を選ぶ`)}
+    if(pk>=0){cls+=' tg'+(selS().includes(pk)?' sel':'');at=btn('pick',`data-i="${pk}"`,hid?'裏側のモンスターを選ぶ':`${nm(m.c)}を選ぶ`)}
     else if(me&&my&&ui.m==='trib'&&!relOK(m)){cls+=' dn';chip='<span class="chip">攻撃済み</span>'}
     else if(me&&my&&ui.m==='trib'){const on=ui.got.includes(m);cls+=on?' sel':' tg';at=btn('my',`data-i="${i}"`,`${nm(m.c)}を生贄に`);if(on)chip='<span class="chip w">生贄</span>'}
     else if(me&&my&&canAtk(m,ME)&&(A===m||!noTgt(m,ME))){cls+=' on can'+(A===m?' sel':'');at=btn('my',`data-i="${i}"`,`${nm(m.c)}で攻撃`)}
@@ -3753,24 +3788,28 @@ function exBtns(){
 /* 効果で選ぶ時の欄(墓地・山札・除外・手札・場・罠の確認で共通)。盤面と手札は見えたまま、候補の欄だけが横に動く。
    候補を押すと仮選択、「これにする」で確定。仮選択は、他のカードの効果を見て戻っても残る */
 function pickH(){
-  const p=pending,k=selI(),it=k>=0?p.items[k]:null,opt=p.items.some(i=>i.opt);
+  const p=pending,k=selI(),it=k>=0?p.items[k]:null,mx=p.mx,ss=selS(),opt=p.items.some(i=>i.opt);
   /* 並び: 場のカードと選択肢は元の順。それ以外は数字の順(山札の並びがわからないようにもなる) */
-  const ord=p.items.map((it,i)=>[it,i]);if(!opt&&!p.items.some(i=>i.m||i.hide))ord.sort(([a],[b])=>(a.sub&&b.sub&&/墓地|山札|手札/.test(a.sub)?a.sub.localeCompare(b.sub):0)||a.c.n-b.c.n||a.c.s-b.c.s);
+  const ord=p.items.map((it,i)=>[it,i]);if(!opt&&!p.items.some(i=>i.m||i.hide))ord.sort(([a],[b])=>(mx&&mx.one?p.items.findIndex(i=>i.sub===a.sub)-p.items.findIndex(i=>i.sub===b.sub):a.sub&&b.sub&&/墓地|山札|手札/.test(a.sub)?a.sub.localeCompare(b.sub):0)||a.c.n-b.c.n||a.c.s-b.c.s);
+  /* 自分と相手の墓地から1枚ずつの時: 選び終えた方は選んだカードだけにして、もう片方がすぐ見えるようにする(外すと戻る) */
+  const shut=([it,i])=>mx&&mx.one&&!ss.includes(i)&&ss.some(x=>p.items[x].sub===it.sub);
   const pos=it=>{const w=it.m?ctl(it.m):['p','c'].find(z=>S[z].trap.includes(it.c));if(!w)return '';const n=(it.m?S[w].mon.indexOf(it.m):S[w].trap.indexOf(it.c))+1;return `${w===seat()?'自分':'相手'}の${it.m?'':'罠'}${n}${it.m?'体':'枚'}目`};
   /* どの候補も同じ場所(例:全部が山札)なら、カードごとの印は省く */
   const same=p.items.length>1&&p.items.every(i=>i.sub&&i.sub===p.items[0].sub);
-  const cell=([it,i])=>{const hid=itHid(it),on=i===k?' sel':'',lab=hid?(it.hide||'裏側のモンスター'):nm(it.c),sub=same?'':it.sub||pos(it);
+  const cell=([it,i])=>{const hid=itHid(it),no=ss.indexOf(i),on=no>=0?' sel':'',da=`data-i="${i}"${mx&&no>=0?` data-o="${no+1}"`:''}`,lab=hid?(it.hide||'裏側のモンスター'):nm(it.c),sub=same?'':it.sub||pos(it);
     if(it.opt)return `<button type="button" class="op" data-a="pick" data-i="${i}">${esc(it.opt)}</button>`;
-    return `<div class="pc">${hid?`<div class="card bk${on}" ${btn('pick',`data-i="${i}"`,lab+'を選ぶ')}></div>`:cardH(it.c,{cls:'on'+on,n:it.m&&it.m.mats?it.m.mats.length:0,v:it.m?atkv(it.m):null,at:btn('pick',`data-i="${i}"`,lab+'を選ぶ')})}${sub?`<small>${esc(sub)}</small>`:''}</div>`};
+    return `<div class="pc">${hid?`<div class="card bk${on}" ${btn('pick',da,lab+(mx&&no>=0?'を外す':'を選ぶ'))}></div>`:cardH(it.c,{cls:'on'+on,n:it.m&&it.m.mats?it.m.mats.length:0,v:it.m?atkv(it.m):null,at:btn('pick',da,lab+(mx&&no>=0?'を外す':'を選ぶ'))})}${sub?`<small>${esc(sub)}</small>`:''}</div>`};
   let inf='';
   if(it){
     const z=it.m?'m':['p','c'].some(z=>S[z].trap.includes(it.c))||it.sub&&it.sub===DEF(it.c).trap.name?'t':'x',e=DEF(it.c),hid=itHid(it);
     const li=(l,x)=>`<p><b>${l}【${x.name}】</b>${x.text}</p>`,m=it.m;
     inf=hid?`<p>${esc(it.hide||'裏側のモンスター')}です。中身はわかりません。</p>`:it.c.ex?li('EX',e.ex):z==='t'?li('罠',e.trap):(m&&m.down?li('裏側',e.face):'')+li('召喚',e.mon)+(m?'':li('裏側',e.face)+li('魔法',e.spell)+li('罠',e.trap));
     inf=`<div class="cb"><div class="pi"><b>${hid?'':nm(it.c)}</b>${inf}</div></div>${hid?'':'<button type="button" class="mini" data-a="pinfo">全文</button>'}`;
-  }else if(!opt)inf=`<p class="hint">${p.items.length?(CFG.gd?'候補を押すと仮選択になり、効果が出ます。手札や場のカードも、押すと効果を確かめられます。':'候補を選んでください。'):'いま使える罠はありません。'}</p>`;
+    if(mx&&!ss.includes(k))inf=`<p class="hint warn">もう${mx.max}枚選んでいます。替える時は、選んだカードを押して外してください。</p>`;
+  }else if(mx)inf=`<p class="hint">${mx.one?'':'まとめて選べます。'}押すと選び、もう一度押すと外れます。${mx.one?'片方を選ぶと、もう片方の墓地が見えます。':'番号の順に処理します。'}</p>`;
+  else if(!opt)inf=`<p class="hint">${p.items.length?(CFG.gd?'候補を押すと仮選択になり、効果が出ます。手札や場のカードも、押すと効果を確かめられます。':'候補を選んでください。'):'いま使える罠はありません。'}</p>`;
   const no=p.cancel?(typeof p.cancel==='string'?esc(p.cancel):'使わない'):'';
-  return `<div class="act pk"><p class="hint warn">${esc(p.title)}</p><div class="pick">${ord.map(cell).join('')}</div>${inf?`<div class="inf">${inf}</div>`:''}${opt&&!no?'':`<div class="btns">${no?`<button type="button" class="gh" data-a="pick" data-i="-1">${no}</button>`:''}${it?'<button type="button" class="gh" data-a="pback">選択を解除</button><button type="button" class="pri" data-a="pok">これにする</button>':p.items.length&&!opt?'<button type="button" class="pri" disabled>これにする</button>':''}</div>`}</div>`;
+  return `<div class="act pk"><p class="hint warn">${esc(p.title)}</p><div class="pick">${ord.filter(o=>!shut(o)).map(cell).join('')}</div>${inf?`<div class="inf">${inf}</div>`:''}${opt&&!no?'':`<div class="btns">${no?`<button type="button" class="gh" data-a="pick" data-i="-1">${no}</button>`:''}${mx?`${ss.length?'<button type="button" class="gh" data-a="pback">すべて外す</button>':''}<button type="button" class="pri" ${ss.length&&ss.length>=mx.min?'data-a="pok"':'disabled'}>これにする(${ss.length}/${mx.max})</button>`:it?'<button type="button" class="gh" data-a="pback">選択を解除</button><button type="button" class="pri" data-a="pok">これにする</button>':p.items.length&&!opt?'<button type="button" class="pri" disabled>これにする</button>':''}</div>`}</div>`;
 }
 /* 画面の下: 手札と操作。選択・攻撃の確認の時は、盤面を隠さずにここへ出す */
 function footH(){
@@ -3825,7 +3864,7 @@ function handH(){
   const hk=c=>spellBanned(c)?'魔法は次から':NEED(c)?`生贄${NEED(c)}`:'';
   const n=hs.length;return `<div class="hand${[6,8,10,15].filter(k=>n>=k).map(k=>' n'+k).join('')}" style="--hn:${Math.max(1,n)};--h2:${Math.ceil(n/2)}">${hs.map(c=>{
     const pk=pidx(c),k=`h-${c.id}`;
-    if(pk>=0)return cardH(c,{k,kw:hk(c),cls:'tg'+(pk===selI()?' sel':''),at:btn('pick',`data-i="${pk}"`,`${nm(c)}を選ぶ`)});
+    if(pk>=0)return cardH(c,{k,kw:hk(c),cls:'tg'+(selS().includes(pk)?' sel':''),at:btn('pick',`data-i="${pk}"`,`${nm(c)}を選ぶ`)});
     return cardH(c,{k,kw:hk(c),cls:'on'+(my&&ui.m==='idle'&&Object.values(actsOf(c)).some(x=>!x)?' can':'')+(ui.sel===c.id&&['menu','trib'].includes(ui.m)?' sel':''),at:my?btn('hand',`data-id="${c.id}"`,`手札 ${nm(c)}`):btn('info',`data-w="${ME}" data-z="h" data-id="${c.id}"`,`手札${nm(c)}の効果を見る`)});
   }).join('')}</div>`;
 }

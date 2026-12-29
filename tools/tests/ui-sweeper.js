@@ -16,9 +16,8 @@ let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
   const cd=(n,s,o)=>({id:800+n*4+s+(o==='c'?100:0),s,n,o});
   S.c.grave=[1,2,3,5,6,7].map((n,k)=>cd(n,k%4,'c'));S.p.grave=[cd(9,0,'p')];const b0=S.c.ban.length,h0=S.p.hand.length;
   const pr=D.ONS[4]('p');for(let i=0;i<50;i++)await sleep();D.render();
-  T('やめるボタンが出る',els.board.innerHTML.includes('除外をやめる'));
+  T('やめるボタンが出る',els.board.innerHTML.includes('除外しない'));
   D.handle('pick',{i:'0'});D.handle('pok',{});for(let i=0;i<50;i++)await sleep();D.render();
-  D.handle('pick',{i:'-1'});for(let i=0;i<50;i++)await sleep();D.render();
   // 自分の墓地から1枚を選ぶ
   D.handle('pick',{i:'0'});D.handle('pok',{});await pr;
   T('1枚だけ除外してやめられた',S.c.ban.length===b0+1&&S.c.grave.length===5);
