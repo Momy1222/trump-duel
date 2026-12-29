@@ -29,14 +29,14 @@ for d in color:54 two37:74; do
   rm -f "$tmp"
 done
 
-echo "== CPUの先読み(普段の強さ V7 どうしの対戦で、同じことを確認)"
-for d in color:54 two37:74; do
-  deck=${d%%:*}; n=${d##*:}; tmp=$(mktemp)
-  if ! CFGJ="{\"deck\":\"$deck\"}" CHECK=$n LITE=1 LV=7 node tools/sim.js "$HTML" "${AI_GAMES:-6}" "$tmp" 2>/dev/null; then
-    echo "NG  $deck: 途中でエラーまたは停止"; fail=1; continue
+echo "== CPUの先読み(「強い」=V7、「普通」=V3 どうしの対戦で、同じことを確認)"
+for d in color:54:7 two37:74:7 color:54:3 two37:74:3; do
+  IFS=: read -r deck n lv <<< "$d"; tmp=$(mktemp)
+  if ! CFGJ="{\"deck\":\"$deck\"}" CHECK=$n LITE=1 LV=$lv node tools/sim.js "$HTML" "${AI_GAMES:-6}" "$tmp" 2>/dev/null; then
+    echo "NG  $deck V$lv: 途中でエラーまたは停止"; fail=1; continue
   fi
   bad=$(node -e "const L=require('fs').readFileSync('$tmp','utf8').trim().split('\n').map(JSON.parse);console.log(L.filter(g=>g.bad&&g.bad.length).length)")
-  if [ "$bad" = 0 ]; then echo "OK  $deck: ${AI_GAMES:-6}試合、異常0"; else echo "NG  $deck: ${bad}試合で異常"; fail=1; fi
+  if [ "$bad" = 0 ]; then echo "OK  $deck V$lv: ${AI_GAMES:-6}試合、異常0"; else echo "NG  $deck V$lv: ${bad}試合で異常"; fail=1; fi
   rm -f "$tmp"
 done
 

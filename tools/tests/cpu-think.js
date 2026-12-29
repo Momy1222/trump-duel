@@ -7,6 +7,8 @@ rep("if(w==='c')return Promise","if(w==='c'||AUTO)return Promise");
 rep("if(!SIM&&(o==='p'||MODE==='host')){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 rep("async function aiThink(w){","async function aiThink(w){if(HOOK&&!SIM)return HOOK(()=>aiThink_(w),w);return aiThink_(w)}\nasync function aiThink_(w){");
 rep("async function aiTrapQ(o,tr,x,el){","async function aiTrapQ(o,tr,x,el){if(HOOK&&!SIM)return HOOK(()=>aiTrapQ_(o,tr,x,el),o,1);return aiTrapQ_(o,tr,x,el)}\nasync function aiTrapQ_(o,tr,x,el){");
+/* 先読みしない段階(弱い)も、1手ごとに同じことを確かめる */
+rep("else for(const a of aiPlan(w)){await doAct(w,a);","else for(const a of aiPlan(w)){if(HOOK&&!SIM)await HOOK(async()=>({a:aiPlan(w).next().value}),w);await doAct(w,a);");
 code='let AUTO=true,HOOK=null;'+code.replace(/\}\s*$/,`window.__d={get S(){return S},get busy(){return busy},get SIM(){return SIM},get AISC(){return AISC},set AISC(v){AISC=v},CFG,handle,ai,AIS,AIC,deal,aiThink:w=>aiThink_(w),aiTrapQ:(...a)=>aiTrapQ_(...a),aiSummon,aiTp,aiAttack,trapBel,copies,trapWin,doAttack,doSpell,doTrap,watch,know,render,fid(v){FID=v},hook(f){HOOK=f}};}`);
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
@@ -30,8 +32,8 @@ function hide(w){
   return free.some((s,i)=>cs[i]!==s[0]);
 }
 (async()=>{
-  for(const deck of ['color','two37'])for(const lv of [4,6,7]){
-    D.CFG.deck=deck;D.AIC.lv=lv;let n=0,bad=0,moved=0,tn=0;seed=lv*77+deck.length;
+  for(const deck of ['color','two37'])for(const lv of [1,3,4,6,7]){
+    D.CFG.deck=deck;D.CFG.lv=lv;let n=0,bad=0,moved=0,tn=0;seed=lv*77+deck.length;
     D.hook(async(f,w,trap)=>{
       if((trap?tn:n)>=(trap?25:60)){return f()}
       const s0=seed;if(trap)tn++;else n++;
@@ -44,7 +46,7 @@ function hide(w){
       seed=4242;D.fid(5000);const r=await f(),b=key(r);if(a!==b){bad++;if(bad<4)console.log('   違い',lv,deck,trap?'罠':'手',a,b)}
       if(!D.AISC)D.AISC=k0;seed=s0;return r;
     });
-    for(let g=0;g<40&&(n<60||tn<(lv>=5?25:0));g++){D.handle('new',{});await settle();while(!D.S.over&&(n<60||tn<(lv>=5?25:0))){D.ai('p');await settle()}}
+    for(let g=0;g<40&&(n<60||tn<25);g++){D.handle('new',{});await settle();while(!D.S.over&&(n<60||tn<25)){D.ai('p');await settle()}}
     T(`${deck} V${lv}: 見えないカードを入れ替えても同じ手を選ぶ(行動${n}回・罠${tn}回、入れ替わり${moved}回)`,!bad&&n>=60&&moved>50);
   }
   D.hook(null);

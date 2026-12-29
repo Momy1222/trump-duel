@@ -421,7 +421,7 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
   header{grid-column:1/-1;margin:0 -14px;padding:0 18px;height:52px}
   #mbtn{display:none}
   .menu,.menu.open{display:flex;align-items:center;gap:10px;position:static;width:auto;max-height:none;padding:0;border:0;box-shadow:none;background:none;overflow:visible}
-  .modes{flex-wrap:nowrap;gap:7px}.modes .tqs{width:auto}.modes .dkd{display:none}.modes .dks{flex:none}.modes .dks select{flex:none;width:11em;max-width:none}.modes .srch{width:auto}.modes .st{white-space:nowrap}.modes .srch small{display:none}
+  .modes{flex-wrap:nowrap;gap:7px}.modes .tqs{width:auto}.modes .dkd{display:none}.modes .dks{flex:none}.modes .dks select{flex:none;width:11em;max-width:none}.modes .cls{flex:none}.modes .tqs.cls select{flex:none;width:7em;max-width:none}.modes .srch{width:auto}.modes .st{white-space:nowrap}.modes .srch small{display:none}
   .modes select,.modes input{font-size:13px;min-height:34px;padding:2px 6px;max-width:10.5em}.nks input{width:8em}
   .hb button{flex:none}.hb button,.modes button{min-height:34px;padding:4px 10px;font-size:13px;white-space:nowrap}
   :root:has(#tut:not([hidden])){--hd:142px}#tut{height:92px;margin-bottom:8px;border:1px solid #dcbf7466;border-radius:14px}
@@ -440,9 +440,9 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
   .sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px}
   .hint{font-size:13px}
 }
-@media(min-width:1100px) and (max-width:1520px){.modes{gap:5px}.menu,.menu.open{gap:6px}.modes .st{gap:4px}.hb{gap:5px}.hb button,.modes button{padding:4px 7px}.nks input{width:6em}h1{font-size:15px;white-space:nowrap;flex:none}.modes .tqs:not(.nks){font-size:0}}
-@media(min-width:1100px) and (max-width:1320px){.modes .tqs:not(.dks) select{max-width:9em}}
-@media(min-width:1100px) and (max-width:1200px){.modes .tqs:not(.dks) select{max-width:7.2em}.modes .nks input{width:4.5em}.hb button,.modes button{padding:4px 5px}}
+@media(min-width:1100px){.modes{gap:5px}.menu,.menu.open{gap:6px}.modes .st{gap:4px}.hb{gap:5px}.hb button,.modes button{padding:4px 7px}.nks input{width:6em}h1{font-size:15px;white-space:nowrap;flex:none}.modes .tqs:not(.nks){font-size:0}}
+@media(min-width:1100px) and (max-width:1320px){.modes .tqs:not(.dks):not(.cls) select{max-width:7em}.nks input{width:5em}}
+@media(min-width:1100px) and (max-width:1200px){.modes .tqs:not(.dks):not(.cls) select{max-width:5em}.modes .dks select{width:8em}.modes .tqs.cls select{width:6.4em}.modes .nks input{width:4em}.modes .nks{font-size:0}.hb button,.modes button{padding:4px 5px}}
 @media(min-width:1100px) and (max-width:1520px){.modes .rt{display:none}}
 /* 選択・確認の間は、手札の場所に選択肢を出す(背の高いPC画面だけ両方出す) */
 @media(min-width:1100px) and (min-height:860px){:root{--ft:290px;--oh:40px}.oh{--cw:42px}:root:has(.ft.pk){--ft:310px}.ft.pk .hand{height:84px;--hw:56px}.pick{--cw:56px}.hand{--hw:min(calc(var(--cwb)*1.2),110px)}}
@@ -547,8 +547,9 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
 </ul>
 <div id="exs"></div>
 </details>
-<details class="acc"><summary>対人戦・ランダムマッチ・レート</summary>
+<details class="acc"><summary>CPU戦・対人戦・レート</summary>
 <ul>
+<li><b>CPUの強さ</b>=CPU戦の相手を、メニューの「CPUの強さ」で「弱い・普通・強い」から選べる(変更は次のゲームから)。どの強さでも、CPUは相手から見えないカードの中身を使わない。</li>
 <li><b>ランダムマッチ</b>=上の「ランダムマッチ」(または「対人戦」の画面)で、いま相手を探している人と自動で対戦する。相手が見つかるまではCPU戦をして待てる。相手に見える名前は上の欄の「名前」で変えられる(探している最中も変えられる)。</li>
 <li>相手が見つかると、CPU戦はその場で終わり(勝敗・レートには数えない)、「対戦相手が見つかりました」の画面と「対人戦スタート」のカウントダウンが出てから対人戦が始まる。対人戦の間は盤面の枠が黄色になり、「対人戦」の印が出る。</li>
 <li><b>レート</b>=ランダムマッチで決着した試合だけで増減する(初期1500。勝つと増え、負けると減る。格上に勝つほど大きく増える)。この端末のブラウザに保存される。途中で退出した試合は数えない。</li>
@@ -906,7 +907,9 @@ const alive=m=>!!m&&!m.dying&&(S.p.mon.includes(m)||S.c.mon.includes(m));
 const TQS={always:'毎回確認する',able:'発動できる時だけ確認する',never:'確認しない'};
 /* 山札のルール。初期値はスタンダード。td-deck は人が選んだ時だけ保存する(選んでいない人には初期値が効く) */
 const DKS={two37:['スタンダード(2山)','お互いにトランプ1組ずつを使用する基本ルール','【おすすめ】'],color:['クラシック(1山)','トランプ1組を分け合い、限られたカードで戦うルール','']};
-const CFG={cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return DKS[v]?v:'two37'}catch(e){return 'two37'}})(),tq:(()=>{try{const v=localStorage.getItem('td-tq');return TQS[v]?v:'always'}catch(e){return 'always'}})(),fx:(()=>{try{const v=localStorage.getItem('td-fx');return ['slow','std','fast','off'].includes(v)?v:'std'}catch(e){return 'std'}})(),gd:(()=>{try{return localStorage.getItem('td-guide')!=='0'}catch(e){return true}})(),snd:(()=>{try{const v=localStorage.getItem('td-snd');return ['on','low','off'].includes(v)?v:'on'}catch(e){return 'on'}})(),eq:(()=>{try{return localStorage.getItem('td-endq')!=='0'}catch(e){return true}})(),...(window.__CFG||{})};
+/* CPU戦のCPUの強さ。[表示名, AIC.lv の段階, 説明]。td-cpu は人が選んだ時だけ保存する */
+const CLS={easy:['弱い',1,'先を読まず、決まった手順で戦う'],std:['普通',3,'自分のターンの終わりまで読む'],hard:['強い',7,'相手の次のターンまで読み、罠も使い分ける']};
+const CFG={cpu:(()=>{try{const v=localStorage.getItem('td-cpu');return Object.keys(CLS).includes(v)?v:'std'}catch(e){return 'std'}})(),cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return DKS[v]?v:'two37'}catch(e){return 'two37'}})(),tq:(()=>{try{const v=localStorage.getItem('td-tq');return TQS[v]?v:'always'}catch(e){return 'always'}})(),fx:(()=>{try{const v=localStorage.getItem('td-fx');return ['slow','std','fast','off'].includes(v)?v:'std'}catch(e){return 'std'}})(),gd:(()=>{try{return localStorage.getItem('td-guide')!=='0'}catch(e){return true}})(),snd:(()=>{try{const v=localStorage.getItem('td-snd');return ['on','low','off'].includes(v)?v:'on'}catch(e){return 'on'}})(),eq:(()=>{try{return localStorage.getItem('td-endq')!=='0'}catch(e){return true}})(),...(window.__CFG||{})};
 /* 常時効果の上昇: 味方の【指揮官】(lead)1体につき+3。表側のモンスターだけ */
 const aura=m=>{const w=S.p.mon.includes(m)?'p':S.c.mon.includes(m)?'c':'';if(!w||m.down)return 0;let v=0;for(const q of S[w].mon)if(q!==m&&!q.down&&!q.dying)v+=has(q,'lead')||0;return v+(CFG.cb.includes('C')&&S[w].lp<=S[other(w)].lp-15?3:0)};
 /* 【交換】の持続: false=場にいる間ずっと / true=このターンの終了時まで */
@@ -997,6 +1000,7 @@ function newGame(){
   const dp=sp?sp[0]:CFG.deck?own('p'):d.slice(0,26),dc=sp?sp[1]:CFG.deck?own('c'):d.slice(26);
   const mk=k=>({lp:LPMAX,deck:k,hand:[],mon:[],trap:[],grave:[],ban:[]});
   if(MODE==='host'){NET.game++;NET.ask=null}
+  AIC.lv=lvOf();
   S={dk:CFG.deck,turn:1,cur:'',first:MODE==='host'?(Math.random()<.5?'p':'c'):games++?(Math.random()<.5?'p':'c'):'c',p:mk(shf([...dp,{id:53,s:-2,n:99,o:'p',jk:true}])),c:mk(shf([...dc,{id:54,s:-2,n:99,o:'c',jk:true}])),summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[]};
   for(let i=0;i<5;i++){S.p.hand.push(S.p.deck.pop());S.c.hand.push(S.c.deck.pop())}
   ui={m:'idle'};view=null;busy=false;fx={};pop={};cast=null;pending=null;
@@ -1418,8 +1422,10 @@ function aiSpell0(w,ph){
 /* CPUの思考の設定。EV=召喚の加点、FV=裏側で出す加点、TP=罠として伏せる優先度(5未満は伏せない)。この3つはカード定義の ai から集める
    holdA=召喚できる間はAを【蘇生】に使わない / spl2=召喚の後にもう一度魔法を検討 / sortie=【出撃】はEXか絵札の生贄につながる時だけ */
 function aiTab(k){const r={};for(const d of Object.values(CARDS))r[d.key]=d.ai[k]??0;return r}
+/* CFG.lv(テスト・測定用)があれば、選ばれている強さより優先する */
+function lvOf(){return CFG.lv??CLS[CFG.cpu][1]}
 const AIC={
-  lv:CFG.lv??7,  /* 強さの段階(「CPUの先読み」の説明を参照) */
+  lv:lvOf(),  /* 強さの段階(「CPUの先読み」の説明を参照)。新しいゲームのたびに、選ばれている強さにする */
   qs:-10,qx:16,qf:4,  /* V1: Qの召喚の基本点 / EXにつながる時に足す点 / 相手が2体以上いて魔法の方がよい時に引く点 */
   jd:14,jr:.6,  /* V1: ジョーカーを罠に伏せる、お互いの墓地の合計と、相手のライフに対する割合 */
   wary:.5,probe:1,  /* V2: 罠の損の重み / 弱いモンスターから攻撃しやすさ */
@@ -1584,7 +1590,7 @@ async function ai(w){
 }
 
 /* ---------- CPUの先読み ----------
-   CPUの強さ AIC.lv(段階ごとの比較用。普段は7)
+   CPUの強さ AIC.lv(画面の「弱い・普通・強い」は CLS で 1・3・7)
      0=以前のCPU / 1=Q召喚・罠ジョーカーを条件付きに / 2=伏せカードを警戒して攻撃 / 3=行動を1つずつ仮に進めて、自分のターンの終わりの形で比べる
      4=相手の次のターンまで進めて比べる / 5=EX召喚・効果の対象・罠を使うかも比べる / 6=公開情報から相手の手札・伏せカードを絞り込む
      7=盤面の評価を、伏せカードと相手の攻撃力・手札などの組み合わせも見る形(NET7)に替える。J・K以外の罠は、ほかの手を決め終えてから、伏せる得があるかを最後に比べる
@@ -1924,6 +1930,7 @@ function renderModes(){
   const nb=document.getElementById('new');if(nb&&nb.style)nb.style.display=MODE==='cpu'?'':'none';const tb=document.getElementById('tutb');if(tb&&tb.style)tb.style.display=MODE==='cpu'?'':'none';
   const st=(MODE==='host'||MODE==='guest')&&NET.rnd?`<span class="st vs">対人戦・ランダムマッチ・相手 <b>${esc(NAME.c)}</b>(${NET.opR})${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:MODE==='host'||MODE==='guest'?`<span class="st">部屋 <b>${esc(NET.code)}</b>・相手 <b>${esc(NAME.c)}</b>${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:'';
   const dk=MODE==='cpu'||MODE==='lobby'||MODE==='host'?`<label class="st tqs dks">ルール <select data-c="deck" title="${(DKS[CFG.deck]||[])[1]||''}(変更は次のゲームから)">${Object.entries(DKS).map(([k,v])=>`<option value="${k}"${CFG.deck===k?' selected':''}>${v[0]}${v[2]}</option>`).join('')}</select></label><span class="st dkd">${(DKS[CFG.deck]||[])[1]||''}(変更は次のゲームから)</span>`:'';
+  const cl=MODE==='cpu'?`<label class="st tqs cls">CPUの強さ <select data-c="cpu" title="${CLS[CFG.cpu][2]}(変更は次のゲームから)">${Object.entries(CLS).map(([k,v])=>`<option value="${k}"${CFG.cpu===k?' selected':''}>${DPW()?'CPU:':''}${v[0]}</option>`).join('')}</select></label><span class="st dkd">${CLS[CFG.cpu][2]}(変更は次のゲームから)</span>`:'';
   const tq=`<label class="st tqs">罠の確認 <select data-c="tq" title="自分の罠を使うか聞くタイミング">${Object.entries(TQS).map(([k,v])=>`<option value="${k}"${CFG.tq===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
   const fs=`<label class="st tqs">演出 <select data-c="fx" title="対戦の演出の速さ">${Object.entries(FXS).map(([k,v])=>`<option value="${k}"${CFG.fx===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>`;
   const ss=`<button type="button" class="mini" data-a="snd" title="効果音の大きさ(押すたびに 標準→小さめ→なし)">${DPW()?'♪':'効果音'} ${SNDS[CFG.snd][0]}</button>`;
@@ -1932,7 +1939,7 @@ function renderModes(){
   const mm=MM&&MM.st==='search'?`<span class="st srch" role="status">相手を探しています… ${mmTime()}<small>(見つかるまでCPU戦)</small>${MM.msg?` <span class="ng">${esc(MM.msg)}</span>`:''}</span><button type="button" class="mini" data-a="mmstop">探すのをやめる</button>`:MODE==='cpu'&&!MM?`<button type="button" class="mini" data-a="mm" title="相手が見つかるまでCPU戦で待てます">ランダムマッチ</button>`:'';
   const rt=MODE==='cpu'||MODE==='lobby'?`<span class="st rt">レート <b>${rateGet().r}</b></span>`:'';
   const nk=MODE==='cpu'?`<label class="st tqs nks">名前 <input data-c="nick" maxlength="10" autocomplete="off" value="${esc(nickGet())}" placeholder="プレイヤー" title="ランダムマッチで相手に見える名前"></label>`:'';
-  const h=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${st}${nk}${rt}${dk}${tq}${fs}${ms}${ss}${gs}`;
+  const h=`<button type="button" class="mini" data-a="tocpu" aria-pressed="${MODE==='cpu'}">CPU戦</button><button type="button" class="mini" data-a="topvp" aria-pressed="${MODE!=='cpu'}">対人戦</button>${mm}${st}${nk}${rt}${cl}${dk}${tq}${fs}${ms}${ss}${gs}`;
   /* 名前を入力している間は作り直さない(入力中の文字やカーソルが消えないように) */
   const ae=document.activeElement;if(h===MB.__h||(ae&&ae.dataset&&ae.dataset.c==='nick'&&MB.contains&&MB.contains(ae)))return;
   MB.__h=h;MB.innerHTML=h;
@@ -3317,6 +3324,7 @@ function moAsk(){const q=document.getElementById('moq');if(!RM||MO||!q||!q.query
 /* 効果音の大きさ。端末ごとに保存 */
 function setSnd(v){CFG.snd=v;try{localStorage.setItem('td-snd',v)}catch(e){}SND.wake();SND.vol();SND.play('holy');renderModes()}
 function setDeck(v){CFG.deck=v;try{localStorage.setItem('td-deck',v)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`ルールを${DKS[v][0]}にした(次のゲームから)`);render()}
+function setCpu(v){CFG.cpu=v;try{localStorage.setItem('td-cpu',v)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`CPUの強さを「${CLS[v][0]}」にした(次のゲームから)`);render()}
 function setTq(v){CFG.tq=v;try{localStorage.setItem('td-tq',v)}catch(e){}if(MODE==='guest'&&NET&&NET.r&&NET.hp)NET.r.emit('hello',{nick:NAME.p,sid:NET.sid,v:NETV,tq:v}).catch(()=>{});render()}
 function play(q){if(MODE==='guest')gsend(q);else act(()=>execCmd(S.cur,q))}
 /* 盤面を変える操作。演出の途中では受け付けない(最後のコマの動きだけなら、すぐ結果にして受け付ける) */
@@ -4033,6 +4041,7 @@ const MB=document.getElementById('modes');
 if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(!['guide','snd','mo'].includes(el.dataset.a))showMenu(false);handle(el.dataset.a,el.dataset)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='fx'&&FXS[el.value])setFx(el.value)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='deck'&&DKS[el.value])setDeck(el.value)});
+if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='cpu'&&Object.keys(CLS).includes(el.value))setCpu(el.value)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='tq'&&TQS[el.value])setTq(el.value)});
 /* 名前(ランダムマッチで相手に見える)。入力のたびに保存し、探している最中なら次に相手へ送る名前も変える */
 const setNick=v=>{const n=cleanNick(v,'');nickSet(n);if(MM&&MM.st==='search')MM.nick=n||'プレイヤー'};
