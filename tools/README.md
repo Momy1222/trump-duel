@@ -8,7 +8,7 @@
 | ルールを変えない作り替えの確認 | `git show HEAD:index.html > /tmp/before.html && bash tools/compare.sh /tmp/before.html` | 15秒前後 |
 | 見た目だけの変更の確認(画面の一致を見ない) | `UI=1 bash tools/compare.sh /tmp/before.html` | 15秒前後 |
 | 演出の確認(要Playwright) | `NODE_PATH=$(npm root -g) node tools/fx-check.js index.html 2 4` | 1分前後 |
-| 固有演出の確認(要Playwright。全カードの魔法・罠・破壊時効果などを、速さ・スキップ・連打・回転など8通りで) | `NODE_PATH=$(npm root -g) node tools/fx-scenes.js index.html '^魔法'`(`'^罠'` `'^裏側'` `'^(EX\|交換\|生贄\|覚悟\|威圧)'` も) | 各1〜2分 |
+| 固有演出の確認(要Playwright。全カードの魔法・罠・破壊時効果などを、速さ・スキップ・連打・回転など8通りで) | `NODE_PATH=$(npm root -g) node tools/fx-scenes.js index.html '^魔法'`(`'^罠'` `'^裏側'` `'^(EX\|交換\|生贄)'` `'^(神\|召雷)'` も) | 各1〜2分 |
 | 画面の確認(要Playwright。練習9場面・選択・攻撃・はみ出しを4つの画面幅で) | `NODE_PATH=$(npm root -g) node tools/ui-check.js` | 1分弱 |
 | CPU同士をたくさん対戦させる | `mkdir -p out && CFGJ='{"deck":"color"}' CHECK=54 LITE=1 node tools/sim.js index.html 3000 out/sim.jsonl` | 3000試合で数十秒 |
 | CPUの強さを比べる・盤面評価を作り直す | `A='{lv:6}' B='{lv:0}' node tools/ai/arena.js index.html 400 color`(詳しくは `tools/ai/README.md`) | V6 どうしは1試合1秒前後 |
@@ -37,6 +37,7 @@
   - `spell-revise.js` 魔法効果8種の改訂(2・3・4・5・10・J・Q・K)。通常時と逆境時の違い
   - `negate.js` 召喚の「無効」と「除去」の違い
   - `effects-1228.js` カード効果・EX召喚の改訂(2026-12-28)。EX共通ルール、A・2・3・5〜9・J・Q・K、鉄壁2体のロック
+  - `ex-ult.js` 絵札EXの必殺技(神の鉄槌・召雷結界・神炎砲)。条件・攻撃力・戻る時・CPUの使いどころ・演出に渡す記録
   - `puppet.js` Jの【傀儡支配】の完全支配。操作権の移動(CPU戦の両側・対人戦の両側)、見える範囲、罠と効果の選択、EX7の選択肢が届くか
   - `random-match.js` ランダムマッチ(待つ間のCPU戦・見つかった表示・対人戦への切り替え)とレート。偽のPeerJSで2人分を動かす
   - `new-card.js` `CARDS` に1件足すだけで新カードが全モードで動くか(拡張性の確認)

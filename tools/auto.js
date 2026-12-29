@@ -17,6 +17,7 @@ function randActs(w){
   for(const m of live(w).filter(m=>canFlip(m,w)))acts.push(()=>flip(w,m));
   exOpts(w).forEach(x=>acts.push(()=>doEx(w,x)));
   if(typeof canVow==='function')live(w).filter(m=>canVow(m,w)).forEach(m=>acts.push(()=>doVow(w,m)));
+  if(typeof canSmite==='function')live(w).filter(m=>canSmite(m,w)).forEach(m=>acts.push(()=>doSmite(w,m)));
   if(S.turn>1&&!(S.noAtk[w]>=S.turn))for(const A of live(w).filter(m=>canAtk(m,w))){const ts=targets(w);if(canDirect(w,A))acts.push(()=>doAttack(w,A,null));for(const D of ts)acts.push(()=>doAttack(w,A,D))}
   return acts;
 }

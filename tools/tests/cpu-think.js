@@ -61,6 +61,14 @@ function hide(w){
   T('V2 相手の8が公開されるほど【反射鏡】への警戒が下がり、全部見えたら0',b0>b1&&b1>b2&&b2===0);
   setup(2);S.p.trap=[card(8,0,'p')];S.c.lp=8;S.c.mon=[mon(9,'c')];S.p.lp=40;const lo=D.aiAttack('c');S.p.lp=9;const w1=D.aiAttack('c');S.p.trap=[];S.p.lp=40;const w2=D.aiAttack('c');
   T('V2 反射で負ける危険が高い時は見送り、勝てる時と罠がない時は攻撃する',!lo&&!!w1&&!!w2);
+  /* 絵札EXの必殺技(先読みの段階でも使う) */
+  const ex=(n,o)=>({c:{id:id++,s:-1,n,o,ex:true},mats:[card(n,0,o),card(n,1,o)],done:0,b:0,ss:1});
+  for(const lv of [3,6]){
+    setup(lv);S.p.lp=15;S.p.mon=[mon(13,'p')];S.c.mon=[ex(11,'c'),mon(3,'c'),mon(4,'c')];S.c.deck=S.c.deck.slice(0,20);await D.ai('c');await settle();
+    T(`V${lv} 【神の鉄槌】で決着がつく時は使って勝つ`,S.over==='c');
+    setup(lv);S.p.lp=25;S.c.lp=30;S.p.mon=[mon(12,'p')];S.c.mon=[ex(13,'c')];S.c.deck=S.c.deck.slice(0,20);await D.ai('c');await settle();
+    T(`V${lv} 【神炎砲】で決着がつく時は使って勝つ`,S.over==='c');
+  }
   /* 公開情報の記録 */
   setup(0);D.watch();const t1=card(5,0,'p');S.p.grave.push(t1);D.watch();S.p.grave=[];S.p.hand.push(t1);D.watch();
   T('V6 墓地から手札に戻ったカードは覚えている',!!S.pub.kn[t1.id]);
