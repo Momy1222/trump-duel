@@ -492,7 +492,8 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
 <li>どのカードも<b>召喚・魔法・罠</b>のどれかとして使える。効果は数字ごとに決まっていて、同じ効果は1つもない(下の一覧)。</li>
 <li>召喚は1ターン1回、場は最大3体。J・Qは1体、Kは2体を生贄にして出す。効果による<b>特殊召喚</b>は回数制限なし・生贄不要。ただし絵札(J・Q・K)は特殊召喚できない。そのターンに攻撃したモンスターは生贄にできない。</li>
 <li>モンスターの「召喚時」効果は通常の召喚のときだけ発動。召喚に対して罠で破壊されたり場を離れたりしても、召喚時効果(EX召喚時効果も)は使える。使えないのは召喚を<b>無効</b>にされた時だけ。無効にするのは【王の裁き】。無効にされたモンスターは、効果耐性や「破壊されない」効果があっても破壊される。</li>
-<li>罠は最大2枚伏せられ、書かれたタイミング(相手の攻撃時・召喚時・魔法時)に使うか選べる。メニューの「罠の確認」で聞かれ方を選べる。<b>毎回確認する</b>=罠を伏せていれば、使える罠がなくても相手の攻撃・召喚・魔法のたびに聞かれる(聞かれたかどうかで罠の種類を読まれないため)。<b>発動できる時だけ</b>=使える罠がある時だけ。<b>確認しない</b>=聞かれず、罠は使わない。罠を伏せていない時は聞かれない。</li>
+<li>罠は最大2枚伏せられ、書かれたタイミング(相手の攻撃時・召喚時・魔法時など)に使うか選べる。1回のタイミングに使えるのは1枚。メニューの「罠の確認」で聞かれ方を選べる。<b>毎回確認する</b>=罠を伏せていれば、使える罠がなくても相手の攻撃・召喚・反転召喚・魔法・罠のたびに聞かれる(聞かれたかどうかで罠の種類を読まれないため)。<b>発動できる時だけ</b>=使える罠がある時だけ。<b>確認しない</b>=聞かれず、罠は使わない。罠を伏せていない時は聞かれない。</li>
+<li><b>反転召喚</b>=自分のターンに、裏側のモンスターを自分で表にすること(攻撃されて表になった時は含まない)。Kの罠【王の裁き】は、反転召喚と罠の発動も無効にできる。反転召喚を無効にされたモンスターは破壊され、リバース効果も裏側のまま破壊された時の効果も使えない。無効にされた罠は効果を使えず墓地へ行き、攻撃・召喚・魔法はそのまま続く。【王の裁き】を【王の裁き】で無効にすることもできる。破壊時の効果は罠の発動に含まない。</li>
 <li>3・4・7・8・9の罠は、伏せたまま<b>相手の効果で破壊</b>された時にも効果がある(使うかは選べる。「罠の確認」の設定に関係なく聞かれる)。複数枚が同時に破壊されたら、それぞれ使える。自分の効果で破壊された時、除外された時、手札や山札に戻された時、使って墓地へ行った時は発動しない。【罠封じ】で罠を使えない間も発動できない。</li>
 <li>攻撃は自分のモンスターを選んでから攻撃先を選ぶ。攻撃力が高い方が勝ち、負けた側は破壊され差分のダメージ。同じなら両方破壊。相手の場が空なら直接攻撃。【鉄壁】(10・EX10)が2体以上いる相手のモンスターは攻撃できない(お互いに守り合うため)。</li>
 <li>相性:♠→♥→♣→♦→♠ の順に、矢印の先に有利で攻撃力+3。同じ色どうしは互角。攻撃先を選ぶと、相手のカードに「有利 8→11」(自分が+3)や「不利 相手9→12」(相手が+3)が出る。ログの上に相性の輪と説明がある。</li>
@@ -568,7 +569,7 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
    mon  =召喚 {name,text, tag=場で表示する短い名前, traits=場にいる間の性質(EXにも引き継ぐ), on=召喚時}
    face =裏側 {name,text, flip=表になった時, dead=裏側のまま効果で破壊された時(3つ目の引数 by=破壊した効果を使った側), deadOk=発動が成り立つか(演出用。省略時は成り立つ), own=自分で表にした時だけ flip を使う(攻撃されて表になった時は発動しない)}
    spell=魔法 {name,text, ok=使えない理由を返す(使えるなら''), run=効果, noCounter=無効にされない}
-   trap =罠   {name,text, when=使える場面('atk'=攻撃時 / 'sum'=召喚時 / 'spl'=魔法時), ok=使える状況か, run=効果, refl=1 なら攻撃をはね返す罠(矢印の向きが反転する),
+   trap =罠   {name,text, when=使える場面('atk'=攻撃時 / 'sum'=召喚時 / 'flp'=反転召喚時(自分のターンに裏側を表にした時) / 'spl'=魔法時 / 'trp'=罠の発動時), ok=使える状況か, run=効果, refl=1 なら攻撃をはね返す罠(矢印の向きが反転する),
                dead=伏せたまま相手の効果で破壊された時(任意), deadOk=その効果でできることがあるか}
    ex   =EX   {name,text, traits=追加の性質, on=EX召喚時, brief=EX召喚時の効果の短い説明(登場の演出に出す),
                tn=性質ごとの技の名前 {性質:名前}(省略時はEXの名前), ult=EX召喚時に必殺技のカットインを出す性質の名前}
@@ -576,7 +577,7 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
    fx/dfx=その効果/破壊時の効果の固有演出の名前(IM)。mon・face・spell・trap・ex に書ける。省略しても動く / trap の blk=攻撃を止める時の絵(BLK。必ず攻撃を無効にする罠だけに付ける)
    ai   =CPUの考え方 {ev=召喚の加点, fv=裏側の加点, tp=罠として伏せる優先度(5未満は伏せない),
                      spell=魔法として使うか, set=罠として伏せる優先度を状況で決める(省略時は tp), flip=裏側から表にするか, sum=召喚の点の補正,
-                     trap={atk,sum,spl}=罠を使う優先度(大きいほど優先・0は使わない), dead=罠の破壊時効果を使うか(省略時は使う), dom=【傀儡支配】で相手に使わせると得な魔法か,
+                     trap={atk,sum,flp,spl,trp}=罠を使う優先度(大きいほど優先・0は使わない), dead=罠の破壊時効果を使うか(省略時は使う), dom=【傀儡支配】で相手に使わせると得な魔法か,
                      stop=相手が使った時に罠で止めたい魔法, steal=【横取り】で奪いたい魔法}
    ex.wipe=1: EX召喚時に相手の場を空にする(CPUが、出した後に直接攻撃できるかを見る目印)
    traits の種類:
@@ -829,15 +830,15 @@ const CARDS={
   spell:{name:'王の鉄槌',fx:'hammer',text:'お互いの場のカードをすべて破壊し、破壊した相手のカード1枚につき3ダメージを与える。逆境なら、その後、カードを1枚引く',
     ok:()=>S.p.mon.length+S.c.mon.length+S.p.trap.length+S.c.trap.length?'':'対象がない',
     run:async w=>{const o=other(w),ad=adv(w);let n=0;const q=[];for(const x of ['p','c']){S[x].mon.forEach(m=>{if(!immune(m,w)&&!eprot(m)){ek(m,w);if(x===o)n++}});if(x===o)n+=S[x].trap.length;q.push(...dropTraps(x))}log(`王の鉄槌:場のカードを破壊し、${NAME[o]}に${n*3}ダメージ`);damage(o,n*3);await boom();await trapDead(w,q);if(!S.over&&ad){const k=draws(w,1);log(`王の鉄槌(逆境):${NAME[w]}が${k}枚引いた`)}}},
-  trap:{name:'王の裁き',fx:'verdict',text:'相手の召喚時・魔法時:それを無効にして破壊',when:['sum','spl'],
+  trap:{name:'王の裁き',fx:'verdict',text:'相手の召喚時・反転召喚時・魔法時・罠の発動時:それを無効にして破壊',when:['sum','flp','spl','trp'],
     ok:(o,x)=>!x.m||canNeg(o,x.m),
-    run:async(o,x,tr)=>{if(tr==='sum'){x.m.dying=true;log(`王の裁き:${nm(x.m.c)}を無効にして破壊`);await boom()}else log(`王の裁き:${nm(x.c)}を無効にして破壊`);return{stop:true}}},
+    run:async(o,x,tr)=>{if(x.m){x.m.dying=true;log(`王の裁き:${nm(x.m.c)}${tr==='flp'?'の反転召喚':''}を無効にして破壊`);await boom()}else log(`王の裁き:${nm(x.c)}を無効にして破壊`);return{stop:true}}},
   ex:{name:'皇帝',text:'【速攻】EX召喚したターンに直接攻撃できる。【相性無視・効果耐性】。1ターンに3回攻撃できる(2回目以降は相手への直接攻撃はできない)。【神炎砲】自分のターンに、自分のライフが1になるように払って発動できる。払った分だけ、このターンの終了時までこのカードの攻撃力を上げる',tn:{vow:'神炎砲'},traits:{haste:1,attacks:3,vow:1}},
   ai:{ev:12,fv:8,tp:6,stop:1,steal:1,
     spell:({w,o,O})=>(live(o).length+O.trap.length)*3>=O.lp||((live(o).length+O.trap.length)>=3&&live(w).length<=1),
     flip:({w,o})=>foeT(w).length+S[o].trap.length>0,
     dom:({mv,fv,X})=>mv>=fv+5&&(X.mon.length+X.trap.length)*3<X.lp,
-    trap:{sum:({x})=>x.m.c.n>=11?4:0,spl:({x})=>DEF(x.c).ai.stop?2:0}}},
+    trap:{sum:({x})=>x.m.c.n>=11?4:0,spl:({x})=>DEF(x.c).ai.stop?2:0,flp:({x})=>DEF(x.m.c).ai.fv>=8?3:0,trp:()=>3}}},
 99:{th:{i:'mask',t:'#e59bff',f:'feast'},label:'Jo',title:'ジョーカー',jk:1,val:9,
   mon:{name:'道化',text:'攻撃力は自分の墓地の枚数と同じ。生贄不要だが特殊召喚できない。EXの素材にするとき、どの数字の代わりにもなる'},
   face:{name:'百面相',text:'自分の墓地のカードを3枚まで1枚ずつ除外し、そのカードのリバース効果を順に使う(攻撃されて表になった時は、1枚目だけ攻撃モンスターが対象。4は「自分で表にした時」の効果なので選べない)',
@@ -1241,7 +1242,9 @@ async function flip(w,m,x){
   cast={c:m.c,t:`リバース:${nm(m.c)}【${DEF(m.c).face.name}】`};render();await wait(650);cast=null;
   log(`${NAME[w]}の${nm(m.c)}が表になった:【${DEF(m.c).face.name}】`);
   if(x&&DEF(m.c).face.own)log(`${DEF(m.c).face.name}:攻撃されて表になったので発動しない`);
-  if(!x)await crush(w,m);if(S.over){ev('end');return{}}
+  /* 反転召喚(自分で表にした時): 罠 →【召雷結界】→ リバース効果。無効にされたら効果は発動しない */
+  if(!x){const q=await trapWin(other(w),'flp',{w,m});if(q&&q.stop){ev('end');render();return{}}if(!S.over)await crush(w,m)}
+  if(S.over){ev('end');return{}}
   const r=x&&DEF(m.c).face.own?null:await DEF(m.c).face.flip(w,m,x);if(CFG.fdd&&!S.over){const k=draws(w,1);if(k)log(`リバース:${NAME[w]}が${k}枚引いた`)}ev('end');render();return r||{};
 }
 async function doTrap(w,id){
@@ -1255,6 +1258,8 @@ function trapQ(tr,x,o){
   const f=NAME[other(o||'p')];
   if(tr==='atk')return `${f}の${nm(x.A.c)}(攻撃力${atkv(x.A)})が${x.D?nmv(x.D)+'に':domed(o)?NAME[o]+'に直接':'あなたに直接'}攻撃!罠を使いますか?`;
   if(tr==='sum')return `${f}が${nm(x.m.c)}を出した!罠を使いますか?`;
+  if(tr==='flp')return `${f}が裏側の${nm(x.m.c)}を表にした!罠を使いますか?`;
+  if(tr==='trp')return `${f}が罠${nm(x.c)}【${DEF(x.c).trap.name}】を発動した!罠を使いますか?`;
   return `${f}が魔法【${DEF(x.c).spell.name}】を使った!罠を使いますか?`;
 }
 async function trapWin(o,tr,x){
@@ -1272,8 +1277,12 @@ async function trapWin(o,tr,x){
   S[o].trap.splice(S[o].trap.indexOf(t),1);
   cast={c:t,t:`${NAME[o]}の罠:${nm(t)}【${DEF(t).trap.name}】`};fx[t.id]='in';ev('trap',{w:o,c:t,nm:DEF(t).trap.name});render();await wait(700);cast=null;
   log(`${NAME[o]}の罠${nm(t)}【${DEF(t).trap.name}】`);
-  const r=(await DEF(t).trap.run(o,x,tr))||{};if(!SIM)AISC=null;
-  if(r.stop){const m=tr==='atk'?x.A:tr==='sum'?x.m:null;if(!m||alive(m))ev('neg',{w:o,c:m?m.c:x.c,s:tr==='atk'?'攻撃を無効':tr==='sum'?'召喚を無効':'魔法を無効'})}
+  /* 罠の発動に対して、相手も罠を使える(無効にされた罠は、効果を使えずに墓地へ行く) */
+  const nq=await trapWin(other(o),'trp',{w:o,c:t});
+  if(nq&&nq.stop){if(!SIM&&tr!=='trp')AISC=null;ev('end');S[t.o].grave.push(t);render();return null}
+  ev('go',{w:o,c:t});
+  const r=(await DEF(t).trap.run(o,x,tr))||{};if(!SIM&&tr!=='trp')AISC=null;
+  if(r.stop){const m=x.A||x.m||null;if(!m||alive(m))ev('neg',{w:o,c:m?m.c:x.c,s:{atk:'攻撃',sum:'召喚',flp:'反転召喚',spl:'魔法',trp:'罠'}[tr]+'を無効'})}
   ev('end');
   S[t.o].grave.push(t);render();
   return r;
@@ -1768,13 +1777,14 @@ const trapPad=t0=>think(Math.max(0,TPAD-(Date.now()-t0)));
 async function aiTrapT(o,tr,x,el){
   if(SIM){const f=SIM.trap;if(f&&f.o===o){SIM.trap=null;return f.id?el.find(t=>t.id===f.id)||null:null}return aiTrap(o,tr,x,el)}
   const X=AIS[o],w=x.w;
-  if(TUT||X.lv<5||MODE!=='cpu'||BT||S.cur!==w||domed(w))return aiTrap(o,tr,x,el);
+  if(TUT||X.lv<5||MODE!=='cpu'||BT||tr==='trp'||S.cur!==w||domed(w))return aiTrap(o,tr,x,el);
   const at=m=>m?[ctl(m),S[ctl(m)].mon.indexOf(m)]:null,iA=at(x.A),iD=at(x.D),iM=at(x.m),up=x.m&&x.m.ss!==S.turn;
   if((iA&&iA[1]<0)||(iD&&iD[1]<0)||(iM&&iM[1]<0))return aiTrap(o,tr,x,el);
   const A={...X,sim:X.sim||(X.sim={...X,lv:2})},get=i=>i&&S[i[0]].mon[i[1]];
   const run=(B,c,rec)=>simRun(o,B,{A:A.sim,sc:c.sc,rec,trap:{o,id:c.id}},async()=>{
     if(tr==='atk'){const a=get(iA);a.done--;await doAttack(w,a,get(iD))}
     else if(tr==='spl'){S[w].hand.push(x.c);await doSpell(w,x.c.id)}
+    else if(tr==='flp'){const m=get(iM);m.down=true;await flip(w,m)}
     else{const m=get(iM),r=await trapWin(o,'sum',{w,m});if(!(r&&r.stop)){await crush(w,m);const d=DEF(m.c),f=m.c.ex?d.ex.on:up?d.mon.on:null;if(f&&!S.over)await f(w,m,[])}}
     if(!S.over)await simTurn(w,0);
     if(!S.over)await simTurn(o,0);
@@ -1824,7 +1834,7 @@ function aiEval(m){const {b,L}=EVL;let z=b;aiFeat(m,(i,v)=>{z+=v*L[i]});return 1
    ゲストは操作(コマンド)と選択の答えだけを送り返す。メッセージは落ちることがあるので、
    盤面は毎回まるごと送り、コマンドには通し番号を付けて二重実行を防ぐ。 */
 let MODE='cpu',NET=null;
-const NETV=4;  /* 通信の形やルールが変わったら上げる(版が違う端末どうしはつながらない) */
+const NETV=5;  /* 通信の形やルールが変わったら上げる(版が違う端末どうしはつながらない) */
 const cleanNick=(t,d)=>{const x=String(t??'').replace(/[\u0000-\u001f\u007f-\u009f<>&"'`​-‏‪-‮⁦-⁩]/g,'').trim().slice(0,10);return x||d};
 const mSide=w=>w==='c'?1:w==='p'?2:0;
 const sSide=k=>k===1?'p':k===2?'c':'';
@@ -2811,7 +2821,7 @@ const FX={
   },
   /* 使ったカードを、使った側の場の右端に置いておく(結果が出て墓地へ行くまで発動元になる) */
   stage(c,w,from,old,tone,lab,keep){
-    if(keep&&this.stg&&!this.sp){this.sp=this.stg;this.stg=null}else this.drop();if(this.fast())return;const row=this.$(`row-${w}`);if(!row)return;const R=this.rc(row),r=from?from.getBoundingClientRect?this.rc(from):from:null;if(old)old.style.visibility='hidden';
+    if(keep&&this.stg){if(this.sp)this.sp.e.remove();this.sp=this.stg;this.stg=null}else this.drop();if(this.fast())return;const row=this.$(`row-${w}`);if(!row)return;const R=this.rc(row),r=from?from.getBoundingClientRect?this.rc(from):from:null;if(old)old.style.visibility='hidden';
     const g=this.ghost(this.face(c),{x:0,y:0,cx:0,cy:0}),z=this.rc(g),x=this.el.clientWidth-z.w/2-9;g.classList.add('stg');if(tone)g.style.setProperty('--tone',tone);if(lab){const b=document.createElement('span');b.className='zt';b.textContent=lab;g.append(b)}g.style.left=x-z.w/2+'px';g.style.top=R.cy-z.h/2+'px';this.stg={e:g,id:c.id,tone,w};
     if(RM)this.mv(g,[{opacity:0},{opacity:1}],200,{fill:'backwards'});
     else if(r&&lab==='罠'){/* 罠: 裏面のまま持ち上げて、表に返す */
@@ -2903,7 +2913,7 @@ const FX={
   /* 続いている攻撃(矢印)を追いかける */
   track0(e){
     if(e.k==='atk'){this.aw={...e,g:gid};this.blk=0;this.aimf=''}else if(!this.aw)return;
-    if(e.k==='aim')this.aw={...e,g:gid};else if(e.k==='trap'&&DEF(e.c).trap.refl)this.aw={...this.aw,rev:1};else if(e.k==='trap'&&!DEF(e.c).trap.blk)this.aimf=DEF(e.c).trap.fx||'';else if(['bat','hit','atkend'].includes(e.k)||e.k==='neg'&&e.s==='攻撃を無効'){this.awN=this.aw;this.aw=null}
+    if(e.k==='aim')this.aw={...e,g:gid};else if(e.k==='go'&&DEF(e.c).trap.refl)this.aw={...this.aw,rev:1};else if(e.k==='go'&&!DEF(e.c).trap.blk)this.aimf=DEF(e.c).trap.fx||'';else if(['bat','hit','atkend'].includes(e.k)||e.k==='neg'&&e.s==='攻撃を無効'){this.awN=this.aw;this.aw=null}
   },
   /* 発動元の出入り(飛ばしている間も追いかける) */
   track(e){
@@ -2911,6 +2921,7 @@ const FX={
     if(['trap','spl','flip','act','ult','tdead'].includes(e.k))this.src.push({id:e.c.id,c:e.c,k:e.k,w:e.w,fx:fxOf(e),t:themeOf(e.c).t,n:0,no:e.no||0});
     else if(e.k==='use'&&s)Object.assign(s,{fx:fxOf({...e,k:'spl'}),t:themeOf(e.c).t,n:0});/* 【横取り】: ここからは奪った魔法の効果 */
     else if(e.k==='neg'&&e.s==='魔法を無効'){const q=this.src.filter(x=>x.k==='spl').pop();if(q)q.no=1}
+    else if(e.k==='neg'&&e.s==='罠を無効'){const q=this.src.find(x=>x.k==='trap'&&x.id===e.c.id);if(q)q.no=1}
   },
   /* 前の盤面との差 */
   diff(A,N,exe){
@@ -3110,11 +3121,13 @@ const FX={
       const d=Math.abs(e.a-e.b);this.cue(`戦闘　${nm(e.c)} ${e.a} 対 ${nm(e.x)} ${e.b}`,d?`差は${d}。${e.a>e.b?'攻撃側':'守備側'}の攻撃力が高い`:'同じ攻撃力');await (e.u?this.ultHit(a,b,e):this.charge(a,b,e.w));
     },
     async trap(e,A){
-      const t=A.t.find(t=>t.id===e.c.id&&!t.c.mask)||A.t.filter(t=>t.w===e.w).pop(),o=t&&this.$(t.k),D=DEF(e.c).trap,h=themeOf(e.c),under=this.src[this.src.length-2];
-      this.cue(`罠 ${nm(e.c)}【${e.nm}】`,`${NAME[e.w]}が罠を発動`);SND.play('trap');this.stage(e.c,e.w,o,o,'#c79bff','罠',under&&under.k==='spl');if(this.stg){this.stg.tr=1;this.ring(this.stg.e,'#c79bff')}await this.nap(420);
+      const t=A.t.find(t=>t.id===e.c.id&&!t.c.mask)||A.t.filter(t=>t.w===e.w).pop(),o=t&&this.$(t.k),under=this.src[this.src.length-2];
+      this.cue(`罠 ${nm(e.c)}【${e.nm}】`,`${NAME[e.w]}が罠を発動`);SND.play('trap');this.stage(e.c,e.w,o,o,'#c79bff','罠',under&&['spl','trap'].includes(under.k));if(this.stg){this.stg.tr=1;this.ring(this.stg.e,'#c79bff')}await this.nap(420);
       if(this.stg)this.sigil(e,this.stg.e);await this.nap(260);
-      /* 必ず攻撃を止める罠: 矢印の途中で止める絵を出す */
-      const w=this.aw,z=w&&D.blk&&BLK[D.blk]&&this.stopAt(A,w);if(!z)return;
+    },
+    /* 罠が無効にされずに働き始める。必ず攻撃を止める罠: 矢印の途中で止める絵を出す */
+    async go(e,A){
+      const D=DEF(e.c).trap,h=themeOf(e.c),w=this.aw,z=w&&D.blk&&BLK[D.blk]&&this.stopAt(A,w);if(!z)return;
       BLK[D.blk](z.p,h.t);CV.burst(z.p,h.t,{n:20,r:64,delay:80});SND.play('block');this.blk=1;this.bub(z.a,'攻撃を無効','#70f2ce');if(!w.rev)this.cue(null,`${nm(w.c)}の攻撃を無効にした。戦闘ダメージはない`);
       if(RM&&w.rev){this.arrOff();this.arr(A,true);this.cue(null,'攻撃をはね返す');await this.nap(480);return}
       await this.nap(RM?440:240);await this.warp(z.p);this.aw=null;if(w.rev)this.cue(null,'攻撃をはね返す')
@@ -3174,12 +3187,12 @@ const FX={
     },
     async neg(e,A){
       const cut=e.s==='攻撃を無効',at=cut&&this.stopAt(A,this.awN);if(cut){if(this.blk||!at||RM)this.arrOff(true);if(this.blk){this.blk=0;return}}
-      const sp=e.s==='魔法を無効',q=sp?(this.sp||this.stg):null;if(q&&q.x)return;/* 【横取り】で見せた後 */
+      const tp=e.s==='罠を無効',sp=tp||e.s==='魔法を無効',q=tp?[this.sp,this.stg].find(s=>s&&s.id===e.c.id):sp?(this.sp||this.stg):null;if(q&&q.x)return;/* 【横取り】で見せた後 */
       const m=sp?q&&q.e:e.x?this.tgt(A,e):this.mon(A,e.c.id),s=this.top();if(!m)return;const r=this.rc(m);
       if(sp&&s&&s.fx==='snatch'){SND.play('thread');CV.threads(r,s.t,{ms:680})}
       else if(s&&s.fx==='verdict'){SND.play('hammer');CV.ico('crown',{cx:r.cx,cy:r.y-20},36,s.t,{ms:700});CV.ico('hammer',r,62,s.t,{how:'swing',ms:620});CV.wave(r,s.t,{r:70,w:7,delay:260});await this.nap(270);CV.crack(r,FIRE,{ms:700});SND.play('crack')}
       else{SND.play('block');CV.hex(r,r.w*.85,'#70f2ce')}
-      if(sp)m.classList.add('nul');if(s&&s.c)this.cue(sp?'魔法無効':cut?'攻撃無効':'召喚無効',`${nm(s.c)}【${(s.k==='trap'?DEF(s.c).trap:s.k==='flip'?DEF(s.c).face:{}).name||''}】が${sp?`${nm(e.c)}【${DEF(e.c).spell.name}】`:nm(e.c)+(cut?'の攻撃':'の召喚')}を無効にした${sp?'。効果は起きない':''}`);this.glow(m,'#70f2ce');this.bub(m,e.s,'#70f2ce');if(at){await this.nap(160);await this.warp(at.p)}else await this.nap(480)}
+      if(sp)m.classList.add('nul');if(s&&s.c)this.cue(e.s.replace('を無効','無効'),`${nm(s.c)}【${(s.k==='trap'?DEF(s.c).trap:s.k==='flip'?DEF(s.c).face:{}).name||''}】が${sp?`${nm(e.c)}【${(tp?DEF(e.c).trap:DEF(e.c).spell).name}】`:nm(e.c)+(cut?'の攻撃':e.s==='反転召喚を無効'?'の反転召喚':'の召喚')}を無効にした${sp?'。効果は起きない':''}`);this.glow(m,'#70f2ce');this.bub(m,e.s,'#70f2ce');if(at){await this.nap(160);await this.warp(at.p)}else await this.nap(480)}
   }
 };
 if(FX.can()){const b=FX.el.querySelector('.cue button');if(b)b.addEventListener('click',()=>FX.skipAll());addEventListener('resize',()=>{CV.clear();if(FX.run)FX.clear();else FX.cueOff();FX.seatStg();FX.arr();tutPop()});
@@ -3595,18 +3608,20 @@ function atkTrack(){
     }else if(!u)continue;
     else if(e.k==='trap'||e.k==='flip')u.t.push(e);
     else if(e.k==='neg'&&e.s==='攻撃を無効')u.neg=1;
+    else if(e.k==='neg'&&e.s==='罠を無効'){const t=u.t.find(x=>x.c.id===e.c.id),b=u.t[u.t.length-1];if(t&&b!==t){t.no=b;b.by=1}}
     else if(e.k==='atkend'){R.cur=null;const r=atkRes(u);if(r){R.l.push([S.logN||S.log.length,r[0],r[1],S.turn,r[2]]);if(R.l.length>60)R.l.shift()}}
   }
   if(!R.cur)R.lp={p:S.p.lp,c:S.c.lp};
 }
 function atkRes(u){
+  const T=u.t.filter(e=>!e.no&&!e.by),tn=e=>`${e.c.mask?'':nm(e.c)}【${e.nm}】`,cut=u.t.filter(e=>e.no).map(e=>`${tn(e)}は${tn(e.no)}で無効。`).join('');/* 働いた罠・効果と、無効にされた罠 */
   const d={p:u.lp.p-S.p.lp,c:u.lp.c-S.c.lp},ds=other(u.w),dead=u.ms.filter(c=>![...S.p.mon,...S.c.mon].some(m=>m.c.id===c.id)&&(c.ex||S[c.o].grave.some(g=>g.id===c.id))),dm=['p','c'].filter(w=>d[w]).map(w=>d[w]>0?`${NAME[w]}に${d[w]}ダメージ`:`${NAME[w]}のライフが${-d[w]}回復`);
-  const two=dead.length===2&&u.x&&dead.some(c=>c.id===u.c.id)&&!u.t.length,ks=!dead.length?'':two?'両方破壊':dead.length===1&&dead[0].id===u.c.id?`${u.w===seat()?'自分の':''}${nm(u.c)}が破壊される`:`${dead.map(nm).join('・')}を破壊`;
+  const two=dead.length===2&&u.x&&dead.some(c=>c.id===u.c.id)&&!T.length,ks=!dead.length?'':two?'両方破壊':dead.length===1&&dead[0].id===u.c.id?`${u.w===seat()?'自分の':''}${nm(u.c)}が破壊される`:`${dead.map(nm).join('・')}を破壊`;
   const act=[ks||(u.x&&!u.neg?'どちらも破壊されない':''),...dm].filter(Boolean).join('、'),bad=d[seat()]>0||dead.some(c=>c.o===seat())&&!dead.some(c=>c.o!==seat()),at=`${nm(u.c)} → ${u.x?(u.xh?'裏側':nm(u.x)):NAME[u.o]}:`,out=t=>[at+t,bad,t];
   if(u.fr===act||u.fr==='両方破壊'&&two&&!dm.length)return out(`予測どおり、${act.replace('破壊される','破壊された').replace('破壊されない','破壊されなかった')}`);
-  const tr=u.t.map(e=>`${e.c.mask?'':nm(e.c)}【${e.nm}】`).join('、'),rf=u.t.find(e=>e.k==='trap'&&DEF(e.c).trap.refl&&d[u.w]>0),done=ks.replace('破壊される','破壊された').replace('破壊されない','破壊されなかった');
-  const res=[u.neg?'攻撃は無効':'',done||(u.x&&!u.neg?'どちらも破壊されなかった':''),rf?(d[u.w]===u.a?`攻撃力${u.a}`:`${d[u.w]}ダメージ`)+`が${NAME[u.w]}に返った`:dm.join('、'),!(d[ds]>0)&&u.t.length&&!rf?`${NAME[ds]}が受けたダメージは0`:''].filter(Boolean).join('。');
-  return out(`${u.fr?`予測は「${u.fr}」。`:''}${tr?tr+'で、':''}${res||'何も変わらなかった'}`);
+  const tr=T.map(tn).join('、'),rf=T.find(e=>e.k==='trap'&&DEF(e.c).trap.refl&&d[u.w]>0),done=ks.replace('破壊される','破壊された').replace('破壊されない','破壊されなかった');
+  const res=[u.neg?'攻撃は無効':'',done||(u.x&&!u.neg?'どちらも破壊されなかった':''),rf?(d[u.w]===u.a?`攻撃力${u.a}`:`${d[u.w]}ダメージ`)+`が${NAME[u.w]}に返った`:dm.join('、'),!(d[ds]>0)&&T.length&&!rf?`${NAME[ds]}が受けたダメージは0`:''].filter(Boolean).join('。');
+  return out(`${u.fr?`予測は「${u.fr}」。`:''}${cut}${tr?tr+'で、':''}${res||'何も変わらなかった'}`);
 }
 /* wが受けている制限と、その期限 */
 function stsH(w){
@@ -3824,7 +3839,7 @@ function dpH(){
   if(view&&['card','hidden','hiddenMon'].includes(view.k)){
     let h;
     if(view.k==='hiddenMon')h='<p class="where">相手が裏側で出したモンスターです。中身は表になるまでわかりません。攻撃すると表になり、そのとき数字ごとのリバース効果が発動します。</p>';
-    else if(view.k==='hidden')h='<p class="where">相手の伏せカード(罠)です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。効果で破壊すると、破壊時の効果を使われることもあります。</p>';
+    else if(view.k==='hidden')h='<p class="where">相手の伏せカード(罠)です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」などに使われます。効果で破壊すると、破壊時の効果を使われることもあります。</p>';
     else{const why=!pending&&view.z==='m'&&view.w===seat()?whyIdle(view.m):'';h=(why?`<p class="hint warn why">${why}</p>`:'')+detH(view.c,view.z,view.w,view.m)+(pending?'':termH('c'+view.c.id,view.c.ex?DEF(view.c).ex.text:[DEF(view.c).mon,DEF(view.c).face,DEF(view.c).spell,DEF(view.c).trap].map(x=>x.text).join('\n')))}
     return {h,show:true,t:'カードの詳細',close:true};
   }
@@ -3848,7 +3863,7 @@ function sheetH(){
   if(!view||['card','hidden','hiddenMon'].includes(view.k))return '';
   let title,body;
   if(view.k==='hiddenMon'){title=`${esc(NAME.c)}の裏側のモンスター`;body='<p class="where">裏側で出されたモンスターです。中身は表になるまでわかりません。攻撃すると表になり、そのとき数字ごとのリバース効果が発動します。</p>'}
-  else if(view.k==='hidden'){title=`${esc(NAME.c)}の伏せカード`;body='<p class="where">相手の罠です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」のどれかで使われます。効果で破壊すると、破壊時の効果を使われることもあります。</p>'}
+  else if(view.k==='hidden'){title=`${esc(NAME.c)}の伏せカード`;body='<p class="where">相手の罠です。中身は使われるまでわかりません。罠は「相手の攻撃時」「召喚時」「魔法時」などに使われます。効果で破壊すると、破壊時の効果を使われることもあります。</p>'}
   else if(view.k==='card'){title='カードの詳細';body=detH(view.c,view.z,view.w,view.m)}
   else if(view.k==='hand'){title=`${esc(NAME[view.w])}の手札`;body=`<div class="glist">${S[view.w].hand.map(c=>cardH(c,{cls:'on',at:btn('info',`data-w="${view.w}" data-z="h" data-id="${c.id}"`,`${nm(c)}の効果を見る`)})).join('')||'手札はありません。'}</div>`}
   else if(view.k==='exlist'){title='EXモンスター';body=exBtns()+`<p class="where">自分の場に同じ数字が2体そろうと出せます。攻撃力はペア/スリーカード/フォーカードの順。スリーカードは相手の効果の対象にならず、フォーカードは効果耐性を持ち召喚を無効にされない。</p><ul class="exl">${EXK.map(n=>{const x=DEF(n).ex,on=!exAvail(seat(),n);return `<li><b>EX${LAB(n)}</b>${x.name}${on?'<span class="tag">場に出ている</span>':''}<small>攻撃力 ${n+5} / ${n+10} / ${n+15}。${x.text}</small></li>`}).join('')}</ul>`}

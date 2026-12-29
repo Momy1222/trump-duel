@@ -29,6 +29,11 @@ const exm=(n,k,o='p')=>({c:{id:1000+n+(o==='c'?100:0),s:-1,n,o,ex:true},mats:[0,
   T('結果の文は、対戦の記録(S.log)には入れない',S.log.length>n0&&!S.log.some(l=>l[0].includes('予測は')));
   S=board();S.p.mon=[mon(9,1)];S.c.mon=[mon(5,1,'c')];S.c.trap=[card(10,2,'c')];E('render()');await go('p',0,0);
   T('無効にされた理由が出る',/♣10【威圧】で、攻撃は無効。CPUが受けたダメージは0/.test(last()[1])&&S.c.lp===30);
+  S=board();S.p.mon=[mon(9,1)];S.c.mon=[mon(5,1,'c')];S.c.trap=[card(8,2,'c')];S.p.trap=[card(13,0)];E('render()');
+  E("busy=true;doAttack('p',S.p.mon[0],S.c.mon[0]).then(()=>{busy=false;render()})");await until(()=>E('!!pending'));E("handle('pick',{i:0});handle('pok',{})");await until(()=>!D.busy);
+  T('相手の罠を無効にしたら、予測どおりと出る',last()[1].includes('予測どおり、♥5を破壊')&&S.p.lp===30&&S.c.lp<30);
+  S=board();S.p.mon=[mon(9,1)];S.c.mon=[mon(5,1,'c')];S.c.trap=[card(13,0,'c')];S.p.trap=[];E('render()');
+  T('無効にされた罠と、無効にした罠の名前が出る',E("atkRes({w:'p',c:S.p.mon[0].c,x:S.c.mon[0].c,o:'c',a:9,neg:0,fr:'あ',lp:{p:30,c:30},ms:[],t:[{k:'trap',c:{id:1,n:8,s:2,o:'c'},nm:'反射鏡',no:{c:{id:2,n:13,s:0,o:'p'},nm:'王の裁き'}},{k:'trap',c:{id:2,n:13,s:0,o:'p'},nm:'王の裁き',by:1}]})")[0].includes('♣8【反射鏡】は♠K【王の裁き】で無効。'));
   S=board();S.p.mon=[mon(9,1)];S.c.mon=[mon(13,0,'c',{down:true,setTurn:1})];E('render()');await go('p',0,0);
   T('裏側への攻撃は、予測を「不明」とする',last()[1].includes('予測は「裏側のため不明」'));
 
