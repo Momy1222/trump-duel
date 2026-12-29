@@ -2,12 +2,12 @@
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 code='let AUTO=true;let ASKED=[];'+code.replace(/\}\s*$/,'window.__d={get S(){return S},get ASKED(){return ASKED},setAsked(){ASKED=[]},get NET(){return NET},setHost(){NET=netNew("host",null,"1234","");NET.gp="x";MODE="host"},setCpu(){NET=null;MODE="cpu"},hostView,gBuild,setS(x){S=x},handle,DEF,doSpell,doSummon,doAttack,endTurn,sok,canDirect,canAtk,noDirWhy};}');
-code=code.replace("if(w==='c'){let b=null","ASKED.push(items.length);if(w==='c'||AUTO){let b=null").replace("if(o==='p'||MODE==='host'){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
+code=code.replace("if(w==='c')return Promise","ASKED.push(items.length);if(w==='c'||AUTO)return Promise").replace("if(!SIM&&(o==='p'||MODE==='host')){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 // ターン終了でCPUの手番を動かさない
 code=code.replace("if(w==='c'&&MODE==='cpu')ai('c');else save();","save();");
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
-global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};
+global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{lv:0,deck:'color'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d;const sleep=()=>new Promise(r=>setImmediate(r));const idle=async()=>{for(let i=0;i<100;i++)await sleep()};
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};

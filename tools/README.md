@@ -4,20 +4,21 @@
 
 | やりたいこと | コマンド | 目安 |
 |---|---|---|
-| 変更のたびの確認(必須) | `bash tools/run-tests.sh` | 数秒 |
+| 変更のたびの確認(必須) | `bash tools/run-tests.sh` | 1分以内 |
 | ルールを変えない作り替えの確認 | `git show HEAD:index.html > /tmp/before.html && bash tools/compare.sh /tmp/before.html` | 15秒前後 |
 | 見た目だけの変更の確認(画面の一致を見ない) | `UI=1 bash tools/compare.sh /tmp/before.html` | 15秒前後 |
 | 演出の確認(要Playwright) | `NODE_PATH=$(npm root -g) node tools/fx-check.js index.html 2 4` | 1分前後 |
 | 固有演出の確認(要Playwright。全カードの魔法・罠・破壊時効果などを、速さ・スキップ・連打・回転など8通りで) | `NODE_PATH=$(npm root -g) node tools/fx-scenes.js index.html '^魔法'`(`'^罠'` `'^裏側'` `'^(EX\|交換\|生贄)'` `'^(神\|召雷)'` も) | 各1〜2分 |
 | 画面の確認(要Playwright。練習9場面・選択・攻撃・はみ出しを4つの画面幅で) | `NODE_PATH=$(npm root -g) node tools/ui-check.js` | 1分弱 |
 | CPU同士をたくさん対戦させる | `mkdir -p out && CFGJ='{"deck":"color"}' CHECK=54 LITE=1 node tools/sim.js index.html 3000 out/sim.jsonl` | 3000試合で数十秒 |
+| CPUの強さを比べる・盤面評価を作り直す | `A='{lv:6}' B='{lv:0}' node tools/ai/arena.js index.html 400 color`(詳しくは `tools/ai/README.md`) | V6 どうしは1試合1秒前後 |
 | バランスのレポート用データ | `bash tools/report/run-sims.sh index.html color A`(B も、two37 も)→ `python3 tools/report/analyze.py color` → `python3 tools/report/burst.py color` | 数時間(試しは `QUICK=1`) |
 
 - 山札: `color` = 1山(54枚)、`two37` = 2山(74枚)。`CHECK` にはその枚数を入れる(カードの増減・重複を毎試合チェック)
 - 結果は `out/` に出る(コミットしない)
 
 ## 中身
-- `run-tests.sh` — 下の tests をすべて実行し、さらにCPU同士を 1山・2山 各300試合対戦させて異常(カード枚数のずれ・止まり)がないか見る。失敗があれば終了コード1
+- `run-tests.sh` — 下の tests をすべて実行し、さらにCPU同士を 1山・2山 各300試合(速い V2 のCPU)、普段の V6 どうしを各6試合対戦させて異常(カード枚数のずれ・止まり)がないか見る。失敗があれば終了コード1
 - `tests/` — ルールと画面の個別テスト。`node tools/tests/○○.js index.html` で単体でも動く
   - `rules.js` v2.9 のルール(Kの直接攻撃・生贄の制限・Qの裏側など)
   - `sweeper.js` 4の掃除屋 / `ui-sweeper.js` その画面操作
@@ -40,10 +41,12 @@
   - `puppet.js` Jの【傀儡支配】の完全支配。操作権の移動(CPU戦の両側・対人戦の両側)、見える範囲、罠と効果の選択、EX7の選択肢が届くか
   - `random-match.js` ランダムマッチ(待つ間のCPU戦・見つかった表示・対人戦への切り替え)とレート。偽のPeerJSで2人分を動かす
   - `new-card.js` `CARDS` に1件足すだけで新カードが全モードで動くか(拡張性の確認)
+  - `cpu-think.js` CPUの判断。見えないカード(相手の手札・裏側・伏せカード、山札の順番)を入れ替えても同じ手を選ぶか、Q召喚・罠ジョーカー・伏せカードの警戒の条件
 - `fake-peer.js` — 対人戦のテスト用の偽PeerJS(`random-match.js` と `puppet.js` が使う)
-- `compare.sh` / `compare-games.js` — 同じ乱数でCPU同士を対戦させ、変更前後で「ログ全行・盤面表示・最終状態」が一致するか比べる。`EPS=0.3` のときはCPUがでたらめな手を混ぜるので、普段使われない効果も通る
+- `compare.sh` / `compare-games.js` — 同じ乱数でCPU同士を対戦させ、変更前後で「ログ全行・盤面表示・最終状態」が一致するか比べる(CPUは V0 に固定)。`EPS=0.3` のときはCPUがでたらめな手を混ぜるので、普段使われない効果も通る
 - `auto.js` — CPU同士で対戦させるための差し替え(`compare-games.js` と `fx-check.js` が使う)
 - `fx-check.js` — 本物のブラウザで、演出あり・なしの試合結果が一致するか、止まり・演出の消し残りがないかを見る。引数は 試合数・並列数
 - `ui-check.js` — 本物のブラウザで、金色の枠だけを押して練習を最後まで進め、選択・攻撃の連打や画面のはみ出しも見る
-- `sim.js` — CPU同士の対戦シミュレーター。1試合1行のJSON(勝者・先攻・ターン数・行動など)を書き出す。主な環境変数: `CFGJ`(山札)、`CHECK`(枚数チェック)、`LITE`(記録を軽く)、`SWAP`(先後入れ替え)、`POLP`/`POLC`(各CPUの設定上書き)、`EXPLORE`(ランダムな召喚を混ぜる)
+- `sim.js` — CPU同士の対戦シミュレーター。1試合1行のJSON(勝者・先攻・ターン数・行動など)を書き出す。主な環境変数: `CFGJ`(山札)、`CHECK`(枚数チェック)、`LITE`(記録を軽く)、`SWAP`(先後入れ替え)、`POLP`/`POLC`(各CPUの設定上書き)、`EXPLORE`(ランダムな召喚を混ぜる)、`LV`(CPUの段階。省略時は速い V2。普段のCPUは6だが1試合に約1秒かかる)
+- `ai/` — CPUの強さ比べ(`arena.js`)と盤面評価の作り直し(`train.py`)
 - `report/` — テストプレイレポート用。`run-sims.sh` で条件違いの対戦を回し、`analyze.py`(技量差・カードの価値・勝率の推移など)と `burst.py`(大ダメージの原因)で集計する

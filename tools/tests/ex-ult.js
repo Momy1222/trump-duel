@@ -2,16 +2,16 @@
 const fs=require('fs');
 let code=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0];
 const rep=(a,b)=>{if(code.split(a).length!==2)throw new Error('anchor: '+a);code=code.replace(a,b)};
-rep("if(w==='c'){let b=null","if(globalThis.__W&&title.includes('転身')){const W=globalThis.__W;W.items=items.map(i=>i.c);globalThis.__CAN=cancel;return Promise.resolve(W.m?items.find(i=>i.m===W.m):null)}\n  if(w==='c'||AUTO){let b=null");
-rep("else if(o==='p'||MODE==='host'){const it=await pick(o,","else if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
-rep("else t=aiTrap(o,tr,x,el);","else t=el[0];");
+rep("if(w==='c')return Promise","if(globalThis.__W&&title.includes('転身')){const W=globalThis.__W;W.items=items.map(i=>i.c);globalThis.__CAN=cancel;return Promise.resolve(W.m?items.find(i=>i.m===W.m):null)}\n  if(w==='c'||AUTO)return Promise");
+rep("else if(!SIM&&(o==='p'||MODE==='host')){const it=await pick(o,","else if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
+rep("else t=await aiTrapQ(o,tr,x,el);","else t=el[0];");
 rep("if(w==='c'&&MODE==='cpu')ai('c');else save();","save();");
 // 選択肢(①②・続ける/終了・表/裏)は CH に入れた値を順に選ばせる
 rep("const choose=(w,title,opts,score)=>","const choose=(w,title,opts,score)=>CH.length?Promise.resolve(opts.find(o=>o.v===CH[0])&&{v:CH.shift()}):");
 code='let AUTO=true;const CH=globalThis.__CH=[];'+code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,flip,doSpell,doSummon,doAttack,doEx,doVow,doSmite,canSmite,smiteWin,exWin,ultK,EVQ:()=>EVQ,ai,exOpts,atkv,pwr,targets,canDirect,canFlip,canVow,canT,canNeg,immune,endTurn,exDetH,render};}');
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
-global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color',tq:'always'}};
+global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{lv:0,deck:'color',tq:'always'}};
 global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 new Function(code)();const D=window.__d,CH=globalThis.__CH;const sleep=()=>new Promise(r=>setImmediate(r));const idle=async()=>{for(let i=0;i<60;i++)await sleep()};
 let ok=0,ng=0;const T=(n,v)=>{console.log((v?'OK ':'NG ')+n);v?ok++:ng++};
