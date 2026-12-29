@@ -1374,7 +1374,7 @@ const AIC={
   qs:-10,qx:16,qf:4,  /* V1: Qの召喚の基本点 / EXにつながる時に足す点 / 相手が2体以上いて魔法の方がよい時に引く点 */
   jd:14,jr:.6,  /* V1: ジョーカーを罠に伏せる、お互いの墓地の合計と、相手のライフに対する割合 */
   wary:.5,probe:1,  /* V2: 罠の損の重み / 弱いモンスターから攻撃しやすさ */
-  rounds:[[5,8],[12,4],[30,2],[60,1]],trounds:[[12,4],[30,2],[60,1]],ms:900,tms:320,tset:.15,  /* V3〜: [ここまでの試行回数, 残す候補の数](trounds は罠を使うか) / 1回の判断にかける時間の上限(ミリ秒。tms は罠) / tset=V7: 攻撃だけに反応する罠を伏せるのに要る、伏せない手との見込み勝率の差 */
+  rounds:[[5,8],[12,4],[30,2],[60,1]],trounds:[[12,4],[30,2],[60,1]],ms:900,tms:320,tset:.03,lrounds:[[6,3],[24,1]],  /* V3〜: [ここまでの試行回数, 残す候補の数](trounds は罠を使うか) / 1回の判断にかける時間の上限(ミリ秒。tms は罠) / tset・lrounds=V7: 発動の機会が限られる罠(lateT)を伏せるのに要る、伏せない手との見込み勝率の差と、その比べ方 */
   EV:aiTab('ev'),
   FV:aiTab('fv'),
   TP:aiTab('tp'),
@@ -1458,7 +1458,9 @@ function* aiPlan(w,atkOnly){
 }
 function aiFlip(w,m){VIEW=w;try{const ff=DEF(m.c).ai.flip;return ff?ff({w,o:other(w),P:S[w]}):false}finally{VIEW=null}}
 /* 罠として伏せる優先度 */
-function aiTp(w,c){const A=aiS(w),f=DEF(c).ai.set;return Math.max(f&&A.lv>=1?f({w,o:other(w),P:S[w],O:S[other(w)],A}):A.TP[KEY(c)],A.stuckTP&&NEED(c)>rel(w).length?A.stuckTP:0)}
+/* V7: 発動の機会が限られる罠か(魔法に反応しない罠=J・K以外)。手順では伏せず、aiThink で最後に見込みを比べて、得な時だけ伏せる */
+const lateT=c=>!DEF(c).trap.when.includes('spl');
+function aiTp(w,c){const A=aiS(w);if((SIM?A.own===w:A.lv>=7)&&lateT(c))return 0;const f=DEF(c).ai.set;return Math.max(f&&A.lv>=1?f({w,o:other(w),P:S[w],O:S[other(w)],A}):A.TP[KEY(c)],A.stuckTP&&NEED(c)>rel(w).length?A.stuckTP:0)}
 function* aiEx(w,pre){
   const A=aiS(w);
   for(let k=0;k<4;k++){const xs=exOpts(w).filter(x=>!A.exPost||!pre||(A.exPre||[]).includes(x.n)||exWin(w,x)).sort((a,b)=>(b.n+5*b.to)-(a.n+5*a.to));if(!xs.length)break;yield ['x',xs[0].k+xs[0].n+'-'+xs[0].to]}
@@ -1536,7 +1538,7 @@ async function ai(w){
    CPUの強さ AIC.lv(段階ごとの比較用。普段は7)
      0=以前のCPU / 1=Q召喚・罠ジョーカーを条件付きに / 2=伏せカードを警戒して攻撃 / 3=行動を1つずつ仮に進めて、自分のターンの終わりの形で比べる
      4=相手の次のターンまで進めて比べる / 5=EX召喚・効果の対象・罠を使うかも比べる / 6=公開情報から相手の手札・伏せカードを絞り込む
-     7=盤面の評価を、伏せカードと相手の攻撃力・手札などの組み合わせも見る形(NET7)に替える。攻撃だけに反応する罠は、はっきり得な時だけ伏せる
+     7=盤面の評価を、伏せカードと相手の攻撃力・手札などの組み合わせも見る形(NET7)に替える。J・K以外の罠は、ほかの手を決め終えてから、伏せる得があるかを最後に比べる
    先読みは、人から見える情報だけで作った盤面の写しの上で行う。相手の手札・裏側・伏せカードと、お互いの山札の順番は
    deal() が毎回でたらめに配り直すので、本物の中身は判断に使われない */
 /* V1: Qを召喚するか。墓地に良い蘇生先があり、勝ち・EX・全体強化につながる時だけ点を足す */
@@ -1681,7 +1683,7 @@ async function simTurn(w,mode){
 /* 見込みの勝率(w側)。盤面は、次に動く側のターンの最初 */
 const simVal=w=>S.over?(S.over===w?1:0):S.cur===w?aiEval(w):1-aiEval(other(w));
 /* 先読みの中で使う設定(手順は V2、盤面の評価は段階に合わせる) */
-const simOf=X=>({...X,lv:2,net:X.lv>=7});
+const simOf=(X,w)=>({...X,lv:2,net:X.lv>=7,own:X.lv>=7?w:''});
 /* 1つの手を試す */
 const simTry=(w,B,c,A,rec)=>simRun(w,B,{A:A.sim,sc:c.sc,rec},async()=>{
   if(c.a)await doAct(w,c.a);
@@ -1741,15 +1743,15 @@ async function aiRace(w,cs,X,tryIt,fork,must){
   return cs;
 }
 async function aiThink(w){
-  const P=S[w],X=AIS[w],A={...X,sim:simOf(X)};
+  const P=S[w],X=AIS[w],A={...X,sim:simOf(X,w)};
   const cs0=aiCands(w,X.lv);if(cs0.length<=3)return null;
-  /* V7: 攻撃だけに反応する罠は、発動の前に除去されたり攻撃されなかったりして、先読みの見込みほど得をしない(測定で確認)。伏せない手の中の最良より、はっきり良い時だけ伏せる */
-  const T=X.lv>=7,late=id=>{const h=P.hand.find(c=>c.id===id);return !!h&&trapAtk(h)},free=c=>c.a?!(c.a[0]==='t'&&late(c.a[1])):c.mode>0;
-  const cs=await aiRace(w,cs0.slice(),X,(B,c,rec)=>simTry(w,B,c,A,rec),X.lv>=5?(c,rec)=>aiForks(w,c,rec,3):null,T?free:null);
-  const go=c=>{if(c.a)return c;if(c.mode===2)return null;const a=aiPlan(w,c.mode===1).next().value;return a?{a}:null},r=go(cs[0]);
-  if(!T||!r||r.a[0]!=='t'||!late(r.a[1]))return r;
-  const v=c=>c.s/c.k,n=KEY(P.hand.find(c=>c.id===r.a[1])),q=cs0.find(c=>c.a&&c.a[0]==='t'&&KEY(P.hand.find(h=>h.id===c.a[1]))===n),alt=cs0.filter(c=>c.k&&free(c)).sort((a,b)=>v(b)-v(a))[0];
-  return alt&&v(q&&q.k*2>=cs[0].k?q:cs[0])<v(alt)+X.tset?go(alt):r;
+  const T=X.lv>=7,late=c=>c.a&&c.a[0]==='t'&&lateT(P.hand.find(h=>h.id===c.a[1])),run=(B,c,rec)=>simTry(w,B,c,A,rec);
+  const cs=await aiRace(w,cs0.filter(c=>!T||!late(c)),X,run,X.lv>=5?(c,rec)=>aiForks(w,c,rec,3):null),c1=cs[0];
+  const go=c=>{if(c.a)return c;if(c.mode===2)return null;const a=aiPlan(w,c.mode===1).next().value;return a?{a}:null},r=go(c1);
+  /* V7: 発動の機会が限られる罠は、ほかの手をやり終えてから、伏せる得があるかを最後に比べる。最初から全部の手に混ぜて比べると、少ない試行でたまたま良く見えた罠を伏せすぎる(測定で確認) */
+  const ls=T&&!r?cs0.filter(late):[];if(!ls.length)return r;
+  const v=c=>c.s/c.k,q=await aiRace(w,[{...c1,rec:null},...ls],{...X,rounds:X.lrounds},run,null,c=>!late(c)),b=q[0];
+  return late(b)&&v(b)>=v(q.find(c=>!late(c)))+X.tset?b:r;
 }
 /* 罠を使うか(V5〜は、使った時と使わない時を先まで進めて比べる) */
 async function aiTrapQ(o,tr,x,el){
@@ -1765,7 +1767,7 @@ async function aiTrapT(o,tr,x,el){
   if(TUT||X.lv<5||MODE!=='cpu'||BT||tr==='trp'||S.cur!==w||domed(w))return aiTrap(o,tr,x,el);
   const at=m=>m?[ctl(m),S[ctl(m)].mon.indexOf(m)]:null,iA=at(x.A),iD=at(x.D),iM=at(x.m),up=x.m&&x.m.ss!==S.turn;
   if((iA&&iA[1]<0)||(iD&&iD[1]<0)||(iM&&iM[1]<0))return aiTrap(o,tr,x,el);
-  const A={...X,sim:simOf(X)},get=i=>i&&S[i[0]].mon[i[1]];
+  const A={...X,sim:simOf(X,o)},get=i=>i&&S[i[0]].mon[i[1]];
   const run=(B,c,rec)=>simRun(o,B,{A:A.sim,sc:c.sc,rec,trap:{o,id:c.id}},async()=>{
     if(tr==='atk'){const a=get(iA);a.done--;await doAttack(w,a,get(iD))}
     else if(tr==='spl'){S[w].hand.push(x.c);await doSpell(w,x.c.id)}
