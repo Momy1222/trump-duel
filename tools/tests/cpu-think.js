@@ -51,7 +51,7 @@ function hide(w){
   /* ---- 個別の判断 ---- */
   let id=800,S;const card=(n,s,o)=>({id:id++,s,n,o}),mon=(n,o,x={})=>({c:card(n,0,o),done:0,...x}),jk=o=>({id:id++,s:-2,n:99,o,jk:true});
   D.CFG.deck='color';
-  const setup=lv=>{D.AIC.lv=0;D.AIS.c=D.AIS.p={...D.AIC,lv,fdM:null};D.handle('new',{});S=D.S;S.turn=5;S.cur='c';S.summoned=false;S.over='';for(const w of ['p','c']){S[w].mon=[];S[w].trap=[];S[w].hand=[];S[w].grave=[];S[w].lp=30}};
+  const setup=lv=>{D.AIC.lv=0;D.AIS.c=D.AIS.p={...D.AIC,lv,fdM:null};do D.handle('new',{});while(D.S.cur==='c');/* 自動で始まるCPUの番と重ならないようにする */S=D.S;S.turn=5;S.cur='c';S.summoned=false;S.over='';for(const w of ['p','c']){S[w].mon=[];S[w].trap=[];S[w].hand=[];S[w].grave=[];S[w].lp=30}};
   setup(1);S.c.hand=[card(12,0,'c')];S.c.mon=[mon(5,'c')];S.p.mon=[mon(7,'p')];let a=D.aiSummon('c');
   T('V1 墓地に蘇生先がなければQを表で召喚しない',!a||a[0]!=='m');
   setup(1);S.c.hand=[card(12,0,'c')];S.c.mon=[mon(5,'c')];S.p.lp=12;S.c.grave=[card(9,0,'c')];a=D.aiSummon('c');
