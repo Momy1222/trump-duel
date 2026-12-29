@@ -15,6 +15,7 @@ function randActs(w){
   for(const m of live(w).filter(m=>canFlip(m,w)))acts.push(['f'+m.c.id,()=>flip(w,m)]);
   exOpts(w).forEach((x,i)=>acts.push(['x'+x.n+x.k+x.to,()=>doEx(w,x)]));
   if(typeof canVow==='function')live(w).filter(m=>canVow(m,w)).forEach(m=>acts.push(['v'+m.c.id,()=>doVow(w,m)]));
+  if(typeof canSmite==='function')live(w).filter(m=>canSmite(m,w)).forEach(m=>acts.push(['g'+m.c.id,()=>doSmite(w,m)]));
   if(S.turn>1&&!(S.noAtk[w]>=S.turn))for(const A of live(w).filter(m=>canAtk(m,w))){const ts=targets(w);if(canDirect(w,A))acts.push(['a'+A.c.id,()=>doAttack(w,A,null)]);for(const D of ts)acts.push(['a'+A.c.id+'-'+D.c.id,()=>doAttack(w,A,D)])}
   return acts;
 }
@@ -33,17 +34,22 @@ async function aiRand(w,ok,done){
 // 方策: POLP/POLC = {eps:ランダム手の確率, nos:魔法なし, nox:EXなし, cfg:{AIC上書き}}
 const POL0={p:JSON.parse(process.env.POLP||'{}'),c:JSON.parse(process.env.POLC||'{}')};
 // 両者AI
-rep("if(w==='c'){let b=null","if(AUTO&&Math.random()<(POL[w].eps||0)){const r=Math.floor(Math.random()*(items.length+(cancel?1:0)));return Promise.resolve(r<items.length?items[r]:null)}\n  if(w==='c'||AUTO){let b=null");
-rep("else t=aiTrap(o,tr,x,el);","else t=(Math.random()<(POL[o].eps||0))?[null,...el][Math.floor(Math.random()*(el.length+1))]:aiTrap(o,tr,x,el);");
-rep("const A=AIS[w];\n  for(let k=0;k<3;k++){const c=aiSpell(w,1)","const A=AIS[w];\n  if(Math.random()<(POL[w].eps||0))return aiRand(w,ok,done);\n  for(let k=0;k<3;k++){const c=aiSpell(w,1)");
+rep(code.includes("if(w==='c'){let b=null")?"if(w==='c'){let b=null":"if(w==='c')return Promise","if(AUTO&&Math.random()<(POL[w].eps||0)){const r=Math.floor(Math.random()*(items.length+(cancel?1:0)));return Promise.resolve(r<items.length?items[r]:null)}\n  if(w==='c'||AUTO)"+(code.includes("if(w==='c'){let b=null")?"{let b=null":"return Promise"));
+rep(code.includes("await aiTrapQ(o,tr,x,el);")?"else t=await aiTrapQ(o,tr,x,el);":"else t=aiTrap(o,tr,x,el);","else t=(Math.random()<(POL[o].eps||0))?[null,...el][Math.floor(Math.random()*(el.length+1))]:"+(code.includes("await aiTrapQ(o,tr,x,el);")?"await aiTrapQ":"aiTrap")+"(o,tr,x,el);");
+const PLAN=code.includes('function* aiPlan(');// 新しい書き方(行動を1つずつ返す)かどうか
+if(PLAN){rep("  if(AIS[w].lv>=3&&MODE==='cpu')for(","  if(Math.random()<(POL[w].eps||0))return aiRand(w,ok,done);\n  if(AIS[w].lv>=3&&MODE==='cpu')for(");
+  // 先読み(V3〜)は1試合に数秒かかるので、普段は V2。LV=6 か、POLP/POLC の cfg:{"lv":6} で変える
+  rep('lv:CFG.lv??6','lv:+(process.env.LV??2)');code=code.replace('ms:900,tms:320','ms:1e9,tms:1e9')}
+else rep("const A=AIS[w];\n  for(let k=0;k<3;k++){const c=aiSpell(w,1)","const A=AIS[w];\n  if(Math.random()<(POL[w].eps||0))return aiRand(w,ok,done);\n  for(let k=0;k<3;k++){const c=aiSpell(w,1)");
 if(code.includes("function aiSpell0(w,ph){\n"))rep("function aiSpell0(w,ph){\n","function aiSpell0(w,ph){if(POL[w].nos)return null;\n");else rep("function aiSpell(w,ph){\n","function aiSpell(w,ph){if(POL[w].nos)return null;\n");
 rep("for(let k=0;k<4;k++){const xs=exOpts(w)","for(let k=0;k<4&&!POL[w].nox;k++){const xs=exOpts(w).filter(o=>!POL[w].exok||POL[w].exok.includes(o.n))");
 rep("function damage(w,d){\n  if(d<=0||S.over)return;","function damage(w,d){\n  if(d<=0||S.over)return;H.dm&&H.dm(w,d);");
 rep("function heal(w,d){const P=S[w],v=Math.max(0,Math.min(LPMAX-P.lp,d));","function heal(w,d){const P=S[w],v=Math.max(0,Math.min(LPMAX-P.lp,d));H.hl&&v&&H.hl(w,v);");
-if(code.includes("const log=(t,c)=>{t=efx(t);S.log.push("))rep("const log=(t,c)=>{t=efx(t);S.log.push(","const log=(t,c)=>{t=efx(t);if(/undefined|NaN|null|\\[object/.test(t))H.bad&&H.bad('log:'+t);S.log.push(");else rep("const log=(t,c)=>{S.log.push(","const log=(t,c)=>{if(/undefined|NaN|null|\\[object/.test(t))H.bad&&H.bad('log:'+t);S.log.push(");
+code=code.replace("const log=(t,c)=>{if(SIM)return;t=efx(t);","const log=(t,c)=>{t=efx(t);");// 先読み中は SIM の確認を下の差し替えの中で行う
+if(code.includes("const log=(t,c)=>{t=efx(t);S.log.push("))rep("const log=(t,c)=>{t=efx(t);S.log.push(","const log=(t,c)=>{if(typeof SIM!=='undefined'&&SIM)return;t=efx(t);if(/undefined|NaN|null|\\[object/.test(t))H.bad&&H.bad('log:'+t);S.log.push(");else rep("const log=(t,c)=>{S.log.push(","const log=(t,c)=>{if(/undefined|NaN|null|\\[object/.test(t))H.bad&&H.bad('log:'+t);S.log.push(");
 rep("const AIS={p:AIC,c:AIC};","const AIS={p:AIC,c:AIC};\n"+RAND);
 
-rep("if(o==='p'||MODE==='host'){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
+rep(code.includes("if(!SIM&&(o==='p'||")?"if(!SIM&&(o==='p'||MODE==='host')){const it=await pick(o,":"if(o==='p'||MODE==='host'){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 // 行動のラップ(開始・終了でスナップショット)
 const wrap=(head,args,kind,cardExpr)=>{
   const name=head.match(/function (\w+)\(/)[1];
@@ -61,9 +67,11 @@ rep("S[t.o].grave.push(t);render();\n  return r;","S[t.o].grave.push(t);render()
 // ターン開始(ドロー後)のスナップショット
 rep("  render();\n  if(w==='c'&&MODE==='cpu')ai('c');else save();","  H.t(w,optCount(w));render();\n  if(w==='c'&&MODE==='cpu')ai('c');else save();");
 // 探索モード: EXPLOREの確率で、手札の1枚を無作為な使い方で使う(普段使わない効果の測定用)
-if(process.env.EXPLORE){rep("  if(!S.summoned){\n    const cost=m=>m.ret?-3:atkv(m)*.6;",
+if(process.env.EXPLORE){if(PLAN)rep("  if(!S.summoned){const a=aiSummon(w);if(a)yield a}",
+"  if((typeof SIM==='undefined'||!SIM)&&Math.random()<+process.env.EXPLORE&&P.hand.length){const c=P.hand[Math.floor(Math.random()*P.hand.length)],need=NEED(c.n),own=live(w).filter(m=>!m.c.ex&&!m.ret).sort((a,b)=>atkv(a)-atkv(b)),ms=[];if(!S.summoned&&(need?own.length>=need:P.mon.length<MAXM))ms.push('m','d');if(P.trap.length<MAXT)ms.push('t');if(!sok(w,c))ms.push('s');if(ms.length){const k=ms[Math.floor(Math.random()*ms.length)],tr=need?own.slice(0,need).map(m=>m.c.id):[];H.x=1;try{yield [k,c.id,tr]}finally{H.x=0}}}\n  if(!S.summoned){const a=aiSummon(w);if(a)yield a}");
+else rep("  if(!S.summoned){\n    const cost=m=>m.ret?-3:atkv(m)*.6;",
 "  if(Math.random()<+process.env.EXPLORE&&P.hand.length){const c=P.hand[Math.floor(Math.random()*P.hand.length)],need=NEED(c.n),own=live(w).filter(m=>!m.c.ex&&!m.ret).sort((a,b)=>atkv(a)-atkv(b)),ms=[];if(!S.summoned&&(need?own.length>=need:P.mon.length<MAXM))ms.push('m','d');if(P.trap.length<MAXT)ms.push('t');if(!sok(w,c))ms.push('s');if(ms.length){const k=ms[Math.floor(Math.random()*ms.length)],tr=need?own.slice(0,need):[];H.x=1;try{if(k==='m')await doSummon(w,c.id,tr);else if(k==='d')await doSet(w,c.id,tr);else if(k==='t')await doTrap(w,c.id);else await doSpell(w,c.id);}finally{H.x=0}if(!ok())return done()}}\n  if(!S.summoned){\n    const cost=m=>m.ret?-3:atkv(m)*.6;")}
-code='let AUTO=true;const H=globalThis.__H;const POL=globalThis.__POL;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},get busy(){return busy},handle,ai,atkv,immune,live,AIS:typeof AIS!=="undefined"?AIS:null,AIC:typeof AIC!=="undefined"?AIC:null};}');
+code='let AUTO=true;const H=globalThis.__H;const POL=globalThis.__POL;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},get SIM(){return typeof SIM==="undefined"?null:SIM},get busy(){return busy},handle,ai,atkv,immune,live,AIS:typeof AIS!=="undefined"?AIS:null,AIC:typeof AIC!=="undefined"?AIC:null};}');
 
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el()};
@@ -86,11 +94,11 @@ function snap(){
   return G.snaps.length-1;
 }
 globalThis.__H={
-  b(w,k,c){if(!G||!c)return G&&G.stack.push(null);const i=G.acts.length;
+  b(w,k,c){if(D&&D.SIM){return}if(!G||!c)return G&&G.stack.push(null);const i=G.acts.length;
     const par=G.stack.filter(x=>x!==null).at(-1)??-1;G.acts.push({w,k,n:c.n,ex:c.ex?1:0,to:c.to||0,s0:snap(),s1:-1,par,t:D.S.turn,x:par<0&&globalThis.__H.x?1:0});G.stack.push(i)},
-  e(){if(!G)return;const i=G.stack.pop();if(i==null)return;G.acts[i].s1=snap()},
-  dm(w,d){if(!G)return;const i=G.stack.filter(x=>x!==null).at(-1)??-1;G.dmg.push([w,Math.min(d,D.S[w].lp),i,D.S.turn])},
-  hl(w,v){if(!G)return;const i=G.stack.filter(x=>x!==null).at(-1)??-1;G.heal.push([w,v,i,D.S.turn])},
+  e(){if(!G||D.SIM)return;const i=G.stack.pop();if(i==null)return;G.acts[i].s1=snap()},
+  dm(w,d){if(!G||D.SIM)return;const i=G.stack.filter(x=>x!==null).at(-1)??-1;G.dmg.push([w,Math.min(d,D.S[w].lp),i,D.S.turn])},
+  hl(w,v){if(!G||D.SIM)return;const i=G.stack.filter(x=>x!==null).at(-1)??-1;G.heal.push([w,v,i,D.S.turn])},
   bad(t){if(G&&G.bad.length<5)G.bad.push(t)},
   t(w,k){if(G&&D){const S=D.S;for(const x of ['p','c']){const P=S[x];if(P.lp<0||P.lp>40||P.mon.length>3||P.trap.length>2||P.mon.some(m=>!(D.atkv(m)>=0)))globalThis.__H.bad('inv:'+x+':'+P.lp+':'+P.mon.length+':'+P.trap.length+':'+P.mon.map(m=>D.atkv(m)).join('/'))}G.turnSnaps.push(snap());G.opts.push([D.S.turn,w,k])}}
 };

@@ -13,7 +13,7 @@ T0:{label:'愚者',title:'愚者(0)',val:5,
 /* 定義の読み方をそろえる`;
 const a="\n};\n/* 定義の読み方をそろえる";if(code.split(a).length!==2)throw 'anchor';code=code.replace(a,NEW);
 code='let AUTO=true;'+code.replace(/\}\s*$/,'window.__d={get S(){return S},handle,doSummon,doSet,doSpell,doTrap,flip,doAttack,trapWin,canDirect,render,detH,nm,AIC,get B(){return B.innerHTML+(DP?DP.innerHTML:"")},setView:v=>{view=v}};}');
-code=code.replace("if(w==='c'){let b=null","if(w==='c'||AUTO){let b=null").replace("if(o==='p'||MODE==='host'){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
+code=code.replace("if(w==='c')return Promise","if(w==='c'||AUTO)return Promise").replace("if(!SIM&&(o==='p'||MODE==='host')){const it=await pick(o,","if((o==='p'&&!AUTO)||MODE==='host'){const it=await pick(o,");
 const el=()=>({innerHTML:'',scrollTop:0,scrollHeight:0,addEventListener(){}});
 const els={board:el(),log:el(),new:el(),cards:el(),exs:el(),detail:el()};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});global.window={__CFG:{deck:'color'}};

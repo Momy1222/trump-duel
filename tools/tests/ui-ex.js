@@ -1,4 +1,4 @@
-// EXの固有デザイン・召喚演出・攻撃の結果の表示・手札の並べ方(2026-12-28)。ルールの結果は変えず、見えない情報を出さないこと
+// EXの表示・攻撃の結果の表示・手札の並べ方(2026-12-28)。ルールの結果は変えず、見えない情報を出さないこと
 const fs=require('fs');
 const html=fs.readFileSync(process.argv[2],'utf8');
 let code=html.split('<script>')[1].split('</script>')[0];
@@ -12,20 +12,16 @@ const exm=(n,k,o='p')=>({c:{id:1000+n+(o==='c'?100:0),s:-1,n,o,ex:true},mats:[0,
   const A=player('Aさん'),D=A.D,E=D.ex,H=()=>A.els.board.innerHTML;await until(()=>!D.busy&&D.S.cur==='p');
   const board=(cur='p')=>{const S=D.S;S.turn=6;S.cur=cur;S.summoned=false;S.over='';S.log=[];S.noAtk={p:-1,c:-1};for(const w of ['p','c']){Object.assign(S[w],{mon:[],trap:[],hand:[],grave:[],ban:[],lp:30});S[w].deck=[5,1,4,2,3].map(n=>card(n,3,w))}E('ui={m:"idle"};EVQ=[];ATR.l=[];ATR.cur=null;ATR.lp=null');return S};
   const last=()=>E('ATR.l[ATR.l.length-1]')||[];
-  const EXK=E('EXK'),CARDS=E('CARDS'),EXI=E('EXI');
+  const EXK=E('EXK');
 
-  /* 固有デザイン */
-  const art=EXK.map(n=>CARDS[n].ex.art);
-  T('全13種に紋章があり、使い回しがない',EXK.length===13&&art.every(a=>a&&EXI[a])&&new Set(art).size===13);
-  T('全EX・全枚数で、カードの能力が1〜2行出る',EXK.every(n=>[2,3,4].every(k=>{const f=E(`exFace(${n},${k})`);return f.length>=1&&f.length<=2&&f.every(Boolean)})));
-  T('枚数で得る能力がカードにも出る',EXK.every(n=>E(`exFace(${n},3)`).some(t=>t==='対象不可'||t==='効果耐性')&&E(`exFace(${n},4)`).includes('効果耐性')));
+  /* カード */
   let S=board();
-  T('場のEXに番号・役・宝石・攻撃力が出る',EXK.every(n=>[[2,'ペア'],[3,'3カード'],[4,'4カード']].every(([k,t])=>{S.p.mon=[exm(n,k)];E('render()');const h=H(),L=E(`LAB({n:${n}})`);
-    return h.includes(`e${n}-${k}`)&&h.includes(`>EX${L}<`)&&h.includes(t)&&h.includes(`>${'◆'.repeat(k)}<`)&&h.includes(String(E('atkv(S.p.mon[0])')))})));
+  T('場のEXに番号・役・能力・攻撃力が出る',EXK.every(n=>[[2,'ペア'],[3,'3カード'],[4,'4カード']].every(([k,t])=>{S.p.mon=[exm(n,k)];E('render()');const h=H(),L=E(`LAB({n:${n}})`);
+    return h.includes(`>EX${L}<`)&&h.includes(`>${t}<`)&&E(`exAb(${n},${k})`).slice(0,3).every(x=>h.includes(`<i>${x}</i>`))&&h.includes(`⚔︎ ${E('atkv(S.p.mon[0])')}<`)})));
 
   /* 攻撃の結果: 予測どおり / 罠で変わった / はね返された */
   const go=async(w,a,x)=>{E(`__q=0;busy=true;doAttack('${w}',S.${w}.mon[${a}],${x===null?'null':`S.${w==='p'?'c':'p'}.mon[${x}]`}).then(()=>{busy=false;render()})`.replace('__q=0;',''));await until(()=>!D.busy)};
-  E('aiTrap=(o,t,x,el)=>el[0]||null');
+  E('aiTrapQ=async(o,t,x,el)=>el[0]||null');/* CPUの判断によらず、必ず罠を使わせる */
   S=board();S.p.mon=[mon(9,1)];S.c.mon=[mon(5,1,'c')];E('render()');await go('p',0,0);
   T('予測どおりなら、そう出る',/予測どおり、♥5を破壊、CPUに\dダメージ/.test(last()[1]));T('結果が手札の欄と履歴に出る',H().includes('予測どおり')&&E('histH()').includes('予測どおり'));
   S=board();S.p.mon=[mon(9,1)];S.c.mon=[mon(5,1,'c')];S.c.trap=[card(8,2,'c')];E('render()');const n0=S.log.length;await go('p',0,0);
@@ -46,6 +42,8 @@ const exm=(n,k,o='p')=>({c:{id:1000+n+(o==='c'?100:0),s:-1,n,o,ex:true},mats:[0,
   /* 手札 */
   const cls=n=>{const S=board();S.p.hand=Array.from({length:n},(_,i)=>card(i%13+1,i/13|0));E('render()');return /class="hand([^"]*)"/.exec(H())[1]};
   T('手札の枚数で並べ方が変わる',!/n6/.test(cls(5))&&/n6/.test(cls(6))&&!/n8/.test(cls(7))&&/n8/.test(cls(8))&&!/n15/.test(cls(14))&&/n15/.test(cls(15)));
+  /* 速攻のEXは、召喚したターンでも「直接攻撃できない」と出さない */
+  S=board();S.p.mon=[{...exm(13,2),ss:6},{...exm(3,2),ss:6}];T('いまの制限が速攻と合っている',!E('exLim(S.p.mon[0])').includes('直接攻撃できない')&&E('exLim(S.p.mon[1])').includes('直接攻撃できない'));
   T('通信のライブラリを消していない',/<script src="[^"]*peerjs/.test(html));
   console.log(ok,'ok',ng,'ng');process.exit(0);
 })().catch(e=>{console.log(e.stack);console.log('0 ok 1 ng');process.exit(1)});

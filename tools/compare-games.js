@@ -6,7 +6,8 @@ let code=fs.readFileSync(FILE,'utf8').split('<script>')[1].split('</script>')[0]
 const rep=(a,b)=>{const n=code.split(a).length-1;if(n!==1)throw new Error(`anchor x${n}: `+a.slice(0,60));code=code.replace(a,b)};
 globalThis.EPS=+(process.env.EPS||0);
 code=require('./auto.js')(code);
-rep("const log=(t,c)=>{t=efx(t);","const log=(t,c)=>{t=efx(t);globalThis.__L.push(globalThis.__RD?t+' @'+globalThis.__RC():t);");
+const LG=code.includes("const log=(t,c)=>{if(SIM)return;")?"const log=(t,c)=>{if(SIM)return;t=efx(t);":"const log=(t,c)=>{t=efx(t);";
+rep(LG,LG+"globalThis.__L.push(globalThis.__RD?t+' @'+globalThis.__RC():t);");
 code=code.replace(/\}\s*$/,'window.__d={get S(){return S},get busy(){return busy},handle,ai};}');
 let seed=1;
 let RC=0;globalThis.__RC=()=>RC;Math.random=()=>{RC++;if(process.env.RTRACE&&RC>=+process.env.RTRACE&&RC<+process.env.RTRACE+40)console.error("R",RC,new Error().stack.split("\n")[2].trim().slice(0,90));seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
@@ -14,7 +15,7 @@ let RH=0;const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i)
 const el=k=>{let v='';return {get innerHTML(){return v},set innerHTML(x){v=x;if(k==='board')RH=(RH*7+hs(x))|0},scrollTop:0,scrollHeight:0,addEventListener(){}}};
 const els={board:el('board'),log:el('log'),new:el('new'),cards:el('cards'),exs:el('exs')};
 global.document={getElementById:id=>els[id],addEventListener(){}};global.setTimeout=f=>setImmediate(f);global.matchMedia=()=>({matches:true});
-global.window={__CFG:{deck:DECK,tq:'able'}};  // CPU同士なので「罠の確認」は使える時だけ(人向けの設定)global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+global.window={__CFG:{deck:DECK,tq:'able',lv:0}};  // CPU同士なので「罠の確認」は使える時だけ(人向けの設定)global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 globalThis.__L=[];globalThis.__RD=!!process.env.RDBG;
 new Function(code)();const D=window.__d;
 const sleep=()=>new Promise(r=>setImmediate(r));
