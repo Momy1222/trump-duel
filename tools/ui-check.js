@@ -58,6 +58,23 @@ async function run(b,[w,h],fx,skip){
   if(!t.includes('基本8 指揮官+3 相性+3 = 14')||!t.includes('差は6'))bad(`${tag} 履歴に計算の根拠がない`);
   await c.close();
 }
+/* 手札: 7枚まで全部見える。それより多い時は、2段で全部見えるか、横に動かせると分かる。押せる大きさを保つ。
+   攻撃の矢印: 選んでいないカードの上を通らない(画面を回しても) */
+async function look(b,[w,h]){
+  const tag=`${w}x${h}`,c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage();p.on('pageerror',e=>bad(`${tag} エラー ${e.message}`));
+  await p.route('**/*',r=>r.request().url()==='http://t/'?r.fulfill({contentType:'text/html',body:page0}):r.abort());await p.addInitScript(()=>{localStorage.setItem('td-tut','{"seen":true}');localStorage.setItem('td-fx','off')});await p.goto('http://t/');
+  await p.evaluate(setup);
+  await p.evaluate(()=>{const S=__d.S,C=(n,s,o)=>({id:(o==='c'?100:0)+s*13+n,s,n,o}),X=(n,k,o)=>({c:{id:1000+n+(o==='c'?100:0),s:-1,n,o,ex:true},mats:[0,1,2].slice(0,k).map(s=>C(n,s,o)),done:0,b:0});
+    window.hands=n=>{S.p.hand=Array.from({length:n},(_,i)=>C(i%13+1,i/13|0,'p'));__d.render()};S.p.mon=[X(8,2,'p'),{c:C(9,1,'p'),done:0},X(3,3,'p')];S.p.trap=[C(5,2,'p')];S.c.mon=[{c:C(1,0,'c'),done:0},X(11,2,'c'),{c:C(2,2,'c'),done:0}];S.c.trap=[C(8,2,'c'),C(5,0,'c')];__d.render()});
+  for(const n of [6,7,9,14,18]){const r=await p.evaluate(async n=>{hands(n);await new Promise(r=>setTimeout(r,450));const h=document.querySelector('.hand'),q=h.getBoundingClientRect(),k=[...h.querySelectorAll('.card')].map(e=>e.getBoundingClientRect()),m=document.querySelector('.strip .mv');
+      return {all:k.every(z=>z.left>=q.left-1&&z.right<=q.right+1&&z.top>=q.top-1&&z.bottom<=q.bottom+1),y:k.every(z=>z.top>=q.top-1&&z.bottom<=q.bottom+1),w:Math.min(...k.map(z=>z.width)),h:Math.min(...k.map(z=>z.height)),mv:!!m&&m.offsetWidth>0,sc:h.scrollWidth>h.clientWidth+1}},n);
+    if(n<8&&!r.all)bad(`${tag} 手札${n}枚が切れる`);if(!r.y)bad(`${tag} 手札${n}枚の上下が切れる`);if(!r.all&&!r.sc)bad(`${tag} 手札${n}枚で見えないカードがある`);if(r.sc&&!r.mv)bad(`${tag} 手札${n}枚で、横に動かせる表示がない`);if(r.w<35.9||r.h<43.9)bad(`${tag} 手札${n}枚が小さすぎる ${r.w}x${r.h}`)}
+  const hit=()=>{const a=document.querySelector('.arw path'),v=a&&a.ownerSVGElement.getScreenCTM();if(!a)return ['矢印がない'];const out=new Set(),L=a.getTotalLength(),cs=[...document.querySelectorAll('.mz [data-k^=m-]')].map(e=>[e.dataset.k,(e.querySelector('.card')||e).getBoundingClientRect()]);
+    for(let i=0;i<=80;i++){const q=a.getPointAtLength(L*i/80).matrixTransform(v);for(const [k,r] of cs)if(q.x>r.left+3&&q.x<r.right-3&&q.y>r.top+3&&q.y<r.bottom-3)out.add(k)}return [...out]};
+  for(const i of [0,1,2])for(const x of [0,1,2,-1]){if(x<0&&i)continue;await p.evaluate(([i,x])=>{__d.ex('ui={m:"idle"}');hands(6);__d.handle('my',{i});__d.handle('aim',{i:x})},[i,x]);await p.waitForTimeout(350);const r=await p.evaluate(hit);if(r.length)bad(`${tag} 矢印 ${i}→${x} がカードの上を通る: ${r}`)}
+  await p.setViewportSize({width:h>600?h:w+60,height:Math.min(w+300,h)});await p.waitForTimeout(500);const r=await p.evaluate(hit);if(r.length)bad(`${tag} 画面の大きさが変わった後の矢印: ${r}`);
+  await c.close();
+}
 /* 端末が「動きを減らす」設定の時: 最初の演出の前に一度だけ聞く。「すべて見る」なら固有演出が出て、選択は残り、メニューで戻せる */
 async function motion(b,pick){
   const tag=`動きを減らす端末(${pick})`,c=await b.newContext({viewport:{width:320,height:568},reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad(`${tag} エラー ${e.message}`));
@@ -75,6 +92,7 @@ async function motion(b,pick){
 }
 (async()=>{const b=await chromium.launch();
   await Promise.all([[[320,568],'fast',true],[[375,553],'fast',false],[[390,664],'std',false],[[1280,800],'off',true]].map(a=>run(b,...a).catch(e=>bad(`${a[0]} ${e.message.split('\n')[0]}`))));
+  await Promise.all([[320,568],[375,667],[390,844],[430,932],[1280,800]].map(a=>look(b,a).catch(e=>bad(`見た目 ${a[0]} ${e.message.split('\n')[0]}`))));
   await Promise.all(['full','less'].map(k=>motion(b,k).catch(e=>bad(`動き ${k} ${e.message.split('\n')[0]}`))));
   await b.close();console.log(ng?`== 失敗 ${ng}件`:'== 画面の確認: 問題なし');process.exit(ng?1:0);
 })();
