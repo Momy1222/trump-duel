@@ -70,6 +70,11 @@ function hide(w){
     setup(lv);S.p.lp=25;S.c.lp=30;S.p.mon=[mon(12,'p')];S.c.mon=[ex(13,'c')];S.c.deck=S.c.deck.slice(0,20);await D.ai('c');await settle();
     T(`V${lv} 【神炎砲】で決着がつく時は使って勝つ`,S.over==='c');
   }
+  /* V7: 攻撃だけに反応する罠は、はっきり得な時だけ伏せる */
+  setup(7);S.c.lp=6;S.c.hand=[card(5,0,'c')];S.c.deck=S.c.deck.slice(0,9);S.p.hand=[];S.p.mon=[mon(13,'p')];S.c.mon=[mon(2,'c',{atkT:5,done:1}),mon(3,'c',{atkT:5,done:1}),mon(1,'c',{atkT:5,done:1})];S.summoned=true;S.c.noSpl=0;S.noMag={t:5,ids:S.c.hand.map(c=>c.id)};
+  await D.ai('c');await settle();T('V7 攻撃されると負ける時は、攻撃だけに反応する罠を伏せる',S.c.trap.some(c=>c.n===5));
+  setup(7);S.c.lp=40;S.p.lp=40;S.c.hand=[card(5,0,'c'),card(6,0,'c'),card(10,0,'c')];S.p.hand=[];S.p.mon=[];S.c.mon=[mon(9,'c')];S.summoned=true;
+  await D.ai('c');await settle();T('V7 得がはっきりしない時は、攻撃だけに反応する罠を伏せずに手札に残す',!S.c.trap.length);
   /* 対戦中にルール(山札)の設定を変えても、その試合の枚数で数える */
   D.CFG.deck='two37';D.handle('new',{});const k0=[5,12].map(D.copies);D.CFG.deck='color';const k1=[5,12].map(D.copies);D.handle('new',{});const k2=[5,12].map(D.copies);
   T('対戦中に設定を変えても、残り枚数は始めた時の山札で数える',k0.join()==='3,2'&&k1.join()==='3,2'&&k2.join()==='2,2');

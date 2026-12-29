@@ -3,7 +3,7 @@
 //   A・B は AIC の上書き(EV・FV・TP は一部だけ書いてよい)。type に下の TYPES の名前を書くと、特殊なCPUになる
 //   pol:'B'=罠を伏せない 'C'=J・Kだけ伏せる 'D'=攻撃に反応する罠を積極的に伏せる(type:'atk' と同じ)
 //   {part:'A',old:{lv:6},nw:{lv:7}}: 一部の判断だけ nw で決める。A=罠を伏せる判断 B=罠を発動する判断 C=相手に伏せカードがある時の攻撃と除去(組み合わせてよい)
-//   SEED=数: 乱数の系列(省略すると毎回変わる) / FEAT=ファイル: 盤面評価を作るための局面を書き出す / MIX=0.06: その確率で、でたらめなターンを混ぜる
+//   SEED=数: 乱数の系列(省略すると毎回変わる) / FEAT=ファイル: 盤面評価を作るための局面を書き出す / MIX=0.06: その確率で、でたらめなターンを混ぜる / RP=1: 試合ごと・席ごとに、J・K以外で罠として伏せてよい数字をでたらめに絞る(6割はJ・Kだけ。伏せすぎるCPUの対戦だけで学ぶと、手札に残す価値を低く見積もる)
 //   net:'ファイル'(A・B の中)= train7.py が作った重みに差し替える / SEC=秒: 時間で打ち切る / TAG=出力に付ける名前
 const fs=require('fs');const [,,FILE='index.html',NG='100',DECK='color',OUT]=process.argv;
 const TP0=v=>Object.fromEntries([1,2,3,4,5,6,7,8,9,10,11,12,13,99].map(k=>[k,v]));
@@ -29,7 +29,7 @@ rep("  const r=(await DEF(t).trap.run(o,x,tr))||{};","  if(!SIM)H.act(o,['r'],KE
 /* 伏せる方針(比較用。X.me=自分の側だけに効く。先読みの中の相手は普段どおりと考える): B=伏せない C=J・Kだけ D=攻撃に反応する罠を積極的に */
 rep("if(P.trap.length<MAXT)add(['t'","if(P.trap.length<MAXT&&setOK(w,c))add(['t'");
 rep("const t=P.hand.slice().sort((a,b)=>aiTp(w,b)-aiTp(w,a))[0];","const t=P.hand.filter(c=>setOK(w,c)).sort((a,b)=>aiTp(w,b)-aiTp(w,a))[0];");
-rep("function* aiPlan(w,atkOnly){","const setOK=(w,c)=>{const X=SIM?SIM.A:AIS[w];return X.me!==w||!X.pol?true:X.pol==='B'?false:X.pol==='C'?c.n===11||c.n===13:true};\nfunction* aiPlan(w,atkOnly){");
+rep("function* aiPlan(w,atkOnly){","const setOK=(w,c)=>{const X=SIM?SIM.A:AIS[w];if(X.me===w&&X.nt&&!SIM&&X.nt.includes(KEY(c)))return false;return X.me!==w||!X.pol?true:X.pol==='B'?false:X.pol==='C'?c.n===11||c.n===13:true};\nfunction* aiPlan(w,atkOnly){");
 rep("if(!ok())return done();if(!c)break;",`if(!ok())return done();
     if(!c&&AIS[w].pol==='D'&&S[w].trap.length<MAXT){const t=S[w].hand.filter(c=>DEF(c).trap.when.includes('atk')).sort((a,b)=>AIC.TP[KEY(b)]-AIC.TP[KEY(a)])[0];if(t)c={a:['t',t.id]}}
     if(!c)break;`);
@@ -69,7 +69,7 @@ async function settle(){for(let i=0;i<3e6;i++){if(!D.busy&&(D.S.cur==='p'||D.S.o
 (async()=>{
   D.handle('new',{});await settle();const SEED=+(process.env.SEED??Date.now()%1e9);const out=OUT?fs.openSync(OUT,'w'):0,N=+NG,ff=process.env.FEAT?fs.openSync(process.env.FEAT,'w'):0,t0=Date.now(),end=+process.env.SEC?t0+process.env.SEC*1e3:1e18;let win=0,n=0,tu=0;
   for(let g=0;g<N&&Date.now()<end;g++){
-    const sw=g%2;D.AIS.p=mk(sw?CB:CA,'p');D.AIS.c=mk(sw?CA:CB,'c');CT={};TR=[];LA=null;const F=[],lp=[];
+    const sw=g%2;D.AIS.p=mk(sw?CB:CA,'p');D.AIS.c=mk(sw?CA:CB,'c');if(process.env.RP)for(const w of ['p','c']){const q=Math.random()<.6?0:Math.random()*.7;D.AIS[w].nt=[1,2,3,4,5,6,7,8,9,10,12,99].filter(()=>Math.random()>=q)}CT={};TR=[];LA=null;const F=[],lp=[];
     D.setFT(w=>{lp.push([D.S.p.lp,D.S.c.lp]);if(ff){const r={};const pt=(i,v)=>{r[i]=(r[i]||0)+v};D.aiFeat(w,pt);D.aiFeat2(w,pt);F.push([w,r])}});
     seed(SEED+(g>>1));D.handle('new',{});await settle();while(!D.S.over){D.ai('p');await settle()}
     const S=D.S,ids=[];for(const x of ['p','c']){for(const z of ['deck','hand','grave','ban','trap'])S[x][z].forEach(c=>ids.push(c.id));S[x].mon.forEach(m=>m.c.ex?m.mats.forEach(c=>ids.push(c.id)):ids.push(m.c.id))}
