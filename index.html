@@ -36,7 +36,7 @@ h1 small{font:500 11px system-ui,sans-serif;color:var(--mute);margin-left:8px}
 .menu.open{display:grid;gap:12px;position:absolute;right:6px;top:46px;width:min(360px,calc(100vw - 12px));max-height:calc(100svh - 60px);overflow:auto;padding:14px;border-radius:14px;background:#102e30;border:1px solid var(--edge);box-shadow:0 20px 60px #000a}
 .modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .modes .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
-.modes .tqs{width:100%;justify-content:space-between}
+.modes .tqs{width:100%;justify-content:space-between}.modes .dks select{max-width:none}.modes .dkd{width:100%;font-size:12px;margin-top:-4px}
 .modes .st b{color:var(--ink)}
 .modes .st .ng,.ng{color:#ffb4b4}
 .modes .srch{color:var(--ink);font-weight:700;width:100%;flex-wrap:wrap}
@@ -396,7 +396,7 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
   header{grid-column:1/-1;margin:0 -14px;padding:0 18px;height:52px}
   #mbtn{display:none}
   .menu,.menu.open{display:flex;align-items:center;gap:10px;position:static;width:auto;max-height:none;padding:0;border:0;box-shadow:none;background:none;overflow:visible}
-  .modes{flex-wrap:nowrap;gap:7px}.modes .tqs{width:auto}.modes .srch{width:auto}.modes .st{white-space:nowrap}.modes .srch small{display:none}
+  .modes{flex-wrap:nowrap;gap:7px}.modes .tqs{width:auto}.modes .dkd{display:none}.modes .dks{flex:none}.modes .dks select{flex:none;width:11em;max-width:none}.modes .srch{width:auto}.modes .st{white-space:nowrap}.modes .srch small{display:none}
   .modes select,.modes input{font-size:13px;min-height:34px;padding:2px 6px;max-width:10.5em}.nks input{width:8em}
   .hb button{flex:none}.hb button,.modes button{min-height:34px;padding:4px 10px;font-size:13px;white-space:nowrap}
   :root:has(#tut:not([hidden])){--hd:142px}#tut{height:92px;margin-bottom:8px;border:1px solid #dcbf7466;border-radius:14px}
@@ -415,9 +415,10 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
   .sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px}
   .hint{font-size:13px}
 }
-@media(min-width:1100px) and (max-width:1320px){.modes{gap:5px}.menu,.menu.open{gap:6px}.modes .st{gap:4px}.hb{gap:5px}.hb button,.modes button{padding:4px 7px}.nks input{width:6em}h1{font-size:15px;white-space:nowrap;flex:none}.modes .tqs:not(.nks){font-size:0}}
-@media(min-width:1100px) and (max-width:1200px){.modes .nks input{width:4.5em}.hb button,.modes button{padding:4px 5px}}
-@media(min-width:1100px) and (max-width:1420px){.modes .rt,.modes .dkl{display:none}}
+@media(min-width:1100px) and (max-width:1520px){.modes{gap:5px}.menu,.menu.open{gap:6px}.modes .st{gap:4px}.hb{gap:5px}.hb button,.modes button{padding:4px 7px}.nks input{width:6em}h1{font-size:15px;white-space:nowrap;flex:none}.modes .tqs:not(.nks){font-size:0}}
+@media(min-width:1100px) and (max-width:1320px){.modes .tqs:not(.dks) select{max-width:9em}}
+@media(min-width:1100px) and (max-width:1200px){.modes .tqs:not(.dks) select{max-width:7.2em}.modes .nks input{width:4.5em}.hb button,.modes button{padding:4px 5px}}
+@media(min-width:1100px) and (max-width:1520px){.modes .rt{display:none}}
 /* 選択・確認の間は、手札の場所に選択肢を出す(背の高いPC画面だけ両方出す) */
 @media(min-width:1100px) and (min-height:860px){:root{--ft:290px;--oh:40px}.oh{--cw:42px}:root:has(.ft.pk){--ft:310px}.ft.pk .hand{height:84px;--cw:56px}.pick{--cw:56px}.hand{--cw:min(calc(var(--cwb)*1.2),110px)}}
 @media(min-height:760px){:root:has(.ft.pk){--ft:300px}}
@@ -462,7 +463,7 @@ button.ub{color:#fff;border-width:2px}button.ub.smite{background:linear-gradient
 <details class="acc"><summary>用語</summary><ul id="terms"></ul></details>
 <details class="acc"><summary>基本ルール</summary>
 <ul>
-<li>配り方は上の「1山/2山」で選ぶ(次のゲームから)。<b>1山</b>=トランプ1組を赤(♥♦)と黒(♠♣)に分け、ジョーカーを1枚ずつ足す(各27枚・中身は同じ。どちらの色かはランダム)。<b>2山</b>=各自1組から1〜10を3枚ずつ、J〜Kを2枚ずつ、ジョーカー1枚(各37枚)。ライフ40、手札5枚から開始。相手のライフを0にするか、相手が山札を引けなくなれば勝ち。</li>
+<li>山札はメニューの「ルール」で選ぶ(次のゲームから)。<b>スタンダード(2山)【おすすめ】</b>=お互いにトランプ1組ずつを使用する基本ルール。それぞれの1組から1〜10を3枚ずつ、J〜Kを2枚ずつ、ジョーカー1枚を使う(各37枚)。<b>クラシック(1山)</b>=トランプ1組を分け合い、限られたカードで戦うルール。1組を赤(♥♦)と黒(♠♣)に分け、ジョーカーを1枚ずつ足す(各27枚・中身は同じ。どちらの色かはランダム)。対人戦は部屋を作った人、ランダムマッチは先に待っていた人の設定になる。ライフ40、手札5枚から開始。相手のライフを0にするか、相手が山札を引けなくなれば勝ち。</li>
 <li>自分のターンは1枚引き、手札と場のモンスターを好きな順に使って「ターン終了」。先攻の1ターン目はドローも攻撃もなし。</li>
 <li>どのカードも<b>召喚・魔法・罠</b>のどれかとして使える。効果は数字ごとに決まっていて、同じ効果は1つもない(下の一覧)。</li>
 <li>召喚は1ターン1回、場は最大3体。J・Qは1体、Kは2体を生贄にして出す。効果による<b>特殊召喚</b>は回数制限なし・生贄不要。ただし絵札(J・Q・K)は特殊召喚できない。そのターンに攻撃したモンスターは生贄にできない。</li>
@@ -875,7 +876,9 @@ const mine=()=>pilot()==='p'&&!busy&&!S.over&&!pending;
 const ctl=m=>S.p.mon.includes(m)?'p':'c';
 const alive=m=>!!m&&!m.dying&&(S.p.mon.includes(m)||S.c.mon.includes(m));
 const TQS={always:'毎回確認する',able:'発動できる時だけ確認する',never:'確認しない'};
-const CFG={cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return v==='two37'?'two37':'color'}catch(e){return 'color'}})(),tq:(()=>{try{const v=localStorage.getItem('td-tq');return TQS[v]?v:'always'}catch(e){return 'always'}})(),fx:(()=>{try{const v=localStorage.getItem('td-fx');return ['slow','std','fast','off'].includes(v)?v:'std'}catch(e){return 'std'}})(),gd:(()=>{try{return localStorage.getItem('td-guide')!=='0'}catch(e){return true}})(),snd:(()=>{try{const v=localStorage.getItem('td-snd');return ['on','low','off'].includes(v)?v:'on'}catch(e){return 'on'}})(),eq:(()=>{try{return localStorage.getItem('td-endq')!=='0'}catch(e){return true}})(),...(window.__CFG||{})};
+/* 山札のルール。初期値はスタンダード。td-deck は人が選んだ時だけ保存する(選んでいない人には初期値が効く) */
+const DKS={two37:['スタンダード(2山)','お互いにトランプ1組ずつを使用する基本ルール','【おすすめ】'],color:['クラシック(1山)','トランプ1組を分け合い、限られたカードで戦うルール','']};
+const CFG={cb:'',fdh:1,fdd:0,fds:0,deck:(()=>{try{const v=localStorage.getItem('td-deck');return DKS[v]?v:'two37'}catch(e){return 'two37'}})(),tq:(()=>{try{const v=localStorage.getItem('td-tq');return TQS[v]?v:'always'}catch(e){return 'always'}})(),fx:(()=>{try{const v=localStorage.getItem('td-fx');return ['slow','std','fast','off'].includes(v)?v:'std'}catch(e){return 'std'}})(),gd:(()=>{try{return localStorage.getItem('td-guide')!=='0'}catch(e){return true}})(),snd:(()=>{try{const v=localStorage.getItem('td-snd');return ['on','low','off'].includes(v)?v:'on'}catch(e){return 'on'}})(),eq:(()=>{try{return localStorage.getItem('td-endq')!=='0'}catch(e){return true}})(),...(window.__CFG||{})};
 /* 常時効果の上昇: 味方の【指揮官】(lead)1体につき+3。表側のモンスターだけ */
 const aura=m=>{const w=S.p.mon.includes(m)?'p':S.c.mon.includes(m)?'c':'';if(!w||m.down)return 0;let v=0;for(const q of S[w].mon)if(q!==m&&!q.down&&!q.dying)v+=has(q,'lead')||0;return v+(CFG.cb.includes('C')&&S[w].lp<=S[other(w)].lp-15?3:0)};
 /* 【交換】の持続: false=場にいる間ずっと / true=このターンの終了時まで */
@@ -969,7 +972,7 @@ function newGame(){
   S={turn:1,cur:'',first:MODE==='host'?(Math.random()<.5?'p':'c'):games++?(Math.random()<.5?'p':'c'):'c',p:mk(shf([...dp,{id:53,s:-2,n:99,o:'p',jk:true}])),c:mk(shf([...dc,{id:54,s:-2,n:99,o:'c',jk:true}])),summoned:false,noAtk:{p:-1,c:-1},noSpl:{p:-1,c:-1},over:'',log:[]};
   for(let i=0;i<5;i++){S.p.hand.push(S.p.deck.pop());S.c.hand.push(S.c.deck.pop())}
   ui={m:'idle'};view=null;busy=false;fx={};pop={};cast=null;pending=null;
-  log(`新しいゲーム。先攻は${NAME[S.first]}`);
+  log(`新しいゲーム${DKS[CFG.deck]?`:${DKS[CFG.deck][0]}`:''}。先攻は${NAME[S.first]}`);
   startTurn(S.first);
 }
 function startTurn(w){
@@ -1813,7 +1816,7 @@ function renderModes(){
   if(!MB)return;
   const nb=document.getElementById('new');if(nb&&nb.style)nb.style.display=MODE==='cpu'?'':'none';const tb=document.getElementById('tutb');if(tb&&tb.style)tb.style.display=MODE==='cpu'?'':'none';
   const st=(MODE==='host'||MODE==='guest')&&NET.rnd?`<span class="st vs">対人戦・ランダムマッチ・相手 <b>${esc(NAME.c)}</b>(${NET.opR})${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:MODE==='host'||MODE==='guest'?`<span class="st">部屋 <b>${esc(NET.code)}</b>・相手 <b>${esc(NAME.c)}</b>${NET.opHere?'':' <span class="ng">(切断中)</span>'}</span><button type="button" class="mini" data-a="leave">退出</button>`:'';
-  const dk=MODE==='cpu'||MODE==='lobby'||MODE==='host'?`<span class="st dkl">配り方</span><button type="button" class="mini" data-a="deck1" aria-pressed="${CFG.deck!=='two37'}" title="次のゲームから">1山</button><button type="button" class="mini" data-a="deck2" aria-pressed="${CFG.deck==='two37'}" title="次のゲームから">2山</button>`:'';
+  const dk=MODE==='cpu'||MODE==='lobby'||MODE==='host'?`<label class="st tqs dks">ルール <select data-c="deck" title="${(DKS[CFG.deck]||[])[1]||''}(変更は次のゲームから)">${Object.entries(DKS).map(([k,v])=>`<option value="${k}"${CFG.deck===k?' selected':''}>${v[0]}${v[2]}</option>`).join('')}</select></label><span class="st dkd">${(DKS[CFG.deck]||[])[1]||''}(変更は次のゲームから)</span>`:'';
   const tq=`<label class="st tqs">罠の確認 <select data-c="tq" title="自分の罠を使うか聞くタイミング">${Object.entries(TQS).map(([k,v])=>`<option value="${k}"${CFG.tq===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
   const fs=`<label class="st tqs">演出 <select data-c="fx" title="対戦の演出の速さ">${Object.entries(FXS).map(([k,v])=>`<option value="${k}"${CFG.fx===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>`;
   const ss=`<button type="button" class="mini" data-a="snd" title="効果音の大きさ(押すたびに 標準→小さめ→なし)">${DPW()?'♪':'効果音'} ${SNDS[CFG.snd][0]}</button>`;
@@ -1833,6 +1836,7 @@ function lobbyH(){
   if(L.step==='busy')return `<div class="lobby"><h2>接続しています…</h2>${msg}<div class="lb"><button type="button" class="gh" data-a="leave">やめる</button></div></div>`;
   return `<div class="lobby"><h2>対人戦</h2><p class="where">このページを開いている相手と、それぞれの端末で対戦します。部屋を作った人の画面でゲームが進みます。</p>
 <label>ニックネーム<input id="nick" maxlength="10" autocomplete="off" value="${esc(L.nick||'')}" placeholder="10文字まで"></label>
+<p class="where">ルールは${(DKS[CFG.deck]||['今の設定'])[0]}(メニューで変えられます)。部屋に入る時は部屋を作った人、ランダムマッチは先に待っていた人のルールになります。</p>
 <div class="lb"><button type="button" class="pri" data-a="mm">ランダムマッチ</button></div>
 <p class="where">知らない人と対戦します。相手が見つかるまでCPU戦をして待てます。見つかると画面に大きく表示してから対人戦に切り替わります。勝敗でレートが変わります(この端末に保存)。</p>
 <h3 class="lh">知り合いと対戦</h3>
@@ -3130,6 +3134,7 @@ let moW=null;
 function moAsk(){const q=document.getElementById('moq');if(!RM||MO||!q||!q.querySelector||FX.fast()||CFG.fx==='off')return null;q.hidden=false;q.querySelector('button').focus({preventScroll:true});return new Promise(r=>{moW=r})}
 /* 効果音の大きさ。端末ごとに保存 */
 function setSnd(v){CFG.snd=v;try{localStorage.setItem('td-snd',v)}catch(e){}SND.wake();SND.vol();SND.play('holy');renderModes()}
+function setDeck(v){CFG.deck=v;try{localStorage.setItem('td-deck',v)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`ルールを${DKS[v][0]}にした(次のゲームから)`);render()}
 function setTq(v){CFG.tq=v;try{localStorage.setItem('td-tq',v)}catch(e){}if(MODE==='guest'&&NET&&NET.r&&NET.hp)NET.r.emit('hello',{nick:NAME.p,sid:NET.sid,v:NETV,tq:v}).catch(()=>{});render()}
 function play(q){if(MODE==='guest')gsend(q);else act(()=>execCmd(S.cur,q))}
 /* 盤面を変える操作。演出の途中では受け付けない(最後のコマの動きだけなら、すぐ結果にして受け付ける) */
@@ -3142,7 +3147,6 @@ function handle(a,d){
   if(a==='mo'){setMo(RM?'full':'less');return}
   if(a==='snd'){const k=Object.keys(SNDS);setSnd(k[(k.indexOf(CFG.snd)+1)%k.length]);return}
   if(!S&&['new','grave','exlist','log','info','peek','vclose','dpclose'].includes(a))return;
-  if(a==='deck1'||a==='deck2'){CFG.deck=a==='deck1'?'color':'two37';try{localStorage.setItem('td-deck',CFG.deck)}catch(e){}if(S&&!S.over&&MODE==='cpu')log(`配り方を${a==='deck1'?'1山':'2山'}にした(次のゲームから)`);render();return}
   if(netHandle(a,d))return;
   if(a==='new'){if(MODE==='guest'){if(S.over)gsend({k:'new'});return}if(MODE==='host'&&!S.over)return;newGame();return}
   if(a==='pick'){if(pending){const i=+d.i,it=pending.items[i];if(i<0||!it||it.opt){if(TUT)TUT.picked=true;const p=pending;pending=null;render();p.r(i<0||!it?null:it)}else{psel={k:pending.id,i};render()}}return}
@@ -3794,8 +3798,9 @@ RB?.addEventListener('click',()=>{showMenu(false);showRules(RS.hidden)});
 document.getElementById('rclose')?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 RSC?.addEventListener('click',()=>{showRules(false);RB?.focus()});
 const MB=document.getElementById('modes');
-if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(!['deck1','deck2','guide','snd','mo'].includes(el.dataset.a))showMenu(false);handle(el.dataset.a,el.dataset)});
+if(MB)MB.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(!['guide','snd','mo'].includes(el.dataset.a))showMenu(false);handle(el.dataset.a,el.dataset)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='fx'&&FXS[el.value])setFx(el.value)});
+if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='deck'&&DKS[el.value])setDeck(el.value)});
 if(MB)MB.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='tq'&&TQS[el.value])setTq(el.value)});
 /* 名前(ランダムマッチで相手に見える)。入力のたびに保存し、探している最中なら次に相手へ送る名前も変える */
 const setNick=v=>{const n=cleanNick(v,'');nickSet(n);if(MM&&MM.st==='search')MM.nick=n||'プレイヤー'};
