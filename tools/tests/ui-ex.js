@@ -47,8 +47,8 @@ const exm=(n,k,o='p')=>({c:{id:1000+n+(o==='c'?100:0),s:-1,n,o,ex:true},mats:[0,
   /* 手札 */
   const cls=n=>{const S=board();S.p.hand=Array.from({length:n},(_,i)=>card(i%13+1,i/13|0));E('render()');return /class="hand([^"]*)"/.exec(H())[1]};
   T('手札の枚数で並べ方が変わる',!/n6/.test(cls(5))&&/n6/.test(cls(6))&&!/n8/.test(cls(7))&&/n8/.test(cls(8))&&!/n15/.test(cls(14))&&/n15/.test(cls(15)));
-  /* 速攻のEXは、召喚したターンでも「直接攻撃できない」と出さない */
-  S=board();S.p.mon=[{...exm(13,2),ss:6},{...exm(3,2),ss:6}];T('いまの制限が速攻と合っている',!E('exLim(S.p.mon[0])').includes('直接攻撃できない')&&E('exLim(S.p.mon[1])').includes('直接攻撃できない'));
+  /* 絵札EXも、召喚したターンは直接攻撃できない。必殺技で速攻を得たら、制限から外れる */
+  S=board();S.p.mon=[{...exm(13,2),ss:6},{...exm(12,2),ss:6},{...exm(13,2),ss:6,rush:6}];T('いまの制限が速攻と合っている',E('exLim(S.p.mon[0])').includes('直接攻撃できない(【神炎砲】を使えばできる)')&&E('exLim(S.p.mon[1])').includes('直接攻撃できない')&&!E('exLim(S.p.mon[1])').includes('使えば')&&!E('exLim(S.p.mon[2])').includes('直接攻撃できない'));
   T('通信のライブラリを消していない',/<script src="[^"]*peerjs/.test(html));
   console.log(ok,'ok',ng,'ng');process.exit(0);
 })().catch(e=>{console.log(e.stack);console.log('0 ok 1 ng');process.exit(1)});
